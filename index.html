@@ -10,10 +10,10 @@
 /* VOICE: herramienta de trabajo rápida, clara, para usar de pie y con prisa en pleno servicio
    IDEA: la pantalla táctil de caja de un bar: plano de mesas, comanda, ticket de cocina
    PICTURE: el propio POS funcionando, a pantalla completa, con mesas vivas y comandas con reloj
-   COLOUR and TYPE: banda rojo tomate, fondo neutro cálido, mostaza para "cuenta pedida"; Outfit + Inter
+   COLOUR and TYPE: banda verde oscuro #1F3D2B, fondo beige #E8DCC4, violeta #8B5CF6 de acento; mostaza para "cuenta pedida"; Outfit + Inter
    LAYOUT: barra superior con pestañas; mesas en grilla por zona; pedido en dos columnas (menú | ticket)
 */
-:root{color-scheme:light dark;--bg:light-dark(#f3efe9,#131010);--card:light-dark(#fff,#1f1918);--ink:light-dark(#1d1714,#f3ece6);--mut:light-dark(#6f635a,#a99a8f);--line:light-dark(#e2d9cf,#382e2b);--red:light-dark(#c4361c,#e2573a);--redk:light-dark(#fbe4dc,#3b1c16);--mus:light-dark(#b97f00,#f0b431);--musk:light-dark(#fcefcc,#3a2e12);--ok:light-dark(#2d7a4c,#5cc489);--okk:light-dark(#dff2e6,#173326)}
+:root{color-scheme:light dark;--bg:light-dark(#e8dcc4,#0e1a13);--card:light-dark(#faf6ee,#16271d);--ink:light-dark(#1c2a21,#f1ebdd);--mut:light-dark(#66604f,#a7b0a2);--line:light-dark(#d5c7aa,#2b4033);--head:#1f3d2b;--red:light-dark(#8b5cf6,#9f7bf8);--redk:light-dark(#ece4fd,#272044);--mus:light-dark(#a86f00,#f0b431);--musk:light-dark(#f8ebc8,#3a2e12);--ok:light-dark(#2d7a4c,#5cc489);--okk:light-dark(#dff2e6,#173326);--alert:light-dark(#c2410c,#f2784b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -21,7 +21,7 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.1}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mus);outline-offset:2px}
-.top{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:10px max(3vw,14px)}
+.top{background:var(--head);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:10px max(3vw,14px)}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand h1{font-size:22px}
 .brand small{opacity:.85;font-size:13px}
@@ -29,7 +29,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
 nav a.on{background:rgba(255,255,255,.2)}
 nav a:hover{background:rgba(255,255,255,.12)}
-.badge{background:#fff;color:var(--red);border-radius:99px;font-size:13px;padding:0 7px;font-weight:700}
+.badge{background:#8b5cf6;color:#fff;border-radius:99px;font-size:13px;padding:0 7px;font-weight:700}
 .clock{font-variant-numeric:tabular-nums;font-weight:600}
 main{padding:20px max(3vw,14px) 40px;max-width:1400px;margin:0 auto}
 .strip{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-bottom:18px;color:var(--mut)}
@@ -91,10 +91,10 @@ section h2{font-size:18px;margin-bottom:10px;color:var(--mut);font-weight:600}
 .kcol h2{font-size:22px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
 .kcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .kd{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--ok);border-radius:14px;padding:12px;display:grid;gap:8px}
-.kd.mid{border-top-color:var(--mus)}.kd.late{border-top-color:var(--red)}
+.kd.mid{border-top-color:var(--mus)}.kd.late{border-top-color:var(--alert)}
 .kd header{display:flex;justify-content:space-between;font-family:Outfit;font-size:20px}
 .kd header span{font-variant-numeric:tabular-nums;color:var(--mut);font-size:16px}
-.kd.late header span{color:var(--red);font-weight:700}
+.kd.late header span{color:var(--alert);font-weight:700}
 .kd ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .kd em{display:block;color:var(--red);font-style:normal;font-size:13px;margin-left:24px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
@@ -125,7 +125,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sum div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .sum .big{font-family:Outfit;font-size:28px;font-weight:700}
 .recv{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px}
-.err{color:var(--red);font-weight:600;min-height:1em}
+.err{color:var(--alert);font-weight:600;min-height:1em}
 .chg{font-weight:700;color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -269,7 +269,7 @@ function renderPay(){
   <div class="acts"><button class="btn sec" data-act="pclose">Cancelar</button><button class="btn ok" data-act="pconfirm" style="width:auto">Confirmar pago</button></div>`;
   updChange();
 }
-function updChange(){const e=$('#chg');if(!e)return;const r=parseFloat(ui.pay.recv),c=payCalc();e.textContent=isNaN(r)?'—':r<c.tot?'Falta '+bs(c.tot-r):bs(r-c.tot);e.style.color=!isNaN(r)&&r<c.tot?'var(--red)':''}
+function updChange(){const e=$('#chg');if(!e)return;const r=parseFloat(ui.pay.recv),c=payCalc();e.textContent=isNaN(r)?'—':r<c.tot?'Falta '+bs(c.tot-r):bs(r-c.tot);e.style.color=!isNaN(r)&&r<c.tot?'var(--alert)':''}
 function openPay(){ui.pay={disc:0,tip:0,split:1,method:'efectivo',recv:''};$('#ov').hidden=false;renderPay()}
 function closePay(){ui.pay=null;$('#ov').hidden=true}
 function confirmPay(){
