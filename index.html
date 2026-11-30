@@ -27,16 +27,18 @@ main{padding:26px clamp(16px,2.6vw,34px) 40px;max-width:1300px;width:100%;margin
 .brand{padding:0 22px 26px 26px}
 .brand h1{font-size:21px;color:#fff}
 .brand small{font-size:13px;opacity:.7}
-.nav{display:flex;flex-direction:column;gap:10px}
-.nav a{position:relative;display:flex;align-items:center;gap:12px;padding:13px 16px 13px 26px;margin-right:14px;border-radius:0 999px 999px 0;color:rgba(232,220,196,.72);text-decoration:none;font-weight:500;min-height:50px;transition:background .25s,color .25s}
+.nav{position:relative}
+#nav{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.ind{position:absolute;left:0;top:0;width:calc(100% - 14px);height:50px;background:var(--bg);border-radius:0 999px 999px 0;transition:transform .55s cubic-bezier(.65,-0.2,.25,1.2),width .55s,height .55s;will-change:transform;z-index:0}
+.ind .f1,.ind .f2{position:absolute;left:0;width:22px;height:22px;background:var(--bg);pointer-events:none}
+.ind .f1{top:-22px}.ind .f2{bottom:-22px}
+.ind .f1::before,.ind .f2::before{content:"";position:absolute;inset:0;background:var(--side)}
+.ind .f1::before{border-bottom-left-radius:22px}.ind .f2::before{border-top-left-radius:22px}
+.ind.still{transition:none}
+.nav a{position:relative;display:flex;align-items:center;gap:12px;padding:13px 16px 13px 26px;margin-right:14px;border-radius:0 999px 999px 0;color:rgba(232,220,196,.72);text-decoration:none;font-weight:500;min-height:50px;transition:color .35s .12s}
+.nav a.on{color:var(--ink);font-weight:600}
 .nav a svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav a:hover{color:#fff}
-.nav a.on{background:var(--bg);color:var(--ink);font-weight:600}
-.nav a .f1,.nav a .f2{position:absolute;left:0;width:22px;height:22px;background:var(--bg);display:none;pointer-events:none}
-.nav a .f1{top:-22px}.nav a .f2{bottom:-22px}
-.nav a .f1::before,.nav a .f2::before{content:"";position:absolute;inset:0;background:var(--side)}
-.nav a .f1::before{border-bottom-left-radius:22px}.nav a .f2::before{border-top-left-radius:22px}
-.nav a.on .f1,.nav a.on .f2{display:block}
 .nav .badge{margin-left:auto}
 .side .foot2{margin-top:auto;padding:0 22px 0 26px;font-size:13px;opacity:.75}
 .clock{font-family:Outfit;font-size:26px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;display:block}
@@ -148,7 +150,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:1000px){.order,.kds,.two{grid-template-columns:minmax(0,1fr)}.lines{max-height:none}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}.nav{flex-direction:row;gap:4px}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav a .f1,.nav a .f2{display:none!important}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
 @media(max-width:600px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) auto}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -160,14 +162,14 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <linearGradient id="gClothM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d06a"/><stop offset="1" stop-color="#cf9a1e"/></linearGradient>
 <linearGradient id="gCs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8f6e"/><stop offset="1" stop-color="#2c5340"/></linearGradient>
 <linearGradient id="gCb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06e3c"/><stop offset="1" stop-color="#673f1e"/></linearGradient>
-<radialGradient id="gPlate"><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#e4ddd0"/></radialGradient>
+<linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b3b3b"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient><linearGradient id="gEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset="1" stop-color="#4e2c12"/></linearGradient><radialGradient id="gPlate"><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#e4ddd0"/></radialGradient>
 <filter id="fBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs></svg>
 <div class="app">
 <main id="main"></main>
 <aside class="side">
   <div class="brand"><h1>Resto Bar POS</h1><small>Caja 1</small></div>
-  <nav class="nav" id="nav"></nav>
+  <div class="nav" id="navw"><div class="ind" id="ind"><i class="f1"></i><i class="f2"></i></div><nav id="nav"></nav></div>
   <div class="foot2"><span class="clock" id="clock"></span>Turno en curso</div>
 </aside>
 </div>
@@ -175,7 +177,10 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE='cubic-bezier(.2,.85,.25,1)';
+const stagger=(sel,dx=0,dy=16,step=28)=>{if(RM)return;$$(sel).forEach((e,i)=>e.animate([{opacity:0,transform:`translate(${dx}px,${dy}px) scale(.97)`},{opacity:1,transform:'none'}],{duration:420,delay:Math.min(i*step,450),easing:EASE,fill:'backwards'}))};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bs=n=>'Bs '+n.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
 const KEY='posRestoBarDemo1';
@@ -229,37 +234,76 @@ const ICON={
  pedido:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 3.5h5v2h-5zM8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
  cocina:'<svg viewBox="0 0 24 24"><path d="M12 3c.6 3 5 5.3 5 10.2A5 5 0 0 1 7 13.4c0-2.4 1.4-3.9 2.5-4.9.2 1.6.9 2.6 2 3.1.6-2.9-.1-5.8.5-8.6z"/></svg>',
  caja:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.7"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg>'};
+let navPrev=null;
 function nav(){
   const v=[['mesas','Mesas'],['pedido','Pedido'],['cocina','Cocina y barra'],['caja','Caja']];
-  $('#nav').innerHTML=v.map(([k,l])=>`<a href="#${k}" class="${ui.view===k?'on':''}"${ui.view===k?' aria-current="page"':''}><i class="f1"></i><i class="f2"></i>${ICON[k]}<span>${l}</span>${k==='cocina'&&pendK()?`<span class="badge">${pendK()}</span>`:''}${k==='pedido'&&ui.table?`<span class="badge">${ui.table}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=v.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${(navPrev??ui.view)===k?'on':''}"${ui.view===k?' aria-current="page"':''}>${ICON[k]}<span>${l}</span>${k==='cocina'&&pendK()?`<span class="badge">${pendK()}</span>`:''}${k==='pedido'&&ui.table?`<span class="badge">${ui.table}</span>`:''}</a>`).join('');
+  const a=$(`#nav a[data-v="${ui.view}"]`),ind=$('#ind');
+  const place=()=>{ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;ind.style.width=a.offsetWidth+(innerWidth>760?0:0)+'px';ind.style.height=a.offsetHeight+'px'};
+  if(navPrev===null){ind.classList.add('still');place();requestAnimationFrame(()=>ind.classList.remove('still'))}
+  else if(navPrev!==ui.view){place();if(!RM)ind.animate([{scale:'1 1'},{scale:'1 .82'},{scale:'1 1'}],{duration:550,easing:'ease-in-out'});requestAnimationFrame(()=>{$$('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===ui.view))})}
+  else place();
+  navPrev=ui.view;
 }
-/* --- mesas 3D --- */
+/* --- mesas 3D: madera + metal negro --- */
 const SHAPE={'Salón':'round','Barra':'high','Terraza':'square'};
-const chairB=(x,y)=>`<rect x="${x-15}" y="${y-25}" width="30" height="23" rx="8" fill="url(#gCb)"/><ellipse cx="${x}" cy="${y+3}" rx="18" ry="8" fill="#1d3a2a"/><ellipse cx="${x}" cy="${y}" rx="18" ry="8" fill="url(#gCs)"/>`;
-const chairF=(x,y)=>`<ellipse cx="${x}" cy="${y+3}" rx="18" ry="8" fill="#1d3a2a"/><ellipse cx="${x}" cy="${y}" rx="18" ry="8" fill="url(#gCs)"/><rect x="${x-15}" y="${y+1}" width="30" height="21" rx="8" fill="url(#gCb)"/><rect x="${x-11}" y="${y+4}" width="22" height="3" rx="1.5" fill="rgba(255,255,255,.18)"/>`;
-const stool=(x,y)=>`<path d="M${x} ${y+4}V${y+34}" stroke="#3a2a1c" stroke-width="4"/><ellipse cx="${x}" cy="${y+35}" rx="11" ry="3.5" fill="#2a1d12"/><ellipse cx="${x}" cy="${y+3}" rx="16" ry="7" fill="#1d3a2a"/><ellipse cx="${x}" cy="${y}" rx="16" ry="7" fill="url(#gCs)"/>`;
-const plate=(x,y)=>`<ellipse cx="${x}" cy="${y+1.5}" rx="12" ry="6" fill="rgba(0,0,0,.18)"/><ellipse cx="${x}" cy="${y}" rx="12" ry="6" fill="url(#gPlate)"/><ellipse cx="${x}" cy="${y}" rx="6.5" ry="3.2" fill="#c9803f" opacity=".75"/>`;
-const glass=(x,y,c)=>`<rect x="${x-3.5}" y="${y-13}" width="7" height="13" rx="2" fill="${c}" opacity=".9"/><rect x="${x-3.5}" y="${y-13}" width="7" height="4" rx="2" fill="#fffaf0"/>`;
-function deco(t,st,cx,cy,shape){
-  if(st==='libre')return `<ellipse cx="${cx}" cy="${cy+5}" rx="8" ry="3" fill="rgba(0,0,0,.2)"/><rect x="${cx-5}" y="${cy-3}" width="10" height="8" rx="2" fill="#efe6d4"/><circle cx="${cx}" cy="${cy-8}" r="6" fill="#3f7a4f"/><circle cx="${cx-5}" cy="${cy-5}" r="4.5" fill="#4f9160"/><circle cx="${cx+5}" cy="${cy-5}" r="4.5" fill="#326a43"/>`;
-  const q=t.items.reduce((a,i)=>a+i.q,0),pos=shape==='high'?[[-18,0],[18,0]]:[[-30,-6],[30,-6],[-30,9],[30,9]];
-  let h=pos.slice(0,Math.max(1,Math.min(q,pos.length))).map(([dx,dy])=>plate(cx+dx,cy+dy)).join('');
-  h+=glass(cx-4,cy+2,'#f2b93b')+(q>2?glass(cx+6,cy+4,'#e9e2d3'):'');
-  if(st==='cuenta')h+=`<g transform="rotate(-10 ${cx} ${cy})"><rect x="${cx+2}" y="${cy-16}" width="17" height="21" rx="2" fill="#fff"/><path d="M${cx+5} ${cy-11}h11M${cx+5} ${cy-7}h11M${cx+5} ${cy-3}h7" stroke="#b9ad97" stroke-width="1.4"/></g>`;
+const M1='#141414',M2='#2c2c2c';
+const leg=(x1,y1,x2,y2,c=M1,w=4)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const foot=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="1.6" fill="#000" opacity=".5"/>`;
+function backChair(x){ // detrás de la mesa, mirando al frente
+  return leg(x-14,84,x-15,122,M2)+leg(x+14,84,x+15,122,M2)+foot(x-15,123)+foot(x+15,123)+
+  `<ellipse cx="${x}" cy="${86}" rx="18" ry="5" fill="url(#gEdge)"/><ellipse cx="${x}" cy="84" rx="18" ry="5" fill="url(#gWood)"/>`+
+  leg(x-14,84,x-14,34,M1,3.5)+leg(x+14,84,x+14,34,M1,3.5)+
+  `<rect x="${x-16}" y="33" width="32" height="15" rx="4" fill="url(#gWood)"/><rect x="${x-16}" y="45" width="32" height="3" rx="1.5" fill="#5a3416" opacity=".5"/><rect x="${x-16}" y="53" width="32" height="5" rx="2.5" fill="url(#gWood)"/>`;
+}
+function sideChair(x,d){ // al costado; d=1 mira a la derecha
+  const bx=x-d*14;
+  return leg(x-d*8,97,x-d*9,124,M2)+leg(x+d*9,97,x+d*10,124,M2)+
+  leg(x-d*12,99,x-d*14,132)+leg(x+d*12,99,x+d*14,132)+foot(x-d*14,133)+foot(x+d*14,133)+
+  `<ellipse cx="${x}" cy="99" rx="16" ry="5.5" fill="url(#gEdge)"/><ellipse cx="${x}" cy="96.5" rx="16" ry="5.5" fill="url(#gWood)"/>`+
+  leg(bx,99,bx-d*4,56,M1,3.5)+
+  `<g transform="rotate(${-d*8} ${bx} 70)"><rect x="${bx-6}" y="56" width="12" height="17" rx="4" fill="url(#gWood)"/><rect x="${bx-6}" y="78" width="12" height="5" rx="2.5" fill="url(#gWood)"/></g>`;
+}
+function stoolHigh(x){
+  return leg(x-5,76,x-8,124,M2,3)+leg(x+5,76,x+8,124,M2,3)+leg(x-10,78,x-15,132,M1,3.5)+leg(x+10,78,x+15,132,M1,3.5)+foot(x-15,133)+foot(x+15,133)+
+  `<ellipse cx="${x}" cy="108" rx="12" ry="3" fill="none" stroke="${M1}" stroke-width="2.5"/><ellipse cx="${x}" cy="77" rx="15" ry="5" fill="url(#gEdge)"/><ellipse cx="${x}" cy="74.5" rx="15" ry="5" fill="url(#gWood)"/>`;
+}
+const plant=(x,y)=>`<ellipse cx="${x}" cy="${y+1}" rx="7" ry="2" fill="#000" opacity=".25"/><path d="M${x-5} ${y-9}h10l-1.5 10h-7z" fill="#e9e0cd"/><path d="M${x-5} ${y-9}h10" stroke="#cdbf9f"/>`+
+  `<path d="M${x} ${y-9}C${x-2} ${y-18} ${x-10} ${y-20} ${x-13} ${y-17}C${x-9} ${y-14} ${x-4} ${y-12} ${x} ${y-9}Z" fill="#3f8a52"/>`+
+  `<path d="M${x} ${y-9}C${x+2} ${y-19} ${x+10} ${y-21} ${x+13} ${y-18}C${x+9} ${y-14} ${x+4} ${y-12} ${x} ${y-9}Z" fill="#2f6e40"/>`+
+  `<path d="M${x} ${y-9}C${x-1} ${y-17} ${x+1} ${y-24} ${x+3} ${y-27}C${x+5} ${y-21} ${x+3} ${y-14} ${x} ${y-9}Z" fill="#4fa064"/>`;
+const plate=(x,y)=>`<ellipse cx="${x}" cy="${y+1}" rx="11" ry="3.6" fill="#000" opacity=".2"/><ellipse cx="${x}" cy="${y}" rx="11" ry="3.6" fill="url(#gPlate)"/><ellipse cx="${x}" cy="${y-.5}" rx="6" ry="1.8" fill="#c26f2e"/>`;
+const glass=(x,y,c)=>`<path d="M${x-3.5} ${y-12}h7l-1 12h-5z" fill="${c}" opacity=".92"/><rect x="${x-3.5}" y="${y-13}" width="7" height="3" rx="1.5" fill="#fffaf0"/>`;
+function onTop(t,st,cx,cy,shape){
+  if(st==='libre')return plant(cx,cy+2);
+  const q=t.items.reduce((a,i)=>a+i.q,0),cloth=st==='ocupada'?'url(#gClothV)':'url(#gClothM)';
+  const pos=shape==='high'?[[-16,0],[16,0]]:[[-28,-3],[28,-3],[-13,5],[13,5]];
+  let h=shape==='square'?`<path d="M${cx-38} ${cy-7}h76l7 13h-90z" fill="${cloth}" opacity=".95"/>`:`<ellipse cx="${cx}" cy="${cy}" rx="${shape==='high'?28:42}" ry="${shape==='high'?6.5:9}" fill="${cloth}" opacity=".95"/>`;
+  h+=pos.slice(0,Math.max(1,Math.min(q,pos.length))).map(([dx,dy])=>plate(cx+dx,cy+dy)).join('');
+  h+=glass(cx-3,cy+1,'#f2b93b')+(q>2?glass(cx+6,cy+2,'#e9e2d3'):'');
+  if(st==='cuenta')h+=`<g transform="rotate(-8 ${cx} ${cy})"><rect x="${cx+10}" y="${cy-14}" width="13" height="17" rx="1.5" fill="#fff"/><path d="M${cx+13} ${cy-10}h7M${cx+13} ${cy-7}h7M${cx+13} ${cy-4}h4" stroke="#b9ad97" stroke-width="1.2"/></g>`;
   return h;
 }
 function tableSVG(t,st){
-  const shape=SHAPE[t.zone],top=st==='libre'?'url(#gWood)':st==='ocupada'?'url(#gClothV)':'url(#gClothM)',edge=st==='libre'?'#7a4c22':st==='ocupada'?'#5631bd':'#a5760f';
-  const glow=st==='libre'?'':`<ellipse cx="100" cy="104" rx="80" ry="20" fill="${st==='ocupada'?'#8b5cf6':'#e0a826'}" opacity=".35" filter="url(#fBlur)"/>`;
-  const grain=st==='libre'?'<path d="M52 58Q100 50 148 58M46 70Q100 62 154 70M56 82Q100 75 144 82" stroke="rgba(90,50,20,.16)" stroke-width="1.5" fill="none"/>':'';
-  let b='';
-  if(shape==='round')b=glow+'<ellipse cx="100" cy="110" rx="66" ry="13" fill="#000" opacity=".22" filter="url(#fBlur)"/>'+chairB(64,38)+chairB(136,38)+
-    `<ellipse cx="100" cy="76" rx="67" ry="31" fill="${edge}"/><ellipse cx="100" cy="67" rx="67" ry="31" fill="${top}"/>${grain}<ellipse cx="100" cy="67" rx="59" ry="26" fill="none" stroke="rgba(255,255,255,.2)"/>`+deco(t,st,100,64,shape)+chairF(64,104)+chairF(136,104);
-  else if(shape==='square')b=glow+'<ellipse cx="100" cy="112" rx="70" ry="12" fill="#000" opacity=".22" filter="url(#fBlur)"/>'+chairB(68,34)+chairB(132,34)+
-    `<rect x="32" y="46" width="136" height="58" rx="11" fill="${edge}"/><rect x="32" y="37" width="136" height="58" rx="11" fill="${top}"/>${grain}<rect x="38" y="42" width="124" height="48" rx="8" fill="none" stroke="rgba(255,255,255,.2)"/>`+deco(t,st,100,63,shape)+chairF(68,106)+chairF(132,106);
-  else b=glow+'<ellipse cx="100" cy="114" rx="46" ry="10" fill="#000" opacity=".22" filter="url(#fBlur)"/>'+stool(40,70)+stool(160,70)+
-    `<rect x="95" y="66" width="10" height="44" rx="3" fill="#3a2a1c"/><ellipse cx="100" cy="111" rx="24" ry="6.5" fill="#2a1d12"/><ellipse cx="100" cy="66" rx="47" ry="22" fill="${edge}"/><ellipse cx="100" cy="59" rx="47" ry="22" fill="${top}"/><ellipse cx="100" cy="59" rx="40" ry="17.5" fill="none" stroke="rgba(255,255,255,.2)"/>`+deco(t,st,100,57,shape);
-  return `<svg viewBox="0 0 200 132" aria-hidden="true">${b}</svg>`;
+  const shape=SHAPE[t.zone];
+  const glow=st==='libre'?'':`<ellipse cx="110" cy="130" rx="86" ry="13" fill="${st==='ocupada'?'#8b5cf6':'#e0a826'}" opacity=".45" filter="url(#fBlur)"/>`;
+  const shadow=`<ellipse cx="110" cy="132" rx="70" ry="7" fill="#000" opacity=".22" filter="url(#fBlur)"/>`;
+  let b=glow+shadow;
+  if(shape==='round'){
+    b+=backChair(84)+backChair(136)+leg(92,74,89,118,M2)+leg(128,74,131,118,M2)+
+      `<ellipse cx="110" cy="113" rx="30" ry="5" fill="none" stroke="${M1}" stroke-width="2.5"/>`+
+      `<ellipse cx="110" cy="70" rx="62" ry="15.5" fill="url(#gEdge)"/><ellipse cx="110" cy="64" rx="62" ry="15.5" fill="url(#gWood)"/><ellipse cx="110" cy="64" rx="55" ry="12" fill="none" stroke="rgba(255,255,255,.22)"/>`+
+      onTop(t,st,110,64,shape)+leg(76,77,70,131)+leg(144,77,150,131)+foot(70,132)+foot(150,132)+sideChair(32,1)+sideChair(188,-1);
+  }else if(shape==='square'){
+    b+=backChair(84)+backChair(136)+leg(62,58,62,117,M2)+leg(158,58,158,117,M2)+
+      `<path d="M44 74h132v7H44z" fill="url(#gEdge)"/><path d="M162 52l14 22v7l-14-22z" fill="#4e2c12"/><path d="M58 52h104l14 22H44z" fill="url(#gWood)"/><path d="M63 55h94l10 16H53z" fill="none" stroke="rgba(255,255,255,.2)"/>`+
+      onTop(t,st,110,63,shape)+leg(49,81,49,131)+leg(171,81,171,131)+foot(49,132)+foot(171,132)+sideChair(26,1)+sideChair(194,-1);
+  }else{
+    b+=`<ellipse cx="110" cy="131" rx="22" ry="5" fill="${M1}"/>`+leg(110,52,110,129,M1,7)+leg(108,54,108,127,'#3a3a3a',1.5)+`<ellipse cx="110" cy="104" rx="15" ry="3.5" fill="none" stroke="${M1}" stroke-width="2.5"/>`+
+      `<ellipse cx="110" cy="50" rx="44" ry="11" fill="url(#gEdge)"/><ellipse cx="110" cy="45" rx="44" ry="11" fill="url(#gWood)"/><ellipse cx="110" cy="45" rx="38" ry="8.5" fill="none" stroke="rgba(255,255,255,.22)"/>`+
+      onTop(t,st,110,45,shape)+stoolHigh(40)+stoolHigh(180);
+  }
+  return `<svg viewBox="0 0 220 142" aria-hidden="true">${b}</svg>`;
 }
 function vMesas(){
   const open=S.tables.filter(t=>t.items.length),por=open.reduce((a,t)=>a+tTotal(t),0);
@@ -268,11 +312,14 @@ function vMesas(){
   <div class="legend"><span><i style="background:#bb8550"></i>Libre</span><span><i style="background:#8b5cf6"></i>Ocupada</span><span><i style="background:#e0a826"></i>Cuenta pedida</span></div></div>`+
   ZONES.map(([z])=>{const ts=S.tables.filter(t=>t.zone===z);return`<section class="zone"><header><h2>${z}</h2><span>${ts.filter(t=>!t.items.length).length} libres de ${ts.length}</span></header><div class="floor">${ts.map(tb).join('')}</div></section>`}).join('');
 }
-function menuBody(){
+let lastCat=null;
+function menuBody(anim){
   const q=ui.q.trim().toLowerCase();
   const list=MENU.filter(m=>q?m.n.toLowerCase().includes(q):m.c===ui.cat);
   $('#chips').innerHTML=CATS.map(c=>`<button class="chip ${!q&&c===ui.cat?'on':''}" data-act="cat" data-c="${c}">${c}</button>`).join('');
   $('#items').innerHTML=list.length?list.map(m=>`<button class="it" data-act="add" data-m="${m.id}"><span>${esc(m.n)}</span><b>${bs(m.p)}</b><i>${m.st==='c'?'Cocina':'Barra'}</i></button>`).join(''):'<p class="empty">Sin resultados</p>';
+  if(anim!==null&&!RM){const d=lastCat===null?0:Math.sign(CATS.indexOf(ui.cat)-CATS.indexOf(lastCat))*30;if(anim===0||lastCat!==ui.cat||q)stagger('#items .it',d,d?0:14,22)}
+  lastCat=ui.cat;
 }
 function vPedido(){
   const t=ui.table&&T(ui.table);
@@ -306,11 +353,20 @@ function vCaja(){
   <div class="panel"><h3>Tickets del turno</h3><div class="scroll"><table><thead><tr><th>N°</th><th>Hora</th><th>Mesa</th><th>Método</th><th class="n hide-s">Propina</th><th class="n">Total</th></tr></thead><tbody>${sl.slice().reverse().map(s=>`<tr><td>${s.id}</td><td>${hm(s.t)}</td><td>${esc(s.table)}</td><td>${METHODS[s.method]}</td><td class="n hide-s">${bs(s.tip)}</td><td class="n"><b>${bs(s.total)}</b></td></tr>`).join('')}</tbody></table></div></div>
   <div class="foot"><span>Prototipo de demostración con datos de ejemplo.</span><button class="btn sec" data-act="reset">Reiniciar demo</button></div>`;
 }
+const ORDER=['mesas','pedido','cocina','caja'];let lastView=null;
 function render(){
+  const changed=lastView!==ui.view,dir=lastView===null?1:Math.sign(ORDER.indexOf(ui.view)-ORDER.indexOf(lastView))||1;
   nav();
   const v={mesas:vMesas,pedido:vPedido,cocina:vCocina,caja:vCaja}[ui.view]||vMesas;
-  $('#main').innerHTML=v();
-  if(ui.view==='pedido'&&$('#items'))menuBody();
+  const m=$('#main');m.innerHTML=v();
+  if(ui.view==='pedido'&&$('#items'))menuBody(changed?0:null);
+  if(changed&&!RM){
+    m.animate([{opacity:0,transform:`translateY(${dir*46}px)`},{opacity:1,transform:'none'}],{duration:480,easing:EASE});
+    stagger('.stat,.tb,.kpi,.kd,.panel .bar,.lines li,tbody tr',0,dir*18);
+  }
+  lastView=ui.view;
+  if(ui.flash!=null&&!RM){const li=$$('.lines li')[ui.flash];if(li){li.animate([{background:'var(--redk)',transform:'translateX(-6px)'},{background:'transparent',transform:'none'}],{duration:650,easing:EASE});li.querySelector('.qty b')?.animate([{transform:'scale(1.5)'},{transform:'none'}],{duration:350,easing:EASE})}$('.tot span:last-child')?.animate([{transform:'scale(1.12)'},{transform:'none'}],{duration:350,easing:EASE})}
+  ui.flash=null;
   const ni=$('#ni');if(ni){ni.focus();ni.setSelectionRange(ni.value.length,ni.value.length)}
 }
 function go(v){if(location.hash==='#'+v)render();else location.hash=v}
@@ -333,8 +389,8 @@ function renderPay(){
   updChange();
 }
 function updChange(){const e=$('#chg');if(!e)return;const r=parseFloat(ui.pay.recv),c=payCalc();e.textContent=isNaN(r)?'—':r<c.tot?'Falta '+bs(c.tot-r):bs(r-c.tot);e.style.color=!isNaN(r)&&r<c.tot?'var(--alert)':''}
-function openPay(){ui.pay={disc:0,tip:0,split:1,method:'efectivo',recv:''};$('#ov').hidden=false;renderPay()}
-function closePay(){ui.pay=null;$('#ov').hidden=true}
+function openPay(){ui.pay={disc:0,tip:0,split:1,method:'efectivo',recv:''};$('#ov').hidden=false;renderPay();if(!RM){$('#ov').animate([{opacity:0},{opacity:1}],{duration:220});$('#modal').animate([{opacity:0,transform:'translateY(60px) scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:EASE})}}
+function closePay(){ui.pay=null;if(RM){$('#ov').hidden=true;return}$('#modal').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(40px)'}],{duration:200,easing:'ease-in'});$('#ov').animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>{$('#ov').hidden=true}}
 function confirmPay(){
   const p=ui.pay,c=payCalc(),r=parseFloat(p.recv);
   if(p.method==='efectivo'&&!isNaN(r)&&r<c.tot){$('#perr').textContent='El monto recibido no cubre el total.';return}
@@ -348,7 +404,7 @@ function confirmPay(){
 function addItem(t,mid){
   if(!t.items.length)t.opened=Date.now();
   const l=t.items.find(i=>i.mid===mid&&!i.sent&&!i.note);
-  if(l)l.q++;else t.items.push({mid,q:1,sent:false,note:''});
+  if(l){l.q++;return t.items.indexOf(l)}t.items.push({mid,q:1,sent:false,note:''});return t.items.length-1;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
@@ -356,9 +412,9 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,t=ui.table&&T(ui.table);
   if(a==='open'){ui.table=b.dataset.id;ui.q='';ui.note=null;go('pedido');return}
   if(a==='go'){go(b.dataset.v);return}
-  if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody();return}
-  if(a==='add'&&t){addItem(t,b.dataset.m);save();render();return}
-  if(a==='inc'&&t){const l=t.items[+b.dataset.i];if(l.sent)addItem(t,l.mid);else l.q++;save();render();return}
+  if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody(1);return}
+  if(a==='add'&&t){const ix=addItem(t,b.dataset.m);ui.flash=ix;save();render();if(!RM)b.animate([{transform:'scale(.92)'},{transform:'none'}],{duration:300,easing:EASE});return}
+  if(a==='inc'&&t){const l=t.items[+b.dataset.i];ui.flash=l.sent?addItem(t,l.mid):(l.q++,+b.dataset.i);save();render();return}
   if(a==='dec'&&t){const ix=+b.dataset.i;t.items[ix].q--;if(t.items[ix].q<=0){t.items.splice(ix,1);ui.note=null}if(!t.items.length){t.bill=false;t.opened=0}save();render();return}
   if(a==='note'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
   if(a==='send'&&t){
@@ -367,7 +423,7 @@ document.addEventListener('click',e=>{
     nw.forEach(i=>i.sent=true);ui.note=null;save();render();toast('Comanda enviada a '+st.join(' y '));return}
   if(a==='bill'&&t){t.bill=!t.bill;save();render();toast(t.bill?`Mesa ${t.id}: cuenta pedida`:'Pedido de cuenta anulado');return}
   if(a==='pay'&&t){openPay();return}
-  if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){k.done=true;save();render();toast(`Mesa ${k.table} lista para servir`)}return}
+  if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){k.done=true;save();const fin=()=>{render();toast(`Mesa ${k.table} lista para servir`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:320,easing:'ease-in'}).onfinish=fin}return}
   if(a==='pset'){const k=b.dataset.k;ui.pay[k]=k==='method'?b.dataset.v:+b.dataset.v;renderPay();return}
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;updChange();$('#perr').textContent='';return}
   if(a==='pclose'){closePay();return}
@@ -376,7 +432,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const id=e.target.id,t=ui.table&&T(ui.table);
-  if(id==='q'){ui.q=e.target.value;menuBody()}
+  if(id==='q'){ui.q=e.target.value;menuBody(1)}
   else if(id==='ni'&&t){const l=t.items[+e.target.dataset.i];if(l){l.note=e.target.value;save()}}
   else if(id==='recv'){ui.pay.recv=e.target.value;updChange();$('#perr').textContent=''}
   else if(id==='pax'&&t){t.pax=Math.max(1,+e.target.value||1);save()}
@@ -393,6 +449,7 @@ document.addEventListener('keydown',e=>{
 const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})};
 setInterval(()=>{tick();if(!ui.pay&&(ui.view==='mesas'||ui.view==='cocina'))render()},30000);
 window.addEventListener('hashchange',route);
+window.addEventListener('resize',()=>{const a=$('#nav a.on')||$('#nav a'),ind=$('#ind');if(a){ind.classList.add('still');ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px';requestAnimationFrame(()=>ind.classList.remove('still'))}});
 tick();route();
 }
 </script>
