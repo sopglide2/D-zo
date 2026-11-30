@@ -1,4 +1,4 @@
-# POS Resto Bar (D-zo)
+# DŌZA · Sistema POS by PayPos
 
 Sistema de punto de venta para resto bar.
 

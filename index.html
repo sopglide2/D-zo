@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>POS Resto Bar</title>
+<title>DŌZA · PayPos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: herramienta de trabajo rápida, clara, para usar de pie y con prisa en pleno servicio
    IDEA: la pantalla táctil de caja de un bar: plano de mesas, comanda, ticket de cocina
@@ -26,6 +26,21 @@ main{padding:26px clamp(16px,2.6vw,34px) 40px;max-width:1300px;width:100%;margin
 .side{background:var(--side);color:#e8dcc4;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 0 20px;z-index:5}
 .brand{padding:0 22px 26px 26px}
 .brand h1{font-size:21px;color:#fff}
+.biz{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:34px;letter-spacing:.16em;color:#fff;line-height:1}
+.brand .biz{display:block;margin-bottom:6px}
+.byline{margin-top:16px;padding-top:14px;border-top:1px solid rgba(232,220,196,.18);display:grid;gap:6px;font-size:12px;opacity:.95}
+.pbrand{display:inline-flex;align-items:center;gap:8px}
+.pbrand b{font-family:Outfit;font-size:18px;color:#fff;font-weight:700;letter-spacing:-.01em}
+.pbrand em{font-style:normal;color:#b9a0fb}
+.plogo{width:26px;height:26px;flex:none}
+.mtop{display:none}
+.pp{animation:breathe 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.hd{animation:nod 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+.arm{animation:sip 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 30%}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
+@keyframes nod{0%,55%,100%{transform:rotate(0)}66%{transform:rotate(-9deg)}82%{transform:rotate(7deg)}}
+@keyframes sip{0%,50%,100%{transform:rotate(0)}64%,80%{transform:rotate(-24deg)}}
+@media(prefers-reduced-motion:reduce){.pp,.hd,.arm{animation:none}}
 .brand small{font-size:13px;opacity:.7}
 .nav{position:relative}
 #nav{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
@@ -150,7 +165,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:1000px){.order,.kds,.two{grid-template-columns:minmax(0,1fr)}.lines{max-height:none}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
+@media(max-width:760px){.mtop{display:flex;align-items:center;justify-content:space-between;background:var(--side);padding:14px 18px}.mtop .biz{font-size:26px}.mtop .pbrand b{font-size:15px}.mtop .plogo{width:22px;height:22px}.app{grid-template-columns:minmax(0,1fr)}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
 @media(max-width:600px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) auto}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -166,11 +181,12 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <filter id="fBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs></svg>
 <div class="app">
+<div class="mtop"><span class="biz">DŌZA</span><span class="pbrand"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></span></div>
 <main id="main"></main>
 <aside class="side">
-  <div class="brand"><h1>Resto Bar POS</h1><small>Caja 1</small></div>
+  <div class="brand"><h1 class="biz">DŌZA</h1><small>Resto bar · Caja 1</small></div>
   <div class="nav" id="navw"><div class="ind" id="ind"><i class="f1"></i><i class="f2"></i></div><nav id="nav"></nav></div>
-  <div class="foot2"><span class="clock" id="clock"></span>Turno en curso</div>
+  <div class="foot2"><span class="clock" id="clock"></span>Turno en curso<div class="byline"><span>Desarrollado por</span><div class="pbrand"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></div></div></div>
 </aside>
 </div>
 <div class="ov" id="ov" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Cobrar mesa"></div></div>
@@ -200,7 +216,7 @@ const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};
 function seed(){
   const now=Date.now(),ago=m=>now-m*60000,tables=[];
   ZONES.forEach(([z,p,n])=>{for(let i=1;i<=n;i++)tables.push({id:p+i,zone:z,items:[],waiter:WAITERS[i%3],opened:0,bill:false,pax:2})});
-  const fill=(id,m,its,bill)=>{const t=tables.find(x=>x.id===id);t.opened=ago(m);t.bill=!!bill;t.items=its.map(([mid,q,sent,note])=>({mid,q,sent:!!sent,note:note||''}))};
+  const PAX={S2:3,S5:4,B1:2,T3:4,S7:2};const fill=(id,m,its,bill)=>{const t=tables.find(x=>x.id===id);t.opened=ago(m);t.bill=!!bill;t.pax=PAX[id]||2;t.items=its.map(([mid,q,sent,note])=>({mid,q,sent:!!sent,note:note||''}))};
   fill('S2',48,[['p1',1,1],['c1',3,1],['e3',1,1]]);
   fill('S5',12,[['e1',2,1],['t2',2,1,'poco azúcar'],['p3',1,0,'sin cebolla']]);
   fill('B1',25,[['t3',2,1],['e2',1,1]]);
@@ -284,24 +300,29 @@ function onTop(t,st,cx,cy,shape){
   if(st==='cuenta')h+=`<g transform="rotate(-8 ${cx} ${cy})"><rect x="${cx+10}" y="${cy-14}" width="13" height="17" rx="1.5" fill="#fff"/><path d="M${cx+13} ${cy-10}h7M${cx+13} ${cy-7}h7M${cx+13} ${cy-4}h4" stroke="#b9ad97" stroke-width="1.2"/></g>`;
   return h;
 }
+const PCOL=[['#2e4b39','#1d3326'],['#4b3a6b','#2f2446'],['#3a3a3a','#222'],['#5b4530','#3a2c1e']];
+function personBack(x,i){const[c,h]=PCOL[i%4];return `<g class="pp" style="animation-delay:${-i*.9}s"><path d="M${x-16} 70Q${x-16} 38 ${x} 37Q${x+16} 38 ${x+16} 70Z" fill="${c}"/><g class="hd" style="animation-delay:${-i*1.7}s"><rect x="${x-3}" y="31" width="6" height="7" fill="${h}"/><circle cx="${x}" cy="26" r="8" fill="${h}"/></g></g>`}
+function personSide(x,d,i,seatY=96,table=74){const[c,h]=PCOL[i%4],top=seatY-36;
+  const g=`<g class="pp" style="animation-delay:${-i*.9}s"><path d="M${x+14} ${seatY-2}v${seatY<90?30:30}" stroke="${h}" stroke-width="7" stroke-linecap="round"/><path d="M${x-4} ${seatY-4}H${x+14}" stroke="${c}" stroke-width="9" stroke-linecap="round"/><rect x="${x-11}" y="${top}" width="15" height="${34}" rx="7" fill="${c}"/><g class="arm" style="animation-delay:${-i*1.3}s"><path d="M${x-2} ${top+8}L${x+22} ${table-seatY+top+30}" stroke="${c}" stroke-width="6" stroke-linecap="round"/></g><g class="hd" style="animation-delay:${-i*1.7}s"><circle cx="${x-3}" cy="${top-8}" r="8" fill="${h}"/></g></g>`;
+  return d>0?g:`<g transform="translate(${2*x} 0) scale(-1 1)">${g}</g>`}
 function tableSVG(t,st){
   const shape=SHAPE[t.zone];
   const glow=st==='libre'?'':`<ellipse cx="110" cy="130" rx="86" ry="13" fill="${st==='ocupada'?'#8b5cf6':'#e0a826'}" opacity=".45" filter="url(#fBlur)"/>`;
   const shadow=`<ellipse cx="110" cy="132" rx="70" ry="7" fill="#000" opacity=".22" filter="url(#fBlur)"/>`;
-  let b=glow+shadow;
+  let b=glow+shadow;const np=st==='libre'?0:Math.max(1,Math.min(t.pax||2,shape==='high'?2:4)),pb=i=>i<np;
   if(shape==='round'){
-    b+=backChair(84)+backChair(136)+leg(92,74,89,118,M2)+leg(128,74,131,118,M2)+
+    b+=backChair(84)+backChair(136)+(pb(0)?personBack(84,0):'')+(pb(1)?personBack(136,1):'')+leg(92,74,89,118,M2)+leg(128,74,131,118,M2)+
       `<ellipse cx="110" cy="113" rx="30" ry="5" fill="none" stroke="${M1}" stroke-width="2.5"/>`+
       `<ellipse cx="110" cy="70" rx="62" ry="15.5" fill="url(#gEdge)"/><ellipse cx="110" cy="64" rx="62" ry="15.5" fill="url(#gWood)"/><ellipse cx="110" cy="64" rx="55" ry="12" fill="none" stroke="rgba(255,255,255,.22)"/>`+
-      onTop(t,st,110,64,shape)+leg(76,77,70,131)+leg(144,77,150,131)+foot(70,132)+foot(150,132)+sideChair(32,1)+sideChair(188,-1);
+      onTop(t,st,110,64,shape)+leg(76,77,70,131)+leg(144,77,150,131)+foot(70,132)+foot(150,132)+sideChair(32,1)+sideChair(188,-1)+(pb(2)?personSide(32,1,2):'')+(pb(3)?personSide(188,-1,3):'');
   }else if(shape==='square'){
-    b+=backChair(84)+backChair(136)+leg(62,58,62,117,M2)+leg(158,58,158,117,M2)+
+    b+=backChair(84)+backChair(136)+(pb(0)?personBack(84,0):'')+(pb(1)?personBack(136,1):'')+leg(62,58,62,117,M2)+leg(158,58,158,117,M2)+
       `<path d="M44 74h132v7H44z" fill="url(#gEdge)"/><path d="M162 52l14 22v7l-14-22z" fill="#4e2c12"/><path d="M58 52h104l14 22H44z" fill="url(#gWood)"/><path d="M63 55h94l10 16H53z" fill="none" stroke="rgba(255,255,255,.2)"/>`+
-      onTop(t,st,110,63,shape)+leg(49,81,49,131)+leg(171,81,171,131)+foot(49,132)+foot(171,132)+sideChair(26,1)+sideChair(194,-1);
+      onTop(t,st,110,63,shape)+leg(49,81,49,131)+leg(171,81,171,131)+foot(49,132)+foot(171,132)+sideChair(26,1)+sideChair(194,-1)+(pb(2)?personSide(26,1,2):'')+(pb(3)?personSide(194,-1,3):'');
   }else{
     b+=`<ellipse cx="110" cy="131" rx="22" ry="5" fill="${M1}"/>`+leg(110,52,110,129,M1,7)+leg(108,54,108,127,'#3a3a3a',1.5)+`<ellipse cx="110" cy="104" rx="15" ry="3.5" fill="none" stroke="${M1}" stroke-width="2.5"/>`+
       `<ellipse cx="110" cy="50" rx="44" ry="11" fill="url(#gEdge)"/><ellipse cx="110" cy="45" rx="44" ry="11" fill="url(#gWood)"/><ellipse cx="110" cy="45" rx="38" ry="8.5" fill="none" stroke="rgba(255,255,255,.22)"/>`+
-      onTop(t,st,110,45,shape)+stoolHigh(40)+stoolHigh(180);
+      onTop(t,st,110,45,shape)+stoolHigh(40)+stoolHigh(180)+(pb(0)?personSide(40,1,0,74,46):'')+(pb(1)?personSide(180,-1,1,74,46):'');
   }
   return `<svg viewBox="0 0 220 142" aria-hidden="true">${b}</svg>`;
 }
@@ -351,7 +372,7 @@ function vCaja(){
   <div class="two"><div class="panel"><h3>Por método de pago</h3>${Object.entries(bm).map(([k,v])=>`<div class="bar"><span>${METHODS[k]}</span><div><i style="width:${v/mx*100}%"></i></div><b>${bs(v)}</b></div>`).join('')}</div>
   <div class="panel"><h3>Más vendidos</h3>${top.map(([id,q])=>`<div class="bar"><span>${esc(M[id].n)}</span><div><i style="width:${q/tmx*100}%"></i></div><b>${q} u</b></div>`).join('')||'<p class="empty">Sin ventas aún</p>'}</div></div>
   <div class="panel"><h3>Tickets del turno</h3><div class="scroll"><table><thead><tr><th>N°</th><th>Hora</th><th>Mesa</th><th>Método</th><th class="n hide-s">Propina</th><th class="n">Total</th></tr></thead><tbody>${sl.slice().reverse().map(s=>`<tr><td>${s.id}</td><td>${hm(s.t)}</td><td>${esc(s.table)}</td><td>${METHODS[s.method]}</td><td class="n hide-s">${bs(s.tip)}</td><td class="n"><b>${bs(s.total)}</b></td></tr>`).join('')}</tbody></table></div></div>
-  <div class="foot"><span>Prototipo de demostración con datos de ejemplo.</span><button class="btn sec" data-act="reset">Reiniciar demo</button></div>`;
+  <div class="foot"><span>DŌZA · Sistema PayPos · Prototipo con datos de ejemplo.</span><button class="btn sec" data-act="reset">Reiniciar demo</button></div>`;
 }
 const ORDER=['mesas','pedido','cocina','caja'];let lastView=null;
 function render(){
@@ -377,7 +398,7 @@ function payCalc(){const t=T(ui.table),p=ui.pay,sub=tTotal(t),d=Math.round(sub*p
 function renderPay(){
   const p=ui.pay,c=payCalc();
   const seg=(key,opts,fmt)=>`<div class="seg">${opts.map(o=>`<button class="${p[key]===o?'on':''}" data-act="pset" data-k="${key}" data-v="${o}">${fmt(o)}</button>`).join('')}</div>`;
-  $('#modal').innerHTML=`<h2>Cobrar mesa ${c.t.id}</h2>
+  $('#modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Cobrar mesa ${c.t.id}</h2><span class="biz" style="font-size:20px;color:var(--ink)">DŌZA</span></div>
   <div class="grp"><span>Descuento</span>${seg('disc',[0,10,15,20],o=>o+'%')}</div>
   <div class="grp"><span>Propina</span>${seg('tip',[0,5,10,15],o=>o+'%')}</div>
   <div class="grp"><span>Dividir cuenta</span>${seg('split',[1,2,3,4,5,6],o=>o===1?'No':o)}</div>
@@ -435,7 +456,7 @@ document.addEventListener('input',e=>{
   if(id==='q'){ui.q=e.target.value;menuBody(1)}
   else if(id==='ni'&&t){const l=t.items[+e.target.dataset.i];if(l){l.note=e.target.value;save()}}
   else if(id==='recv'){ui.pay.recv=e.target.value;updChange();$('#perr').textContent=''}
-  else if(id==='pax'&&t){t.pax=Math.max(1,+e.target.value||1);save()}
+  else if(id==='pax'&&t){t.pax=Math.max(1,+e.target.value||1);save();const mi=$('.mini');if(mi)mi.innerHTML=tableSVG(t,status(t))}
 });
 document.addEventListener('change',e=>{
   const t=ui.table&&T(ui.table);
