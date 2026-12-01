@@ -60,3 +60,25 @@ Si el sistema se abre sin conexión a Supabase (por ejemplo, en la vista previa 
 ## Pendiente
 
 - **Factura SIAT:** el sistema guarda los datos del cliente y emite nota de venta. Para facturar ante Impuestos Nacionales hay que conectar un sistema de facturación autorizado (propio certificado o proveedor).
+
+
+## Impresoras de red sin computadora (Epson Server Direct Print)
+
+Cocina y barra pueden tener **solo la impresora**, sin laptop. La impresora consulta cada 3 segundos la
+Edge Function `pos-print` de Supabase e imprime sola lo que le toca.
+
+- Modelos compatibles: TM-m30II-NT/S/SL, TM-m30III, TM-m50/m50II, TM-T88VI/VII, TM-L100 (WiFi o cable de red).
+  **La TM-T20III no es compatible.**
+- Configuración: Ajustes → *Impresoras de red* → (administrador) *Ver direcciones para configurar*. Copia la dirección
+  de cada área y pégala en la página web de la impresora → *Server Direct Print* → URL, con intervalo de 3 s.
+- Si una impresora de red está conectada, las estaciones con laptop no imprimen esa área (no sale doble).
+- Si algo falla (sin papel, tapa abierta), el trabajo vuelve a la cola y se reintenta.
+- Impresoras USB: se siguen usando con la estación de impresión del navegador (ej. en caja).
+
+Archivos: `supabase/functions/pos-print/` y `supabase/migrations/004_impresoras_red_entregas.sql`.
+
+## Entregas y alerta de demora
+
+- El cocinero deja el plato en el pase con su comanda (MESA en grande) y avisa con el timbre o reloj de llamado.
+- El mesero toca **Entregado** en *Entregas* (en su celular, filtrado por "Mis mesas").
+- Si una comanda pasa **20 minutos** sin entregarse, aparece una alerta roja en todos los equipos y el celular vibra.
