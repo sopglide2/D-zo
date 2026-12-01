@@ -1,0 +1,19 @@
+{
+  "supabaseUrl": "https://nugnpniptewwouuhatxy.supabase.co",
+  "supabaseKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51Z25wbmlwdGV3d291dWhhdHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MjIzNDcsImV4cCI6MjEwMjQ5ODM0N30.2jv9uTXJ8kYE-PkkyG8pd_cB7Pxk4rG-bjqQF0yJJqo",
+  "nombre": "Laptop cocina",
+  "intervaloSegundos": 2,
+  "columnas": 48,
+  "acentos": true,
+  "impresoras": {
+    "cocina": {
+      "tipo": "windows",
+      "nombre": "EPSON TM-T20III Receipt",
+      "copiasComanda": 1
+    },
+    "barra": {
+      "tipo": "windows",
+      "nombre": "EPSON TM-T20III Receipt (barra)"
+    }
+  }
+}

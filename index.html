@@ -943,7 +943,7 @@ function vAjustes(){
     <p class="sub2">Usuario actual: <b>${esc(uname())}</b> · ${ROLE[ui.user?.role]||''}</p>
    </section>
    <section class="panel"><h3>Este equipo como estación de impresión</h3>
-    <p class="sub2">Actívalo en la laptop que tiene la impresora Epson conectada. Imprime sola lo que le toca, incluso si está en la pantalla de inicio de sesión.</p>
+    <p class="sub2">Alternativa al puente Node.js: imprime desde esta ventana del navegador. <b>Si ya usas el puente, déjalo apagado.</b></p>
     <div class="swr"><button class="sw ${ST.on?'on':''}" data-act="st_on" role="switch" aria-checked="${ST.on}" aria-label="Estación de impresión"><i></i></button><b>${ST.on?'Estación activa':'Estación apagada'}</b></div>
     <label class="fl">Nombre de este equipo<input id="stname" value="${esc(ST.name)}" maxlength="30" placeholder="Ej. Laptop cocina"></label>
     <div class="tgs"><span class="sub2">Este equipo imprime:</span>${tg.map(([k,l])=>`<button class="tg ${ST.targets.includes(k)?'on':''}" data-act="st_t" data-v="${k}" aria-pressed="${ST.targets.includes(k)}"><i></i>${l}</button>`).join('')}</div>
@@ -956,19 +956,17 @@ function vAjustes(){
 }
 const PTG=[['cocina','Cocina','Comandas de comida'],['barra','Barra','Comandas de bebidas y precuentas'],['caja','Caja','Notas de venta y cierres']];
 function netPrintersHTML(){
-  if(!LIVE)return`<section class="panel aj2"><h3>Impresoras de red (sin computadora)</h3><p class="sub2">Disponible cuando el sistema está conectado a Supabase.</p></section>`;
-  const st=tg=>{const p=(S.printers||[]).find(x=>x.target===tg);if(!p||!p.last_seen)return['','Sin configurar'];const s=Math.round((Date.now()-Date.parse(p.last_seen))/1000);return s<120?['on',`Conectada · última consulta hace ${s<60?s+' s':Math.round(s/60)+' min'}`]:['off',`Sin señal desde ${dt(Date.parse(p.last_seen))}`]};
+  if(!LIVE)return`<section class="panel aj2"><h3>Puente de impresión</h3><p class="sub2">Disponible cuando el sistema está conectado a Supabase.</p></section>`;
+  const st=tg=>{const p=(S.printers||[]).find(x=>x.target===tg);if(!p||!p.last_seen)return['off','Nadie está imprimiendo esta área'];const s=Math.round((Date.now()-Date.parse(p.last_seen))/1000);return s<120?['on',`Conectada · ${esc(p.last_name||'Puente')}`]:['off',`Sin señal desde ${hm(Date.parse(p.last_seen))} (${esc(p.last_name||'')})`]};
   const K=ui.pkeys;
-  return`<section class="panel aj2"><h3>Impresoras de red (sin computadora)</h3>
-  <p class="sub2">Para Epson con WiFi o cable de red y <b>Server Direct Print</b> (TM-m30II/III, TM-m50, TM-T88VI/VII, TM-L100). La impresora consulta el sistema cada pocos segundos e imprime sola. No necesita laptop. Si una impresora de red está conectada, las laptops no imprimen lo de esa área (no sale doble).</p>
-  <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=st(k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span>${u?`<code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="btn sec" data-act="ptest" data-v="${k}">Imprimir prueba</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
-  ${isAdmin()?(K?'':`<button class="btn sec" data-act="pkeys">Ver direcciones para configurar</button>`):'<p class="sub2">Solo el administrador puede ver las direcciones para configurar.</p>'}
-  <details class="hlp"><summary>Cómo configurar la impresora (una sola vez)</summary><ol>
-   <li>Conecta la impresora al WiFi o al router con cable. Para saber su dirección IP, apágala, mantén presionado el botón <b>FEED</b> y enciéndela: imprime una hoja con la IP.</li>
-   <li>En un celular o PC conectado al mismo WiFi, abre el navegador y escribe esa IP (ej. <code>192.168.1.50</code>). Entra con el usuario <b>epson</b>; la contraseña viene en la etiqueta de la impresora (o es su número de serie).</li>
-   <li>Ve a <b>Server Direct Print</b>: actívalo (<b>Enable</b>), pega la <b>dirección</b> de esa área en <b>URL</b> y pon <b>Interval</b> en 3 segundos.</li>
-   <li>Guarda y reinicia la impresora. En menos de un minuto aquí aparecerá <b>Conectada</b>. Toca <b>Imprimir prueba</b>.</li></ol>
-   <p class="sub2">La dirección incluye una clave: no la compartas. Si se filtra, toca <b>Cambiar clave</b> y vuelve a configurarla.</p></details></section>`;
+  return`<section class="panel aj2"><h3>Puente de impresión</h3>
+  <p class="sub2">La laptop que tiene las impresoras USB ejecuta el <b>puente</b> (programa en Node.js, carpeta <code>puente</code> del proyecto). Cuando un mesero envía una comanda, el puente la imprime sola en cocina o en barra. Aquí ves si cada área tiene quién imprima.</p>
+  <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=st(k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span><div class="row"><button class="btn sec" data-act="ptest" data-v="${k}">Imprimir prueba</button></div>${u?`<span class="sub2">Dirección para impresora de red (opcional):</span><code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
+  <p class="sub2">Si el puente está conectado, una laptop con la "estación de impresión" del navegador no imprime esa área, así no sale doble.</p>
+  <details class="hlp"><summary>Opcional: impresora de red Epson sin laptop</summary><p class="sub2">Si algún día compran una Epson con WiFi o cable de red y Server Direct Print (TM-m30II/III, TM-m50, TM-T88VI/VII, TM-L100), puede imprimir sin laptop.</p>${isAdmin()&&!K?`<button class="btn sec" data-act="pkeys">Ver direcciones para configurar</button>`:''}<ol>
+   <li>Para saber la IP de la impresora: apágala, mantén presionado <b>FEED</b> y enciéndela.</li>
+   <li>Abre esa IP en el navegador, entra con el usuario <b>epson</b> (la contraseña está en la etiqueta).</li>
+   <li>En <b>Server Direct Print</b>: actívalo, pega la dirección del área en <b>URL</b> e <b>Interval</b> 3 segundos. Guarda y reinicia.</li></ol></details></section>`;
 }
 async function loadPKeys(){try{ui.pkeys=await rpc('pos_printers_admin',{p_token:ui.user.token});render()}catch(e){onErr(e)}}
 function staffHTML(){

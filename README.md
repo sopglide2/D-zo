@@ -82,3 +82,11 @@ Archivos: `supabase/functions/pos-print/` y `supabase/migrations/004_impresoras_
 - El cocinero deja el plato en el pase con su comanda (MESA en grande) y avisa con el timbre o reloj de llamado.
 - El mesero toca **Entregado** en *Entregas* (en su celular, filtrado por "Mis mesas").
 - Si una comanda pasa **20 minutos** sin entregarse, aparece una alerta roja en todos los equipos y el celular vibra.
+
+
+## Puente de impresión en Node.js (recomendado: impresoras USB)
+
+La laptop con las impresoras USB de cocina y barra ejecuta el programa de la carpeta [`puente/`](puente/LEEME.md).
+Pregunta a Supabase cada 2 segundos, toma los trabajos de su área (`pos_claim_job`) y los imprime en ESC/POS.
+Si la impresora falla, los devuelve a la cola (`pos_unclaim_job`). Avisa que está encendido con `pos_bridge_ping`,
+lo que se ve en Ajustes → *Puente de impresión*. Instrucciones paso a paso: `puente/LEEME.md`.

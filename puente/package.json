@@ -1,0 +1,14 @@
+{
+  "name": "dozo-puente-impresion",
+  "version": "1.0.0",
+  "description": "Puente de impresión DŌZO · PayPos: imprime comandas, precuentas y notas en impresoras USB desde Supabase",
+  "type": "module",
+  "main": "puente.js",
+  "scripts": {
+    "start": "node puente.js",
+    "listar": "node puente.js --listar",
+    "prueba": "node puente.js --prueba"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
