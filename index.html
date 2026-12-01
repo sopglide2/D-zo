@@ -90,6 +90,24 @@ main{padding:26px clamp(16px,2.6vw,34px) 40px;max-width:1300px;width:100%;margin
 .order{display:block}
 .menu{min-width:0}
 .mhead{position:sticky;top:0;z-index:3;background:var(--bg);padding:2px 0 4px;margin-top:-2px}
+.otop{display:flex;align-items:center;gap:14px;margin-bottom:12px}.bk{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;min-height:44px;font-weight:600;white-space:nowrap}
+.otn b{font-family:Outfit;font-size:22px;display:block;line-height:1.1}.otn span{font-size:13px;color:var(--mut)}
+.ph3{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}.ph3 h2{font-size:30px}.ph3 span{color:var(--mut);font-size:14px}.ph3 .btn{grid-column:auto;min-height:50px;padding:0 20px}
+.pf{padding:0 0 14px}.cn{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:var(--line);font-size:12px;margin-left:4px;padding:0 6px}.chip.on .cn{background:#8b5cf6;color:#fff}
+.newo{margin-bottom:16px;display:grid;gap:10px}.nz{display:grid;grid-template-columns:6em minmax(0,1fr);align-items:center;gap:8px}.nz>span{font-weight:600;color:var(--mut);font-size:14px}.nz>div{display:flex;flex-wrap:wrap;gap:6px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.oc2{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.oc2:hover{box-shadow:0 10px 26px rgba(31,61,43,.14);transform:translateY(-2px)}
+.oc2.ocupada{border-top:5px solid #8b5cf6}.oc2.cuenta{border-top:5px solid #e0a826}
+.ocb{border:0;background:none;text-align:left;padding:14px 16px 10px;display:grid;gap:10px;flex:1;align-content:start}
+.och{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center}.ocm svg{width:100%;display:block}
+.och h3{font-size:22px}.och span{font-size:13px;color:var(--mut)}.oct{font-weight:600;font-size:13px;color:var(--mut);white-space:nowrap}
+.ocp{display:flex;gap:6px;flex-wrap:wrap}.ocp span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+.pp1{background:var(--musk);color:var(--mus)}.pp2{background:var(--okk);color:var(--ok)}.pp3{background:#e0a826;color:#2a1f05}
+.ocb ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px}.ocb li b{color:#8b5cf6;display:inline-block;min-width:2em}.ocb li.more{color:var(--mut);font-size:13px}
+.ocf{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:8px}.ocf span{font-size:13px;color:var(--mut)}.ocf b{font-family:Outfit;font-size:22px}
+.oca{display:flex;gap:8px;padding:0 16px 14px}.oca .btn{flex:1;grid-column:auto;min-height:46px;font-size:15px}
+.oempty{display:grid;justify-items:center;gap:8px;padding:40px 20px}.oempty svg{width:52px;height:52px;fill:none;stroke:var(--mut);stroke-width:1.4}.oempty .btn{max-width:260px;margin-top:6px}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .it{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0;text-align:left;display:grid;overflow:hidden;transition:transform .15s,box-shadow .2s}
 .it:hover{box-shadow:0 8px 22px rgba(31,61,43,.14)}
@@ -297,7 +315,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media(max-width:1000px){.kds,.two{grid-template-columns:minmax(0,1fr)}}
 
-@media(max-width:760px){.obar{right:max(3vw,14px);bottom:86px;gap:10px;padding:10px 10px 10px 12px}.obar b{font-size:18px}.obar .ot{font-size:14px}.obar .arr{width:34px;height:34px}.mtop{display:flex;align-items:center;justify-content:space-between;background:var(--side);padding:14px 18px}.mtop .biz{font-size:26px}.mtop .pbrand b{font-size:15px}.mtop .plogo{width:22px;height:22px}.app{grid-template-columns:minmax(0,1fr)}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
+@media(max-width:760px){.obar{right:max(3vw,14px);bottom:86px;gap:10px;padding:10px 10px 10px 12px}.obar b{font-size:18px}.obar .ot{font-size:14px}.obar .arr{width:34px;height:34px}.mtop{display:flex;align-items:center;justify-content:space-between;background:var(--side);padding:14px 18px}.mtop .biz{font-size:26px}.mtop .pbrand b{font-size:15px}.mtop .plogo{width:22px;height:22px}.app{grid-template-columns:minmax(0,1fr);align-content:start}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
 @media(max-width:600px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) auto}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -373,7 +391,7 @@ const ICON={
 let navPrev=null;
 function nav(){
   const v=[['mesas','Mesas'],['pedido','Pedido'],['cocina','Cocina y barra'],['caja','Caja']];
-  $('#nav').innerHTML=v.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${(navPrev??ui.view)===k?'on':''}"${ui.view===k?' aria-current="page"':''}>${ICON[k]}<span>${l}</span>${k==='cocina'&&pendK()?`<span class="badge">${pendK()}</span>`:''}${k==='pedido'&&ui.table?`<span class="badge">${ui.table}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=v.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${(navPrev??ui.view)===k?'on':''}"${ui.view===k?' aria-current="page"':''}>${ICON[k]}<span>${l}</span>${k==='cocina'&&pendK()?`<span class="badge">${pendK()}</span>`:''}${k==='pedido'&&openOrders().length?`<span class="badge">${openOrders().length}</span>`:''}</a>`).join('');
   const a=$(`#nav a[data-v="${ui.view}"]`),ind=$('#ind');
   const place=()=>{ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;ind.style.width=a.offsetWidth+(innerWidth>760?0:0)+'px';ind.style.height=a.offsetHeight+'px'};
   if(navPrev===null){ind.classList.add('still');place();requestAnimationFrame(()=>ind.classList.remove('still'))}
@@ -498,14 +516,42 @@ function menuBody(anim){
   if(anim!==null&&!RM){const d=lastCat===null?0:Math.sign(CATS.indexOf(ui.cat)-CATS.indexOf(lastCat))*30;if(anim===0||lastCat!==ui.cat||q)stagger('#items .it',d,d?0:14,22)}
   lastCat=ui.cat;
 }
+const openOrders=()=>S.tables.filter(t=>t.items.length).sort((a,b)=>a.opened-b.opened);
+function vPedidos(){
+  const all=openOrders(),f=ui.pf||'todos';
+  const pendOf=t=>t.items.filter(i=>!i.sent).reduce((a,i)=>a+i.q,0);
+  const list=all.filter(t=>f==='todos'||(f==='enviar'&&pendOf(t))||(f==='cuenta'&&t.bill));
+  const tot=all.reduce((a,t)=>a+tTotal(t),0),npend=all.filter(pendOf).length,nbill=all.filter(t=>t.bill).length;
+  const free=S.tables.filter(t=>!t.items.length);
+  const card=t=>{const p=pendOf(t),q=t.items.reduce((a,i)=>a+i.q,0),sub=tTotal(t);
+    const grouped={};t.items.forEach(i=>{grouped[i.mid]=(grouped[i.mid]||0)+i.q});const g=Object.entries(grouped);
+    return`<article class="oc2 ${status(t)}"><button class="ocb" data-act="open" data-id="${esc(t.id)}" aria-label="Abrir pedido de la mesa ${esc(t.id)}">
+    <div class="och"><div class="ocm">${tableSVG(t,status(t))}</div><div><h3>Mesa ${esc(t.id)}</h3><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} pers.</span></div><span class="oct">${mins(t.opened)} min</span></div>
+    <div class="ocp">${p?`<span class="pp1">${p} por enviar</span>`:'<span class="pp2">Todo enviado</span>'}${t.bill?'<span class="pp3">Cuenta pedida</span>':''}</div>
+    <ul>${g.slice(0,4).map(([id,n])=>`<li><b>${n}×</b> ${esc(M[id].n)}</li>`).join('')}${g.length>4?`<li class="more">+ ${g.length-4} producto${g.length-4>1?'s':''} más</li>`:''}</ul>
+    <div class="ocf"><span>${q} producto${q>1?'s':''}</span><b>${bs(sub)}</b></div></button>
+    <div class="oca">${p?`<button class="btn sec" data-act="qsend" data-id="${esc(t.id)}">Enviar comanda (${p})</button>`:''}<button class="btn pri" data-act="qpay" data-id="${esc(t.id)}">Cobrar ${bs(r2(sub*1.1))}</button></div></article>`};
+  return`<div class="ph3"><div><h2>Pedidos en curso</h2><span>${all.length?`${all.length} mesa${all.length>1?'s':''} atendiéndose · ${bs(tot)} sin cobrar`:'No hay mesas atendiéndose ahora'}</span></div>
+  <button class="btn pri" data-act="newo" aria-expanded="${!!ui.newo}">＋ Nuevo pedido</button></div>
+  ${ui.newo?`<div class="panel newo"><h3>Elige una mesa libre</h3>${ZONES.map(([z])=>{const fr=free.filter(t=>t.zone===z);return fr.length?`<div class="nz"><span>${z}</span><div>${fr.map(t=>`<button class="chip" data-act="open" data-id="${esc(t.id)}">${esc(t.id)}</button>`).join('')}</div></div>`:''}).join('')||'<p class="empty">No hay mesas libres</p>'}</div>`:''}
+  ${all.length?`<div class="chips pf">${[['todos','Todos',all.length],['enviar','Por enviar',npend],['cuenta','Cuenta pedida',nbill]].map(([k,l,n])=>`<button class="chip ${f===k?'on':''}" data-act="pf" data-v="${k}">${l} <span class="cn">${n}</span></button>`).join('')}</div>
+  <div class="ogrid">${list.map(card).join('')||'<p class="empty">No hay pedidos con este filtro.</p>'}</div>`
+  :`<div class="panel empty oempty"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 3.5h5v2h-5zM8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><h3>Sin pedidos por ahora</h3><p>Cuando abras una mesa y agregues productos, su pedido aparecerá aquí.</p><button class="btn sec" data-act="go" data-v="mesas">Ir al plano de mesas</button></div>`}`;
+}
+function sendOrder(t){
+  const nw=t.items.filter(i=>!i.sent),st=[];if(!nw.length)return;
+  ['c','b'].forEach(x=>{const its=nw.filter(i=>M[i.mid].st===x);if(its.length){S.kds.push({id:S.kseq++,table:t.id,st:x,t:Date.now(),done:false,items:its.map(i=>({n:M[i.mid].n,q:i.q,note:i.note}))});st.push(x==='c'?'cocina':'barra')}});
+  nw.forEach(i=>i.sent=true);ui.note=null;save();toast(`Mesa ${t.id}: comanda enviada a `+st.join(' y '));
+}
+function slideIn(d){if(RM)return;$('#main').animate([{opacity:0,transform:`translateX(${d*50}px)`},{opacity:1,transform:'none'}],{duration:420,easing:EASE});if(d<0)stagger('.oc2',0,14,40)}
 function vPedido(){
   const t=ui.table&&T(ui.table);
-  if(!t)return`<div class="panel empty"><h2 style="margin-bottom:10px">Elige una mesa</h2><p>Abre una mesa desde el plano para tomar el pedido.</p><button class="btn pri" style="max-width:260px" data-act="go" data-v="mesas">Ver mesas</button></div>`;
+  if(!t)return vPedidos();
   const pend=t.items.filter(i=>!i.sent).reduce((a,i)=>a+i.q,0),tot=tTotal(t);
   const lines=t.items.map((i,ix)=>`<li><div class="ln"><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div><div class="nm">${esc(M[i.mid].n)}<small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small>${i.note?`<small class="note">${esc(i.note)}</small>`:''}</div><b class="pr">${bs(M[i.mid].p*i.q)}</b><button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'Agregar nota'}</button></div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</li>`).join('');
   const cnt=t.items.reduce((a,i)=>a+i.q,0);
   const lines2=t.items.map((i,ix)=>`<li class="${i.sent?'':'nwl'}"><div class="lthumb" style="background:${CATBG[M[i.mid].c]}">${foodSVG(M[i.mid])}</div><div class="lmid"><div class="nm">${esc(M[i.mid].n)}</div><div class="lmeta"><small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small><span>${bs(M[i.mid].p)} c/u</span></div>${i.note?`<small class="note">${esc(i.note)}</small>`:''}<button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'＋ Nota'}</button>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</div><div class="lright"><b class="pr">${bs(M[i.mid].p*i.q)}</b><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div></div></li>`).join('');
-  return`<div class="order ${ui.sheet?'sheet-open':''}"><section class="menu"><div class="mhead"><input class="search" id="q" type="search" placeholder="Buscar producto…" value="${esc(ui.q)}" autocomplete="off"><div class="chips" id="chips"></div></div><div class="items" id="items"></div></section>
+  return`<div class="order ${ui.sheet?'sheet-open':''}"><section class="menu"><div class="mhead"><div class="otop"><button class="bk" data-act="pedlist">‹ Pedidos</button><div class="otn"><b>Mesa ${esc(t.id)}</b><span>${esc(t.zone)} · ${esc(t.waiter)}${t.items.length?" · "+mins(t.opened)+" min":""}</span></div></div><input class="search" id="q" type="search" placeholder="Buscar producto…" value="${esc(ui.q)}" autocomplete="off"><div class="chips" id="chips"></div></div><div class="items" id="items"></div></section>
   <div class="shade" data-act="sheet"></div>
   <aside class="tk" role="dialog" aria-modal="true" aria-label="Pedido de la mesa ${esc(t.id)}"><div class="th"><div class="mini">${tableSVG(t,status(t))}</div><div class="thn"><h2>Mesa ${esc(t.id)}</h2><span class="sub">${esc(t.zone)} · ${t.items.length?mins(t.opened)+' min abierta':'nueva'}</span></div><button class="x2" data-act="sheet" aria-label="Cerrar pedido">×</button>
   <div class="thf"><label>Mesero<select id="waiter">${WAITERS.map(w=>`<option ${w===t.waiter?'selected':''}>${esc(w)}</option>`).join('')}</select></label><label>Personas<input id="pax" type="number" min="1" max="30" value="${t.pax}"></label></div></div>
@@ -637,7 +683,7 @@ function render(){
   if(ui.view==='pedido'&&$('#items'))menuBody(changed?0:null);
   if(changed&&!RM){
     m.animate([{opacity:0,transform:`translateY(${dir*46}px)`},{opacity:1,transform:'none'}],{duration:480,easing:EASE});
-    stagger('.stat,.tb,.kpi,.kd,.panel .bar,.lines li,tbody tr',0,dir*18);
+    stagger('.stat,.tb,.kpi,.kd,.oc2,.panel .bar,.lines li,tbody tr',0,dir*18);
   }
   lastView=ui.view;
   if(ui.flash!=null&&ui.sheet){const li0=$$('.lines li')[ui.flash];li0?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
@@ -646,7 +692,7 @@ function render(){
   const ni=$('#ni');if(ni){ni.focus();ni.setSelectionRange(ni.value.length,ni.value.length)}
 }
 function go(v){if(location.hash==='#'+v)render();else location.hash=v}
-function route(){ui.sheet=false;document.body.style.overflow='';const h=location.hash.slice(1);ui.view=['mesas','pedido','cocina','caja'].includes(h)?h:'mesas';ui.note=null;render()}
+function route(){ui.sheet=false;if(!ui.keepTable)ui.table=null;ui.keepTable=false;ui.newo=false;document.body.style.overflow='';const h=location.hash.slice(1);ui.view=['mesas','pedido','cocina','caja'].includes(h)?h:'mesas';ui.note=null;render()}
 
 /* --- cobro: 1 pago · 2 factura · 3 comprobante --- */
 const SVC=0.10;
@@ -766,20 +812,23 @@ function addItem(t,mid){
   if(l){l.q++;return t.items.indexOf(l)}t.items.push({mid,q:1,sent:false,note:''});return t.items.length-1;
 }
 document.addEventListener('click',e=>{
+  const nl=e.target.closest('#nav a');if(nl&&nl.dataset.v===ui.view){e.preventDefault();if(ui.view==='pedido'&&ui.table){setSheet(false);ui.table=null;render();slideIn(-1)}return}
   const b=e.target.closest('[data-act]');
   if(!b)return;
   const a=b.dataset.act,t=ui.table&&T(ui.table);
-  if(a==='open'){ui.table=b.dataset.id;ui.q='';ui.note=null;go('pedido');return}
+  if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
+  if(a==='pedlist'){setSheet(false);ui.table=null;render();slideIn(-1);return}
+  if(a==='pf'){ui.pf=b.dataset.v;render();stagger('.oc2',0,14,40);return}
+  if(a==='newo'){ui.newo=!ui.newo;render();if(ui.newo&&!RM)$('.newo')?.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE});return}
+  if(a==='qsend'){const tt=T(b.dataset.id);if(tt){sendOrder(tt);render()}return}
+  if(a==='qpay'){ui.table=b.dataset.id;ui.q='';render();setSheet(true);setTimeout(openPay,RM?0:420);return}
   if(a==='go'){go(b.dataset.v);return}
   if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody(1);return}
   if(a==='add'&&t){const ix=addItem(t,b.dataset.m);ui.flash=ix;save();render();if(!RM){$('.obar')?.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-6px) scale(1.02)'},{transform:'none'}],{duration:420,easing:EASE});$('.obar .oc')?.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:380,easing:EASE})}if(!RM)b.animate([{transform:'scale(.92)'},{transform:'none'}],{duration:300,easing:EASE});return}
   if(a==='inc'&&t){const l=t.items[+b.dataset.i];ui.flash=l.sent?addItem(t,l.mid):(l.q++,+b.dataset.i);save();render();return}
   if(a==='dec'&&t){const ix=+b.dataset.i;t.items[ix].q--;if(t.items[ix].q<=0){t.items.splice(ix,1);ui.note=null}if(!t.items.length){t.bill=false;t.opened=0}save();render();return}
   if(a==='note'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
-  if(a==='send'&&t){
-    const nw=t.items.filter(i=>!i.sent),st=[];
-    ['c','b'].forEach(s=>{const its=nw.filter(i=>M[i.mid].st===s);if(its.length){S.kds.push({id:S.kseq++,table:t.id,st:s,t:Date.now(),done:false,items:its.map(i=>({n:M[i.mid].n,q:i.q,note:i.note}))});st.push(s==='c'?'cocina':'barra')}});
-    nw.forEach(i=>i.sent=true);ui.note=null;save();render();toast('Comanda enviada a '+st.join(' y '));return}
+  if(a==='send'&&t){sendOrder(t);render();return}
   if(a==='bill'&&t){t.bill=!t.bill;save();render();toast(t.bill?`Mesa ${t.id}: cuenta pedida`:'Pedido de cuenta anulado');return}
   if(a==='pay'&&t){openPay();return}
   if(a==='pback'){closePay();return}
