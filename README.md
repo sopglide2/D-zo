@@ -18,7 +18,7 @@ Sistema de punto de venta para el resto bar DŌZO: mesas, pedidos desde el celul
 |---|---|
 | Mesero | Abrir mesas, tomar pedidos, enviar comandas, pedir la cuenta |
 | Caja | Todo lo del mesero + cobrar, abrir/cerrar caja, movimientos de efectivo, Ajustes |
-| Administrador | Todo lo anterior + gestionar personal y PIN, dejar todo en cero |
+| Administrador | Todo lo anterior + gestionar usuarios y contraseñas, dejar todo en cero |
 
 El cobro y la caja se validan **también en la base de datos**: aunque alguien manipule la app, un usuario mesero no puede cobrar.
 
@@ -44,7 +44,7 @@ El cobro y la caja se validan **también en la base de datos**: aunque alguien m
 
 ## Base de datos
 
-- `supabase/migrations/001_doza_pos.sql`: tablas, triggers, funciones con PIN, seguridad (RLS) y tiempo real.
+- `supabase/migrations/001_doza_pos.sql`: tablas, triggers, funciones protegidas por sesión, seguridad (RLS) y tiempo real.
 - `supabase/migrations/002_seed.sql`: menú, 16 mesas y personal inicial.
 - `supabase/migrations/003_usuario_contrasena.sql`: ingreso con usuario y contraseña, sesiones y bloqueo por intentos.
 

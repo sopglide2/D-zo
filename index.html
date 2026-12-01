@@ -528,7 +528,7 @@ const DB={
 function precuentaPayload(t){const g={};t.items.forEach(i=>{const m=M[i.mid];g[m.n]=g[m.n]||{n:m.n,p:m.p,q:0,t:0};g[m.n].q+=i.q;g[m.n].t=r2(g[m.n].q*m.p)});
   const sub=tTotal(t),svc=r2(sub*SVC);return{table:t.id,waiter:t.waiter,pax:t.pax,at:Date.now(),items:Object.values(g),sub,svc,total:r2(sub+svc)}}
 
-/* ===== ingreso con PIN ===== */
+/* ===== ingreso con usuario y contraseña ===== */
 function showLogin(){ui.user=null;$('#login').hidden=false;$('#lerr').textContent='';const pw=$('#lpass');if(pw)pw.value='';
   $('#lmode').textContent=LIVE?'Conectado al servidor':'Modo demostración';$('#lhint').hidden=LIVE;
   $('#lstation').textContent=ST.on?`Estación de impresión activa: ${ST.targets.map(x=>x[0].toUpperCase()+x.slice(1)).join(', ')}`:'';
