@@ -394,6 +394,13 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .lt-bot{grid-area:bot;border-radius:0 26px 26px 26px;padding:6px 16px 14px;display:grid;grid-template-columns:repeat(var(--nbot),minmax(0,1fr));gap:4px 12px}
 .sal{grid-area:sal;margin:0 0 18px 18px;border:3px solid color-mix(in srgb,var(--ink) 45%,var(--line));border-radius:22px;padding:14px 16px 16px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
 .sal{position:relative}
+.leg2{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.lg{display:inline-flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--ink)}
+.lg i{width:10px;height:10px;border-radius:50%}
+.lg b{min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font:700 14px Outfit,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg)}
+.lg.ocupada b{background:#6b2bff;color:#fff}.lg.cuenta b{background:#e0a826;color:#2a1f05}
+.hstat{margin-left:auto;text-align:right;display:grid;gap:2px}.hstat span{font-size:13px;color:var(--mut)}.hstat b{font:700 24px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.leg2{flex-wrap:nowrap;gap:6px;margin-bottom:12px}.lg{font-size:12.5px;padding:4px 4px 4px 9px;gap:6px;white-space:nowrap}.lg b{min-width:22px;height:22px;font-size:12.5px;padding:0 6px}.hstat b{font-size:20px}}
 .door{position:absolute;z-index:2;background:var(--floor)}
 .door.dt,.door.db{width:60px;height:10px}.door.dl,.door.dr{width:10px;height:60px}
 .door.dt{top:-4px}.door.db{bottom:-4px}.door.dl{left:-4px}.door.dr{right:-4px}
@@ -412,7 +419,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .mapctl{display:none}
 @media(max-width:760px){
  .mapbox{position:relative;margin-bottom:22px;padding-bottom:62px}
- .mapw{overflow:auto;max-height:max(330px,calc(100dvh - 292px - env(safe-area-inset-bottom)));border-radius:20px;border:1px solid var(--line);background:var(--card);touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}
+ .mapw{overflow:auto;max-height:max(330px,calc(100dvh - 240px - env(safe-area-inset-bottom)));border-radius:20px;border:1px solid var(--line);background:var(--card);touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}
  .mapw::-webkit-scrollbar{display:none}
  .mapw .plan{width:820px;margin:0;padding:14px;grid-template-columns:205px minmax(0,1fr)}
  .mapw .lt-bot{grid-template-columns:repeat(var(--nbot),minmax(0,1fr))}
@@ -854,8 +861,8 @@ function tableSVG(t,st){
 function vMesas(){
   const open=S.tables.filter(t=>t.items.length),por=open.reduce((a,t)=>a+tTotal(t),0);
   const tb=t=>{const st=status(t);return`<button class="tb ${st}" data-act="open" data-id="${t.id}" aria-label="Mesa ${t.id}: ${SLABEL[st]}">${tableSVG(t,st)}<div class="tl"><b>${t.id}</b><span class="pill">${SLABEL[st]}</span></div><div class="ti">${t.items.length?`<b>${bs(tTotal(t))}</b><span>${mins(t.opened)} min · ${t.waiter}</span>`:'<span>Tocar para abrir</span>'}</div></button>`};
-  return`<div class="stats"><div class="stat"><span>Mesas abiertas</span><b>${open.length} / ${S.tables.length}</b></div><div class="stat"><span>Por cobrar</span><b>${bs(por)}</b></div><div class="stat"><span>Por entregar</span><b>${pendK()}</b></div>
-  <div class="legend"><span><i style="background:#bb8550"></i>Libre</span><span><i style="background:#6b2bff"></i>Ocupada</span><span><i style="background:#e0a826"></i>Cuenta pedida</span></div></div>`+
+  const cnt=k=>S.tables.filter(t=>status(t)===k).length;
+  return`<div class="leg2" role="list" aria-label="Estado de las mesas">${[['libre','Libre','#bb8550'],['ocupada','Ocupada','#6b2bff'],['cuenta','Cuenta pedida','#e0a826']].map(([k,l,c])=>`<span class="lg ${k}" role="listitem"><i style="background:${c}"></i>${l}<b>${cnt(k)}</b></span>`).join('')}</div>`+
   planHTML(tb);
 }
 const PLAN_W=820;
@@ -917,8 +924,8 @@ function vPedidos(){
     <ul>${g.slice(0,4).map(([id,n])=>`<li><b>${n}×</b> ${esc(M[id].n)}</li>`).join('')}${g.length>4?`<li class="more">+ ${g.length-4} producto${g.length-4>1?'s':''} más</li>`:''}</ul>
     <div class="ocf"><span>${q} producto${q>1?'s':''}</span><b>${bs(sub)}</b></div></button>
     <div class="oca">${p?`<button class="btn sec" data-act="qsend" data-id="${esc(t.id)}">Enviar comanda (${p})</button>`:''}${isCaja()?`<button class="btn pri" data-act="qpay" data-id="${esc(t.id)}">Cobrar ${bs(r2(sub*1.1))}</button>`:`<button class="btn ${t.bill?'sec on':'pri'}" data-act="qbill" data-id="${esc(t.id)}">${t.bill?'Cuenta pedida '+ICO.check:'Pedir cuenta'}</button>`}</div></article>`};
-  return`<div class="ph3"><div><h2>Pedidos en curso</h2><span>${all.length?`${all.length} mesa${all.length>1?'s':''} atendiéndose · ${bs(tot)} sin cobrar`:'No hay mesas atendiéndose ahora'}</span></div>
-</div>
+  return`<div class="ph3"><div><h2>Pedidos en curso</h2><span>${all.length?`${all.length} mesa${all.length>1?'s':''} atendiéndose`:'No hay mesas atendiéndose ahora'}</span></div>
+${all.length?`<div class="hstat"><span>Por cobrar</span><b>${bs(tot)}</b></div>`:''}</div>
   ${all.length?`<div class="chips pf">${[['todos','Todos',all.length],['enviar','Por enviar',npend],['cuenta','Cuenta pedida',nbill]].map(([k,l,n])=>`<button class="chip ${f===k?'on':''}" data-act="pf" data-v="${k}">${l} <span class="cn">${n}</span></button>`).join('')}</div>
   <div class="ogrid">${list.map(card).join('')||'<p class="empty">No hay pedidos con este filtro.</p>'}</div>`
   :`<div class="panel empty oempty"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 3.5h5v2h-5zM8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><h3>Sin pedidos por ahora</h3><p>Cuando abras una mesa y agregues productos, su pedido aparecerá aquí.</p><button class="btn sec" data-act="go" data-v="mesas">Ir al plano de mesas</button></div>`}`;
@@ -955,7 +962,7 @@ function vCocina(){
   const col=(st,l,sub)=>{const ks=all.filter(k=>k.st===st);return`<div class="kcol"><h2>${l}<span class="badge" style="background:var(--red);color:#fff">${ks.length}</span></h2><p class="kcs">${sub}</p><div class="kcards">${ks.length?ks.map(card).join(''):'<p class="empty">Nada por entregar</p>'}</div></div>`};
   return`<div class="ph3"><div><h2>Entregas</h2><span>Cuando el plato o la bebida llega a la mesa, toca <b>Entregado</b>. Si pasan ${LATE} minutos sin entregar, aparece la alerta en rojo.</span></div></div>
   ${mesero?`<div class="chips pf">${[['mias','Mis mesas'],['todas','Todas']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="kf" data-v="${k}">${l}</button>`).join('')}</div>`:''}
-  <div class="strip"><span>Verde: a tiempo · Mostaza: más de 10 min · Rojo: más de ${LATE} min</span><span>Entregadas hoy <b>${S.kdsDone??S.kds.filter(k=>k.done).length}</b></span></div>
+  <div class="strip"><span><b>${S.kds.filter(k=>!k.done).length}</b> por entregar · Verde: a tiempo · Mostaza: más de 10 min · Rojo: más de ${LATE} min</span><span>Entregadas hoy <b>${S.kdsDone??S.kds.filter(k=>k.done).length}</b></span></div>
   <div class="kds">${col('c','Cocina','Platos: el cocinero los deja en el pase con su comanda y toca el timbre')}${col('b','Barra','Bebidas y tragos')}</div>`;
 }
 /* --- caja: apertura, movimientos, cierre y cuadre --- */
