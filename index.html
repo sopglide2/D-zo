@@ -522,7 +522,6 @@ function vPedidos(){
   const pendOf=t=>t.items.filter(i=>!i.sent).reduce((a,i)=>a+i.q,0);
   const list=all.filter(t=>f==='todos'||(f==='enviar'&&pendOf(t))||(f==='cuenta'&&t.bill));
   const tot=all.reduce((a,t)=>a+tTotal(t),0),npend=all.filter(pendOf).length,nbill=all.filter(t=>t.bill).length;
-  const free=S.tables.filter(t=>!t.items.length);
   const card=t=>{const p=pendOf(t),q=t.items.reduce((a,i)=>a+i.q,0),sub=tTotal(t);
     const grouped={};t.items.forEach(i=>{grouped[i.mid]=(grouped[i.mid]||0)+i.q});const g=Object.entries(grouped);
     return`<article class="oc2 ${status(t)}"><button class="ocb" data-act="open" data-id="${esc(t.id)}" aria-label="Abrir pedido de la mesa ${esc(t.id)}">
@@ -532,8 +531,7 @@ function vPedidos(){
     <div class="ocf"><span>${q} producto${q>1?'s':''}</span><b>${bs(sub)}</b></div></button>
     <div class="oca">${p?`<button class="btn sec" data-act="qsend" data-id="${esc(t.id)}">Enviar comanda (${p})</button>`:''}<button class="btn pri" data-act="qpay" data-id="${esc(t.id)}">Cobrar ${bs(r2(sub*1.1))}</button></div></article>`};
   return`<div class="ph3"><div><h2>Pedidos en curso</h2><span>${all.length?`${all.length} mesa${all.length>1?'s':''} atendiéndose · ${bs(tot)} sin cobrar`:'No hay mesas atendiéndose ahora'}</span></div>
-  <button class="btn pri" data-act="newo" aria-expanded="${!!ui.newo}">＋ Nuevo pedido</button></div>
-  ${ui.newo?`<div class="panel newo"><h3>Elige una mesa libre</h3>${ZONES.map(([z])=>{const fr=free.filter(t=>t.zone===z);return fr.length?`<div class="nz"><span>${z}</span><div>${fr.map(t=>`<button class="chip" data-act="open" data-id="${esc(t.id)}">${esc(t.id)}</button>`).join('')}</div></div>`:''}).join('')||'<p class="empty">No hay mesas libres</p>'}</div>`:''}
+</div>
   ${all.length?`<div class="chips pf">${[['todos','Todos',all.length],['enviar','Por enviar',npend],['cuenta','Cuenta pedida',nbill]].map(([k,l,n])=>`<button class="chip ${f===k?'on':''}" data-act="pf" data-v="${k}">${l} <span class="cn">${n}</span></button>`).join('')}</div>
   <div class="ogrid">${list.map(card).join('')||'<p class="empty">No hay pedidos con este filtro.</p>'}</div>`
   :`<div class="panel empty oempty"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 3.5h5v2h-5zM8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><h3>Sin pedidos por ahora</h3><p>Cuando abras una mesa y agregues productos, su pedido aparecerá aquí.</p><button class="btn sec" data-act="go" data-v="mesas">Ir al plano de mesas</button></div>`}`;
@@ -827,7 +825,6 @@ document.addEventListener('click',e=>{
   if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
   if(a==='pedlist'){setSheet(false);ui.table=null;render();slideIn(-1);return}
   if(a==='pf'){ui.pf=b.dataset.v;render();stagger('.oc2',0,14,40);return}
-  if(a==='newo'){ui.newo=!ui.newo;render();if(ui.newo&&!RM)$('.newo')?.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE});return}
   if(a==='qsend'){const tt=T(b.dataset.id);if(tt){sendOrder(tt);render()}return}
   if(a==='qpay'){ui.table=b.dataset.id;ui.q='';ui.payFrom='list';openPay();return}
   if(a==='go'){go(b.dataset.v);return}
