@@ -392,7 +392,18 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .lt::after{content:"";position:absolute;bottom:0;left:100%;width:26px;height:26px;background:radial-gradient(circle at 100% 0,transparent 25.5px,var(--deck) 26px)}
 .lt-left{display:grid;align-content:start;gap:6px}
 .lt-bot{grid-area:bot;border-radius:0 26px 26px 26px;padding:6px 16px 14px;display:grid;grid-template-columns:repeat(var(--nbot),minmax(0,1fr));gap:4px 12px}
-.sal{grid-area:sal;margin:0 0 18px 18px;border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
+.sal{grid-area:sal;margin:0 0 18px 18px;border:3px solid color-mix(in srgb,var(--ink) 45%,var(--line));border-radius:22px;padding:14px 16px 16px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
+.sal{position:relative}
+.door{position:absolute;z-index:2;background:var(--floor)}
+.door.dt,.door.db{width:60px;height:10px}.door.dl,.door.dr{width:10px;height:60px}
+.door.dt{top:-4px}.door.db{bottom:-4px}.door.dl{left:-4px}.door.dr{right:-4px}
+.door::after{content:"";position:absolute;width:50px;height:50px;border:0 solid color-mix(in srgb,var(--mut) 70%,transparent)}
+.door.dt::after{top:100%;left:4px;border-width:0 1.5px 1.5px 1.5px;border-bottom-right-radius:100%}
+.door.db::after{bottom:100%;left:4px;border-width:1.5px 1.5px 0 1.5px;border-top-right-radius:100%}
+.door.dl::after{left:100%;top:4px;border-width:1.5px 1.5px 1.5px 0;border-bottom-right-radius:100%}
+.door.dr::after{right:100%;top:4px;border-width:1.5px 0 1.5px 1.5px;border-bottom-left-radius:100%}
+.cajab{position:absolute;top:10px;right:16px;width:21%;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;z-index:1;box-shadow:0 4px 10px rgba(40,30,20,.18)}
+.cajab span{font:600 11px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .sal-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
 .plan .zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:6px}.plan .zh span{color:var(--mut);font-size:14px}
 @media(max-width:1100px){.plan{grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr)}}
@@ -406,6 +417,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
  .mapw .lt-bot{grid-template-columns:repeat(var(--nbot),minmax(0,1fr))}
  .mapw .sal-floor{grid-template-columns:repeat(4,minmax(0,1fr))}
  .mapw .zh h2{font-size:40px}.mapw .zh span{font-size:20px}
+ .mapw .cajab{height:40px}.mapw .cajab span{font-size:17px}
  .mapw .lt .zh{flex-direction:column;align-items:flex-start;gap:0}.mapw .lt .zh h2{font-size:34px}
  .mapw .tl b{font-size:32px}.mapw .pill{font-size:18px;padding:3px 12px}
  .mapw .ti{font-size:18px}.mapw .ti b{font-size:24px}.mapw .ti span,.mapw .tb.libre .ti{display:none}
@@ -872,6 +884,8 @@ function planHTML(tb){
     <div class="lt-left">${left.map(tb).join('')}</div>
    </section>
    <section class="sal" aria-label="Salón">
+    <i class="door dl" style="top:9%" aria-hidden="true"></i><i class="door dt" style="left:61%" aria-hidden="true"></i><i class="door dr" style="top:56%" aria-hidden="true"></i><i class="door db" style="left:41%" aria-hidden="true"></i>
+    <div class="cajab" aria-label="Caja"><span>Caja</span></div>
     <header class="zh"><h2>Salón</h2><span>${free(sal)}</span></header>
     <div class="sal-floor">${sal.map(tb).join('')}</div>
    </section>
