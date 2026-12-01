@@ -704,7 +704,7 @@ const PICON={
 const PSUB={efectivo:'Billetes y monedas',tarjeta:'Débito o crédito (POS)',qr:'Transferencia QR'};
 function payCalc(){const t=T(ui.table),p=ui.pay,sub=tTotal(t),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=r2(base*SVC),tot=r2(base+svc);return{t,sub,d,base,svc,tot}}
 function payHead(t,step){
-  return `<header class="ph"><div class="pht">${step===1?'<button class="back" data-act="pback" aria-label="Volver al pedido">‹</button>':step===2?'<button class="back" data-act="pstep" data-v="1" aria-label="Volver al pago">‹</button>':''}<div><h2>${step===3?'Pago registrado':'Cobrar mesa '+esc(t.id)}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div></div><span class="biz">DŌZO</span></header>
+  return `<header class="ph"><div class="pht">${step===1?`<button class="back" data-act="pback" aria-label="${ui.payFrom==='list'?'Volver a pedidos':'Volver al pedido'}">‹</button>`:step===2?'<button class="back" data-act="pstep" data-v="1" aria-label="Volver al pago">‹</button>':''}<div><h2>${step===3?'Pago registrado':'Cobrar mesa '+esc(t.id)}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div></div><span class="biz">DŌZO</span></header>
   <ol class="steps"><li class="${step>=1?'on':''}"><i>1</i>Pago</li><li class="${step>=2?'on':''}"><i>2</i>Factura</li><li class="${step>=3?'on':''}"><i>3</i>Comprobante</li></ol>`;
 }
 function totalsHTML(c){
@@ -760,10 +760,18 @@ function setSheet(open){
     setTimeout(()=>$('.tk .x2')?.focus({preventScroll:true}),350);
   }else{o.classList.add('closing');o.classList.remove('sheet-open');document.body.style.overflow='';setTimeout(()=>o.classList.remove('closing'),450)}
 }
-function openPay(){ui.pay={step:1,disc:0,discOpen:false,method:null,recv:'',nit:'',comp:'',name:'',email:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.22,1,.3,1)'});$('.tk')?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:520,easing:'cubic-bezier(.22,1,.3,1)'});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:480,delay:120+i*70,easing:EASE,fill:'backwards'}))}}
+function openPay(){ui.pay={step:1,disc:0,discOpen:false,method:null,recv:'',nit:'',comp:'',name:'',email:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.22,1,.3,1)'});(ui.payFrom==='list'?$('#main'):$('.tk'))?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:520,easing:'cubic-bezier(.22,1,.3,1)'});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:480,delay:120+i*70,easing:EASE,fill:'backwards'}))}}
 function closePay(){
-  const done=ui.pay&&ui.pay.step===3;ui.pay=null;const ov=$('#ov'),m=$('#modal');
+  const done=ui.pay&&ui.pay.step===3,fromList=ui.payFrom==='list';ui.pay=null;ui.payFrom=null;const ov=$('#ov'),m=$('#modal');
   const hide=()=>{ov.hidden=true;ov.classList.remove('full')};
+  if(fromList){ // vuelve a la lista de pedidos en curso
+    ui.table=null;
+    const fin=()=>{hide();render();if(done&&!RM)stagger('.oc2',0,14,40)};
+    if(RM){fin();return}
+    m.animate([{transform:'none'},{transform:done?'translateY(100%)':'translateX(100%)'}],{duration:done?420:380,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=fin;
+    $('#main').animate([{transform:'translateX(-6%)',opacity:.6},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.4,0,.6,1)'});
+    return;
+  }
   if(done){setSheet(false);ui.table=null;if(RM){hide();go('mesas');return}m.animate([{transform:'none',opacity:1},{transform:'translateY(100%)',opacity:1}],{duration:420,easing:'cubic-bezier(.6,0,.8,.4)'}).onfinish=()=>{hide();go('mesas')};return}
   if(RM){hide();return}
   m.animate([{transform:'none'},{transform:'translateX(100%)'}],{duration:380,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=hide;
@@ -821,7 +829,7 @@ document.addEventListener('click',e=>{
   if(a==='pf'){ui.pf=b.dataset.v;render();stagger('.oc2',0,14,40);return}
   if(a==='newo'){ui.newo=!ui.newo;render();if(ui.newo&&!RM)$('.newo')?.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE});return}
   if(a==='qsend'){const tt=T(b.dataset.id);if(tt){sendOrder(tt);render()}return}
-  if(a==='qpay'){ui.table=b.dataset.id;ui.q='';render();setSheet(true);setTimeout(openPay,RM?0:420);return}
+  if(a==='qpay'){ui.table=b.dataset.id;ui.q='';ui.payFrom='list';openPay();return}
   if(a==='go'){go(b.dataset.v);return}
   if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody(1);return}
   if(a==='add'&&t){const ix=addItem(t,b.dataset.m);ui.flash=ix;save();render();if(!RM){$('.obar')?.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-6px) scale(1.02)'},{transform:'none'}],{duration:420,easing:EASE});$('.obar .oc')?.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:380,easing:EASE})}if(!RM)b.animate([{transform:'scale(.92)'},{transform:'none'}],{duration:300,easing:EASE});return}
@@ -830,7 +838,7 @@ document.addEventListener('click',e=>{
   if(a==='note'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
   if(a==='send'&&t){sendOrder(t);render();return}
   if(a==='bill'&&t){t.bill=!t.bill;save();render();toast(t.bill?`Mesa ${t.id}: cuenta pedida`:'Pedido de cuenta anulado');return}
-  if(a==='pay'&&t){openPay();return}
+  if(a==='pay'&&t){ui.payFrom='order';openPay();return}
   if(a==='pback'){closePay();return}
   if(a==='sheet'){setSheet(!ui.sheet);return}
   if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){k.done=true;save();const fin=()=>{render();toast(`Mesa ${k.table} lista para servir`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:320,easing:'ease-in'}).onfinish=fin}return}
