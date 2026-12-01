@@ -26,9 +26,8 @@ El cobro y la caja se validan **también en la base de datos**: aunque alguien m
 
 | Usuario | Contraseña inicial | Rol |
 |---|---|---|
-| `admin` | `admin1234` | Administrador |
-| `caja` | `caja1234` | Caja |
-| `ana`, `luis`, `carla` | `mesero1234` | Mesero |
+| `dozo` (o `Dōzo`) | `dozo1` | Administrador |
+| `mesero1` … `mesero5` | `mesero1` … `mesero5` (igual que el usuario) | Mesero |
 
 - Contraseñas cifradas; la app guarda solo una llave de sesión que vence a las 16 horas.
 - 5 intentos fallidos bloquean al usuario por 5 minutos.

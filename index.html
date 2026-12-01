@@ -396,7 +396,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 <label class="lrem"><input type="checkbox" id="lrem" checked> Recordarme en este equipo</label>
 <p class="lerr" id="lerr" role="alert"></p>
 <button type="submit" class="btn pri lgo" id="lgo" data-act="pinok">Ingresar</button>
-<p class="lmode" id="lmode"></p><p class="lhint" id="lhint">Demostración: admin / admin1234 · caja / caja1234 · ana / mesero1234</p><p class="lst" id="lstation"></p>
+<p class="lmode" id="lmode"></p><p class="lhint" id="lhint">Demostración: dozo / dozo1 · mesero1 / mesero1</p><p class="lst" id="lstation"></p>
 </form>
 <div class="pbrand lpb"><span>Desarrollado por</span><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></div></div></div>
 <button class="alertb" id="alertb" data-act="go" data-v="cocina" hidden></button>
@@ -426,7 +426,7 @@ const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};
 /* ===== datos: modo conectado (Supabase) o demostración (este equipo) ===== */
 const SUPA={url:'https://nugnpniptewwouuhatxy.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51Z25wbmlwdGV3d291dWhhdHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MjIzNDcsImV4cCI6MjEwMjQ5ODM0N30.2jv9uTXJ8kYE-PkkyG8pd_cB7Pxk4rG-bjqQF0yJJqo'}; // URL y clave pública (anon) del proyecto Supabase
 let LIVE=false,sb=null;
-const STAFF_DEMO=[{id:'d1',name:'Administrador',username:'admin',role:'admin',password:'admin1234',active:true},{id:'d2',name:'Caja',username:'caja',role:'caja',password:'caja1234',active:true},{id:'d3',name:'Ana',username:'ana',role:'mesero',password:'mesero1234',active:true},{id:'d4',name:'Luis',username:'luis',role:'mesero',password:'mesero1234',active:true},{id:'d5',name:'Carla',username:'carla',role:'mesero',password:'mesero1234',active:true}];
+const STAFF_DEMO=[{id:'d1',name:'Dōzo',username:'dozo',role:'admin',password:'dozo1',active:true},{id:'d2',name:'Mesero 1',username:'mesero1',role:'mesero',password:'mesero1',active:true},{id:'d3',name:'Mesero 2',username:'mesero2',role:'mesero',password:'mesero2',active:true},{id:'d4',name:'Mesero 3',username:'mesero3',role:'mesero',password:'mesero3',active:true},{id:'d5',name:'Mesero 4',username:'mesero4',role:'mesero',password:'mesero4',active:true},{id:'d6',name:'Mesero 5',username:'mesero5',role:'mesero',password:'mesero5',active:true}];
 const ROLE={mesero:'Mesero',caja:'Caja',admin:'Administrador'};
 const isCaja=()=>!!ui.user&&ui.user.role!=='mesero';
 const isAdmin=()=>!!ui.user&&ui.user.role==='admin';
@@ -547,7 +547,7 @@ function showLogin(){ui.user=null;$('#login').hidden=false;$('#lerr').textConten
 function storeUser(u,remember){const v=JSON.stringify(u);try{localStorage.removeItem('pos_user');sessionStorage.removeItem('pos_user');(remember?localStorage:sessionStorage).setItem('pos_user',v);if(remember)localStorage.setItem('pos_last_user',u.username)}catch(e){}}
 function readUser(){try{return JSON.parse(sessionStorage.getItem('pos_user')||localStorage.getItem('pos_user')||'null')}catch(e){return null}}
 async function tryLogin(){
-  const user=$('#luser').value.trim(),pass=$('#lpass').value,remember=$('#lrem').checked,err=$('#lerr'),btn=$('#lgo');
+  const user=$('#luser').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,''),pass=$('#lpass').value,remember=$('#lrem').checked,err=$('#lerr'),btn=$('#lgo');
   if(!user){err.textContent='Escribe tu usuario';$('#luser').focus();return}
   if(!pass){err.textContent='Escribe tu contraseña';$('#lpass').focus();return}
   err.textContent='';btn.disabled=true;btn.textContent='Ingresando…';
@@ -617,7 +617,7 @@ function seed(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.tables))S=seed();
-S.moves=S.moves||[];S.closings=S.closings||[];S.cseq=S.cseq||1;if(!S.staff||S.staff.some(x=>!x.username))S.staff=STAFF_DEMO.map(x=>({...x}));if(S.session===undefined)S.session=null;
+S.moves=S.moves||[];S.closings=S.closings||[];S.cseq=S.cseq||1;if(!S.staff||S.staff.some(x=>!x.username)||!S.staff.some(x=>x.username==='dozo'))S.staff=STAFF_DEMO.map(x=>({...x}));if(S.session===undefined)S.session=null;
 const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={view:'mesas',table:null,cat:'Entradas',q:'',note:null,pay:null};
 const T=id=>S.tables.find(t=>t.id===id);
