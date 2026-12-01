@@ -396,8 +396,22 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .sal-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
 .plan .zh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.plan .zh span{color:var(--mut);font-size:14px}
 @media(max-width:1100px){.plan{grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr)}}
-@media(max-width:760px){.lt-top{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.plan{grid-template-columns:minmax(112px,.85fr) minmax(0,1.6fr)}.lt{padding:12px 10px 0}.lt-left{padding:4px 8px 12px}.sal{margin:12px 0 0 10px;padding:12px 8px}.sal-floor{grid-template-columns:minmax(0,1fr)}.plan .zh{flex-wrap:wrap;gap:2px 8px}.plan .zh h2{font-size:19px}}
+/* celular: el mismo plano de la laptop, en miniatura, como mapa (arrastrar y pellizcar) */
+.mapctl{display:none}
+@media(max-width:760px){
+ .mapbox{position:relative;margin-bottom:22px;padding-bottom:62px}
+ .mapw{overflow:auto;max-height:max(330px,calc(100dvh - 292px - env(safe-area-inset-bottom)));border-radius:20px;border:1px solid var(--line);background:var(--card);touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}
+ .mapw::-webkit-scrollbar{display:none}
+ .mapw .plan{width:820px;margin:0;padding:14px;grid-template-columns:205px minmax(0,1fr)}
+ .mapw .lt-top{grid-template-columns:repeat(var(--ntop),minmax(0,1fr))}
+ .mapw .sal-floor{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mapw .zh h2{font-size:40px}.mapw .zh span{font-size:20px}
+ .mapw .tl b{font-size:32px}.mapw .pill{font-size:18px;padding:3px 12px}
+ .mapw .ti{font-size:18px}.mapw .ti b{font-size:24px}.mapw .tb.libre .ti{display:none}
+ .mapctl{display:flex;position:absolute;right:0;bottom:0;gap:6px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:5px;border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(70,60,50,.16)}
+ .mapctl button{width:44px;height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);display:grid;place-items:center}
+ .mapctl .i{width:20px;height:20px}
+}
 /* ===== Adaptación a todas las pantallas (impeccable: adapt) ===== */
 .macts{display:flex;gap:8px;margin-left:auto;margin-right:12px}
 .mib{height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:600 14px Inter,sans-serif}
@@ -827,6 +841,20 @@ function vMesas(){
   <div class="legend"><span><i style="background:#bb8550"></i>Libre</span><span><i style="background:#6b2bff"></i>Ocupada</span><span><i style="background:#e0a826"></i>Cuenta pedida</span></div></div>`+
   planHTML(tb);
 }
+const PLAN_W=820;
+let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(ui.view==='mesas'&&!ui.sheet){ui.mapZ=null;ui.mapS=null;softRender()}},250)});
+function initMap(){
+  const w=$('#mapw');if(!w||!matchMedia('(max-width:760px)').matches){ui.mapFit=null;return}
+  ui.mapFit=w.clientWidth/PLAN_W;setZ(ui.mapZ||ui.mapFit);
+  if(ui.mapS){w.scrollLeft=ui.mapS[0];w.scrollTop=ui.mapS[1]}
+  w.addEventListener('scroll',()=>{ui.mapS=[w.scrollLeft,w.scrollTop]},{passive:true});
+  let pz=null;const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  w.addEventListener('touchstart',e=>{if(e.touches.length===2)pz={d:dist(e.touches[0],e.touches[1]),z:ui.mapZ}},{passive:true});
+  w.addEventListener('touchmove',e=>{if(e.touches.length!==2||!pz)return;e.preventDefault();const[a,b]=e.touches,r=w.getBoundingClientRect();zoomAt(pz.z*dist(a,b)/pz.d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)},{passive:false});
+  w.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null},{passive:true});
+}
+function setZ(z){const w=$('#mapw');if(!w||!ui.mapFit)return;z=Math.min(1.2,Math.max(ui.mapFit,z));ui.mapZ=z;w.firstElementChild.style.zoom=z}
+function zoomAt(z,mx,my){const w=$('#mapw');if(!w)return;const z0=ui.mapZ,cx=(w.scrollLeft+mx)/z0,cy=(w.scrollTop+my)/z0;setZ(z);w.scrollLeft=cx*ui.mapZ-mx;w.scrollTop=cy*ui.mapZ-my;ui.mapS=[w.scrollLeft,w.scrollTop]}
 function planHTML(tb){
   const by=z=>S.tables.filter(t=>t.zone===z),free=ts=>`${ts.filter(t=>!t.items.length).length} libres de ${ts.length}`;
   const ter=by('Terraza'),sal=by('Salón'),hasL=ter.length&&sal.length;
@@ -834,7 +862,7 @@ function planHTML(tb){
   const others=ZONES.map(([z])=>z).filter(z=>!hasL||(z!=='Terraza'&&z!=='Salón')).map(zone).join('');
   if(!hasL)return others;
   const nTop=Math.ceil(ter.length*0.6),top=ter.slice(0,nTop),left=ter.slice(nTop);
-  return`<div class="plan" style="--ntop:${top.length}">
+  return`<div class="mapbox"><div class="mapw" id="mapw"><div class="plan" style="--ntop:${top.length}">
    <section class="lt" aria-label="Terraza">
     <header class="zh"><h2>Terraza</h2><span>${free(ter)}</span></header>
     <div class="lt-top">${top.map(tb).join('')}</div>
@@ -844,7 +872,7 @@ function planHTML(tb){
     <header class="zh"><h2>Salón</h2><span>${free(sal)}</span></header>
     <div class="sal-floor">${sal.map(tb).join('')}</div>
    </section>
-  </div>${others}`;
+  </div></div><div class="mapctl" role="group" aria-label="Zoom del plano"><button data-act="mapz" data-v="out" aria-label="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-act="mapz" data-v="fit" aria-label="Ver todo el plano"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-act="mapz" data-v="in" aria-label="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div></div>${others}`;
 }
 let lastCat=null;
 function menuBody(anim){
@@ -1097,6 +1125,7 @@ function render(){
   nav();
   const v={mesas:vMesas,pedido:vPedido,cocina:vCocina,caja:vCaja,ajustes:vAjustes}[ui.view]||vMesas;
   const m=$('#main');m.innerHTML=v();
+  if(ui.view==='mesas')initMap();
   if(ui.view==='pedido'&&$('#items'))menuBody(changed?0:null);
   if(changed&&!RM){
     m.animate([{opacity:0,transform:`translateY(${dir*46}px)`},{opacity:1,transform:'none'}],{duration:290,easing:EASE});
@@ -1271,6 +1300,7 @@ document.addEventListener('click',e=>{
   if(a==='qbill'){const tt=T(b.dataset.id);if(tt){DB.bill(tt);render()}return}
   if(a==='qpay'&&isCaja()){ui.table=b.dataset.id;ui.q='';ui.payFrom='list';openPay();return}
   if(a==='go'){go(b.dataset.v);return}
+  if(a==='mapz'){const w=$('#mapw');if(!w)return;const v=b.dataset.v;if(v==='fit'){setZ(ui.mapFit);w.scrollTo({left:0,top:0,behavior:RM?'auto':'smooth'})}else zoomAt(ui.mapZ*(v==='in'?1.4:1/1.4),w.clientWidth/2,w.clientHeight/2);return}
   if(a==='kf'){ui.kf=b.dataset.v;render();return}
   if(a==='pkeys'){loadPKeys();return}
   if(a==='pcopy'){const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Dirección copiada')).catch(()=>{prompt('Copia esta dirección:',u)});return}
@@ -1349,7 +1379,7 @@ function lateCheck(){
 const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})};
 setInterval(()=>{tick();if(!ui.pay&&(ui.view==='mesas'||ui.view==='cocina'||ui.view==='pedido'&&!ui.table))softRender();lateCheck()},30000);
 window.addEventListener('hashchange',route);
-const PRESS='.btn,.chip,.meth,.tb,.ib,.x2,.qty button,.it,.oc2,.obar,.lnk,.nav a,.alertb,.denom button';const pressed=new Map();
+const PRESS='.mapctl button,.btn,.chip,.meth,.tb,.ib,.x2,.qty button,.it,.oc2,.obar,.lnk,.nav a,.alertb,.denom button';const pressed=new Map();
 function pressOn(el){if(RM)return;pressed.get(el)?.cancel();pressed.set(el,el.animate([{scale:'1'},{scale:'.97'}],{duration:120,easing:EASE,fill:'forwards'}))}
 function pressOff(){pressed.forEach((a,el)=>{a.cancel();el.animate([{scale:'.97'},{scale:'1'}],{duration:180,easing:EASE})});pressed.clear()}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest(PRESS);if(el&&!el.disabled)pressOn(el)},{passive:true});
