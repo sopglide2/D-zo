@@ -848,7 +848,7 @@ const PLAN_W=820;
 let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(ui.view==='mesas'&&!ui.sheet){ui.mapZ=null;ui.mapS=null;softRender()}},250)});
 function initMap(){
   const w=$('#mapw');if(!w||!matchMedia('(max-width:760px)').matches){ui.mapFit=null;return}
-  ui.mapFit=w.clientWidth/PLAN_W;setZ(ui.mapZ||ui.mapFit);
+  const z0=ui.mapZ;ui.mapFit=w.clientWidth/PLAN_W;setZ(ui.mapFit);w.style.height=Math.ceil(w.firstElementChild.getBoundingClientRect().height)+'px';setZ(z0||ui.mapFit);
   if(ui.mapS){w.scrollLeft=ui.mapS[0];w.scrollTop=ui.mapS[1]}
   w.addEventListener('scroll',()=>{ui.mapS=[w.scrollLeft,w.scrollTop]},{passive:true});
   let pz=null;const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
