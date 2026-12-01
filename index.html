@@ -286,17 +286,24 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .rcpt .rt+.rt{margin-top:6px}
 .cls.s2{overflow:auto}.cls.s2>.rcpt{max-width:440px;margin:26px auto 18px}.cls.s2>.pact{max-width:440px}
 @media(max-width:760px){.mvf{grid-template-columns:1fr 1fr}.mvf .seg{grid-column:1/-1}.frow2{grid-template-columns:1fr}}
-.login{position:fixed;inset:0;z-index:90;background:var(--side);display:grid;place-items:center;padding:20px;overflow:auto}
+.login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(1200px 600px at 20% 0%,#2c5340 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#3b2a6b 0%,transparent 55%),var(--side)}
 .login[hidden]{display:none}
-.lbox{width:min(360px,100%);display:grid;justify-items:center;gap:10px;color:#e8dcc4;text-align:center}
-.lbox .biz{font-size:46px;color:#fff}.lt{margin:4px 0 0;font-size:17px}
-.pdots{display:flex;gap:14px;min-height:22px;margin:6px 0}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(232,220,196,.6);transition:background .15s,transform .15s}.pdots i.on{background:#b9a0fb;border-color:#b9a0fb;transform:scale(1.1)}
-.lerr{min-height:1.2em;margin:0;color:#ffb199;font-weight:600}
-.kp{display:grid;grid-template-columns:repeat(3,78px);gap:12px}
-.kp button{height:78px;border-radius:50%;border:1px solid rgba(232,220,196,.25);background:rgba(255,255,255,.06);color:#fff;font:600 28px Outfit,Inter,sans-serif;transition:background .15s,transform .1s}
-.kp button:active{transform:scale(.94);background:rgba(255,255,255,.16)}.kp .ok{background:#8b5cf6;border-color:#8b5cf6;font-size:17px;border-radius:24px}
-.lmode{margin:8px 0 0;font-size:13px;opacity:.8}.lhint{margin:0;font-size:12px;opacity:.65}.lhint[hidden]{display:none}.lst{margin:0;font-size:12px;color:#b9a0fb}
-.lpb{margin-top:10px;opacity:.9}
+.lwrap{width:min(420px,100%);display:grid;gap:22px;justify-items:center}
+.lbrand{display:grid;justify-items:center;color:#e8dcc4}.lbrand .biz{font-size:52px;color:#fff}.lbrand span{font-size:13px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-top:4px}
+.lcard{width:100%;background:var(--card);color:var(--ink);border-radius:24px;padding:28px 26px;display:grid;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.lcard h2{font-size:26px}.lsub{margin:-8px 0 4px;color:var(--mut);font-size:15px}
+.lf{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
+.lf input{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:17px;color:var(--ink);min-height:52px;transition:border-color .2s,box-shadow .2s}
+.lf input:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,.18)}
+.lpw{position:relative}.lpw input{padding-right:54px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;border-radius:10px;color:var(--mut);display:grid;place-items:center}.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}.eye[aria-pressed="true"]{color:#8b5cf6}
+.lrem{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.lrem input{width:20px;height:20px;accent-color:#8b5cf6}
+.lerr{min-height:1.2em;margin:0;color:var(--alert);font-weight:600;font-size:14px}
+.lgo{min-height:54px;font-size:17px}
+.lmode{margin:0;font-size:12px;color:var(--mut);text-align:center}.lhint{margin:0;font-size:12px;color:var(--mut);text-align:center}.lhint[hidden]{display:none}.lst{margin:0;font-size:12px;color:#7444e8;text-align:center}
+.lpb{color:#e8dcc4;font-size:12px;gap:8px;opacity:.9}
+.modal.small{width:min(420px,100%);display:grid;gap:12px}.modal.small h2{font-size:22px}.modal.small input{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;min-height:48px;color:var(--ink)}
+.frow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.frow4{grid-template-columns:1fr 1fr}}@media(max-width:600px){.frow4{grid-template-columns:1fr}}
 .who{display:grid;gap:3px;margin-top:10px;font-size:13px}.who b{color:#fff;font-weight:600}.lw{color:#e8dcc4!important;text-align:left;padding:2px 0!important}
 .net{justify-self:start;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.12)}.net.on{background:#2d7a4c;color:#fff}.net.off{background:#c2410c;color:#fff}.net.demo{background:rgba(255,255,255,.14)}
 .mlog{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;margin-left:auto;margin-right:10px}
@@ -366,13 +373,22 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 <aside class="side">
   <div class="brand"><h1 class="biz">DŌZO</h1></div>
   <div class="nav" id="navw"><div class="ind" id="ind"><i class="f1"></i><i class="f2"></i></div><nav id="nav"></nav></div>
-  <div class="foot2"><span class="clock" id="clock"></span><div class="who"><span id="net" class="net demo">Demostración</span><b id="whon"></b><button class="lnk lw" data-act="logout">Cambiar de usuario</button></div><div class="byline"><span>Desarrollado por</span><div class="pbrand"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></div></div></div>
+  <div class="foot2"><span class="clock" id="clock"></span><div class="who"><span id="net" class="net demo">Demostración</span><b id="whon"></b><button class="lnk lw" data-act="mypwd">Cambiar mi contraseña</button><button class="lnk lw" data-act="logout">Cerrar sesión</button></div><div class="byline"><span>Desarrollado por</span><div class="pbrand"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></div></div></div>
 </aside>
 </div>
 <div class="ov" id="ov" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Cobrar mesa"></div></div>
-<div class="login" id="login" hidden><div class="lbox"><b class="biz">DŌZO</b><p class="lt">Ingresa tu PIN</p><div class="pdots" id="pdots"></div><p class="lerr" id="lerr" role="alert"></p>
-<div class="kp"><button data-act="pin" data-v="1">1</button><button data-act="pin" data-v="2">2</button><button data-act="pin" data-v="3">3</button><button data-act="pin" data-v="4">4</button><button data-act="pin" data-v="5">5</button><button data-act="pin" data-v="6">6</button><button data-act="pin" data-v="7">7</button><button data-act="pin" data-v="8">8</button><button data-act="pin" data-v="9">9</button><button data-act="pinback" aria-label="Borrar">⌫</button><button data-act="pin" data-v="0">0</button><button class="ok" data-act="pinok">Entrar</button></div>
-<p class="lmode" id="lmode"></p><p class="lhint" id="lhint">Demostración: Admin 1234 · Caja 1111 · Mesero 2001</p><p class="lst" id="lstation"></p><div class="pbrand lpb"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></div></div></div>
+<div class="login" id="login" hidden><div class="lwrap">
+<div class="lbrand"><b class="biz">DŌZO</b><span>Resto bar</span></div>
+<form class="lcard" id="lform" onsubmit="return false" autocomplete="on">
+<h2>Iniciar sesión</h2><p class="lsub">Ingresa con tu usuario y contraseña</p>
+<label class="lf"><span>Usuario</span><input id="luser" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tu usuario"></label>
+<label class="lf"><span>Contraseña</span><div class="lpw"><input id="lpass" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"><button type="button" class="eye" data-act="peye" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+<label class="lrem"><input type="checkbox" id="lrem" checked> Recordarme en este equipo</label>
+<p class="lerr" id="lerr" role="alert"></p>
+<button type="submit" class="btn pri lgo" id="lgo" data-act="pinok">Ingresar</button>
+<p class="lmode" id="lmode"></p><p class="lhint" id="lhint">Demostración: admin / admin1234 · caja / caja1234 · ana / mesero1234</p><p class="lst" id="lstation"></p>
+</form>
+<div class="pbrand lpb"><span>Desarrollado por</span><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8b5cf6"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e8dcc4"/></svg><b>Pay<em>Pos</em></b></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="print" aria-hidden="true"></div>
 <script>
@@ -399,20 +415,21 @@ const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};
 /* ===== datos: modo conectado (Supabase) o demostración (este equipo) ===== */
 const SUPA={url:'https://nugnpniptewwouuhatxy.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51Z25wbmlwdGV3d291dWhhdHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MjIzNDcsImV4cCI6MjEwMjQ5ODM0N30.2jv9uTXJ8kYE-PkkyG8pd_cB7Pxk4rG-bjqQF0yJJqo'}; // URL y clave pública (anon) del proyecto Supabase
 let LIVE=false,sb=null;
-const STAFF_DEMO=[{id:'d1',name:'Administrador',role:'admin',pin:'1234',active:true},{id:'d2',name:'Caja',role:'caja',pin:'1111',active:true},{id:'d3',name:'Ana',role:'mesero',pin:'2001',active:true},{id:'d4',name:'Luis',role:'mesero',pin:'2002',active:true},{id:'d5',name:'Carla',role:'mesero',pin:'2003',active:true}];
+const STAFF_DEMO=[{id:'d1',name:'Administrador',username:'admin',role:'admin',password:'admin1234',active:true},{id:'d2',name:'Caja',username:'caja',role:'caja',password:'caja1234',active:true},{id:'d3',name:'Ana',username:'ana',role:'mesero',password:'mesero1234',active:true},{id:'d4',name:'Luis',username:'luis',role:'mesero',password:'mesero1234',active:true},{id:'d5',name:'Carla',username:'carla',role:'mesero',password:'mesero1234',active:true}];
 const ROLE={mesero:'Mesero',caja:'Caja',admin:'Administrador'};
 const isCaja=()=>!!ui.user&&ui.user.role!=='mesero';
 const isAdmin=()=>!!ui.user&&ui.user.role==='admin';
 const uname=()=>ui.user?ui.user.name:'';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const errMsg=e=>(e&&(e.message||e.error_description||e.details))||'Error de conexión';
+const onErr=(e,el)=>{if(el)el.textContent=errMsg(e);else toast(errMsg(e));if(/sesi[oó]n venci/i.test(errMsg(e)))setTimeout(()=>logout(),900)};
 
 async function rpc(n,args){const {data,error}=await sb.rpc(n,args||{});if(error)throw error;return data}
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 
 /* cola de operaciones remotas: en orden, y recarga al terminar */
 let RQ=Promise.resolve(),rqn=0;
-function remote(fn){rqn++;RQ=RQ.then(fn).catch(e=>{toast(errMsg(e))}).finally(()=>{if(--rqn===0)reload()});return RQ}
+function remote(fn){rqn++;RQ=RQ.then(fn).catch(e=>{toast(errMsg(e));if(authFail(e))logout()}).finally(()=>{if(--rqn===0)reload()});return RQ}
 let rlT=null;
 function reload(){clearTimeout(rlT);rlT=setTimeout(async()=>{if(rqn)return;try{await loadAll();softRender()}catch(e){netState(false)}},120)}
 
@@ -501,10 +518,10 @@ const DB={
     toast(t.bill?`Mesa ${t.id}: cuenta pedida${LIVE?' · se imprime en barra':''}`:'Pedido de cuenta anulado');
   },
   done(k){k.done=true;if(LIVE){S.kdsDone=(S.kdsDone||0)+1;remote(()=>q(sb.from('pos_tickets').update({done_at:new Date().toISOString()}).eq('id',k.id)))}else save()},
-  async openSession(f){if(LIVE){await rpc('pos_open_session',{p_pin:ui.user.pin,p_fondo:f});await loadAll()}else{S.session={id:Date.now(),opened:Date.now(),fondo:f};save()}},
-  async addMove(type,amt,motivo){if(LIVE){await rpc('pos_add_move',{p_pin:ui.user.pin,p_type:type,p_amt:amt,p_motivo:motivo});await loadAll()}else{ensureSession();S.moves.push({id:Date.now(),session:S.session.id,t:Date.now(),type,amt,motivo});save()}},
-  async delMove(id){if(LIVE){await rpc('pos_del_move',{p_pin:ui.user.pin,p_id:id});await loadAll()}else{S.moves=S.moves.filter(m=>m.id!==id);save()}},
-  async reset(){if(LIVE){await rpc('pos_reset_all',{p_admin_pin:ui.user.pin});await loadAll()}else{const st=S.staff;S=seed();S.staff=st;save()}},
+  async openSession(f){if(LIVE){await rpc('pos_open_session',{p_pin:ui.user.token,p_fondo:f});await loadAll()}else{S.session={id:Date.now(),opened:Date.now(),fondo:f};save()}},
+  async addMove(type,amt,motivo){if(LIVE){await rpc('pos_add_move',{p_pin:ui.user.token,p_type:type,p_amt:amt,p_motivo:motivo});await loadAll()}else{ensureSession();S.moves.push({id:Date.now(),session:S.session.id,t:Date.now(),type,amt,motivo});save()}},
+  async delMove(id){if(LIVE){await rpc('pos_del_move',{p_pin:ui.user.token,p_id:id});await loadAll()}else{S.moves=S.moves.filter(m=>m.id!==id);save()}},
+  async reset(){if(LIVE){await rpc('pos_reset_all',{p_admin_pin:ui.user.token});await loadAll()}else{const st=S.staff;S=seed();S.staff=st;save()}},
 };
 
 /* precuenta (modo demostración; en Supabase la arma el trigger) */
@@ -512,26 +529,31 @@ function precuentaPayload(t){const g={};t.items.forEach(i=>{const m=M[i.mid];g[m
   const sub=tTotal(t),svc=r2(sub*SVC);return{table:t.id,waiter:t.waiter,pax:t.pax,at:Date.now(),items:Object.values(g),sub,svc,total:r2(sub+svc)}}
 
 /* ===== ingreso con PIN ===== */
-let pinBuf='';
-function showLogin(){ui.user=null;pinBuf='';$('#login').hidden=false;drawPin();$('#lmode').textContent=LIVE?'Conectado':'Modo demostración';
-  $('#lhint').hidden=LIVE;$('#lstation').textContent=ST.on?`Estación de impresión activa: ${ST.targets.map(x=>x[0].toUpperCase()+x.slice(1)).join(', ')}`:'';}
-function drawPin(){$('#pdots').innerHTML=Array.from({length:Math.max(4,pinBuf.length)},(_,i)=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}
+function showLogin(){ui.user=null;$('#login').hidden=false;$('#lerr').textContent='';const pw=$('#lpass');if(pw)pw.value='';
+  $('#lmode').textContent=LIVE?'Conectado al servidor':'Modo demostración';$('#lhint').hidden=LIVE;
+  $('#lstation').textContent=ST.on?`Estación de impresión activa: ${ST.targets.map(x=>x[0].toUpperCase()+x.slice(1)).join(', ')}`:'';
+  setTimeout(()=>{const u=$('#luser');if(u&&!u.value)u.focus();else $('#lpass')?.focus()},60);}
+function storeUser(u,remember){const v=JSON.stringify(u);try{localStorage.removeItem('pos_user');sessionStorage.removeItem('pos_user');(remember?localStorage:sessionStorage).setItem('pos_user',v);if(remember)localStorage.setItem('pos_last_user',u.username)}catch(e){}}
+function readUser(){try{return JSON.parse(sessionStorage.getItem('pos_user')||localStorage.getItem('pos_user')||'null')}catch(e){return null}}
 async function tryLogin(){
-  const pin=pinBuf,err=$('#lerr');if(pin.length<4){err.textContent='El PIN tiene al menos 4 números';return}
-  err.textContent='Verificando…';
+  const user=$('#luser').value.trim(),pass=$('#lpass').value,remember=$('#lrem').checked,err=$('#lerr'),btn=$('#lgo');
+  if(!user){err.textContent='Escribe tu usuario';$('#luser').focus();return}
+  if(!pass){err.textContent='Escribe tu contraseña';$('#lpass').focus();return}
+  err.textContent='';btn.disabled=true;btn.textContent='Ingresando…';
   try{
     let u;
-    if(LIVE){const r=await rpc('pos_login',{p_pin:pin});u=Array.isArray(r)?r[0]:r}
-    else{const s=(S.staff||STAFF_DEMO).find(x=>x.active&&x.pin===pin);if(!s)throw new Error('PIN incorrecto');u=s}
-    if(!u)throw new Error('PIN incorrecto');
-    ui.user={id:u.id,name:u.name,role:u.role,pin};try{sessionStorage.setItem('pos_user',JSON.stringify(ui.user))}catch(e){}
-    err.textContent='';const L=$('#login');
+    if(LIVE){const r=await rpc('pos_login',{p_user:user,p_pass:pass});const row=Array.isArray(r)?r[0]:r;if(!row||!row.token)throw new Error((row&&row.msg)||'Usuario o contraseña incorrectos');u=row}
+    else{const x=(S.staff||STAFF_DEMO).find(y=>y.active&&y.username.toLowerCase()===user.toLowerCase()&&y.password===pass);if(!x)throw new Error('Usuario o contraseña incorrectos');u={...x,token:'demo-'+Date.now()}}
+    ui.user={id:u.id,name:u.name,role:u.role,username:u.username,token:u.token};storeUser(ui.user,remember);
+    const L=$('#login');
     if(!RM)L.animate([{opacity:1},{opacity:0,transform:'scale(1.03)'}],{duration:260}).onfinish=()=>{L.hidden=true};else L.hidden=true;
-    if(!isCaja()&&(ui.view==='caja'||ui.view==='ajustes'))location.hash='mesas';
+    if(!isCaja()&&(ui.view==='caja'||ui.view==='ajustes')){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}
     render();toast(`Hola, ${u.name}`);
-  }catch(e){pinBuf='';drawPin();err.textContent=errMsg(e);if(!RM)$('#pdots').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:320})}
+  }catch(e){err.textContent=errMsg(e);$('#lpass').value='';$('#lpass').focus();if(!RM)$('.lcard').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:320})}
+  finally{btn.disabled=false;btn.textContent='Ingresar'}
 }
-function logout(){try{sessionStorage.removeItem('pos_user')}catch(e){}setSheet(false);if(ui.pay){ui.pay=null;$('#ov').hidden=true}if(ui.close){ui.close=null;$('#ov').hidden=true}ui.table=null;showLogin();if(ui.view!=='mesas'){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}render()}
+const authFail=e=>/sesi[oó]n venci/i.test(errMsg(e));
+function logout(){if(LIVE&&ui.user&&ui.user.token)rpc('pos_logout',{p_token:ui.user.token}).catch(()=>{});try{sessionStorage.removeItem('pos_user');localStorage.removeItem('pos_user')}catch(e){}setSheet(false);if(ui.pay){ui.pay=null;$('#ov').hidden=true}if(ui.close){ui.close=null;$('#ov').hidden=true}ui.table=null;showLogin();if(ui.view!=='mesas'){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}render()}
 
 /* ===== estación de impresión (puente) ===== */
 let ST={on:false,targets:['cocina'],name:'Cocina',log:[]};
@@ -580,7 +602,7 @@ function seed(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.tables))S=seed();
-S.moves=S.moves||[];S.closings=S.closings||[];S.cseq=S.cseq||1;S.staff=S.staff||STAFF_DEMO.map(x=>({...x}));if(S.session===undefined)S.session=null;
+S.moves=S.moves||[];S.closings=S.closings||[];S.cseq=S.cseq||1;if(!S.staff||S.staff.some(x=>!x.username))S.staff=STAFF_DEMO.map(x=>({...x}));if(S.session===undefined)S.session=null;
 const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={view:'mesas',table:null,cat:'Entradas',q:'',note:null,pay:null};
 const T=id=>S.tables.find(t=>t.id===id);
@@ -869,9 +891,9 @@ function confirmClose(){
   if(c.card===''&&d.by.tarjeta>0){$('#cerr').textContent='Escribe el monto de tarjeta según el cierre del POS (aunque sea 0).';$('#ccard').focus();return}
   if(c.qr===''&&d.by.qr>0){$('#cerr').textContent='Escribe el monto de QR según la app del banco (aunque sea 0).';$('#cqr').focus();return}
   if(LIVE){const btn=$('[data-act="cconfirm"]');btn.disabled=true;btn.textContent='Cerrando…';
-    rpc('pos_close_session',{p_pin:ui.user.pin,p_denoms:Object.fromEntries(DENOMS.map(v=>[String(v),+c.cnt[v]||0])),p_card:k.card,p_qr:k.qr,p_note:c.note.trim()})
+    rpc('pos_close_session',{p_pin:ui.user.token,p_denoms:Object.fromEntries(DENOMS.map(v=>[String(v),+c.cnt[v]||0])),p_card:k.card,p_qr:k.qr,p_note:c.note.trim()})
       .then(r=>{c.report=r;c.step=2;renderClose(1);toast('Caja cerrada');reload()})
-      .catch(e=>{$('#cerr').textContent=errMsg(e);btn.disabled=false;btn.textContent='Confirmar cierre de caja'});
+      .catch(e=>{onErr(e,$('#cerr'));btn.disabled=false;btn.textContent='Confirmar cierre de caja'});
     return;
   }
   const rep={id:S.cseq++,opened:S.session.opened,closed:Date.now(),fondo:d.fondo,tickets:d.sl.length,net:d.net,svc:d.svc,disc:d.disc,gross:d.gross,by:d.by,cnt:d.cnt,ins:d.ins,outs:d.outs,moves:d.mv.map(m=>({t:m.t,type:m.type,amt:m.amt,motivo:m.motivo})),expCash:d.expCash,cash:k.cash,card:k.card,qr:k.qr,dc:k.dc,dk:k.dk,dq:k.dq,diffTotal:k.dt,denoms:Object.fromEntries(DENOMS.map(v=>[v,+c.cnt[v]||0])),note:c.note.trim()};
@@ -899,32 +921,46 @@ function vAjustes(){
     <p class="sub2">Usuario actual: <b>${esc(uname())}</b> · ${ROLE[ui.user?.role]||''}</p>
    </section>
    <section class="panel"><h3>Este equipo como estación de impresión</h3>
-    <p class="sub2">Actívalo en la laptop que tiene la impresora Epson conectada. Imprime sola lo que le toca, incluso si está en la pantalla del PIN.</p>
+    <p class="sub2">Actívalo en la laptop que tiene la impresora Epson conectada. Imprime sola lo que le toca, incluso si está en la pantalla de inicio de sesión.</p>
     <div class="swr"><button class="sw ${ST.on?'on':''}" data-act="st_on" role="switch" aria-checked="${ST.on}" aria-label="Estación de impresión"><i></i></button><b>${ST.on?'Estación activa':'Estación apagada'}</b></div>
     <label class="fl">Nombre de este equipo<input id="stname" value="${esc(ST.name)}" maxlength="30" placeholder="Ej. Laptop cocina"></label>
     <div class="tgs"><span class="sub2">Este equipo imprime:</span>${tg.map(([k,l])=>`<button class="tg ${ST.targets.includes(k)?'on':''}" data-act="st_t" data-v="${k}" aria-pressed="${ST.targets.includes(k)}"><i></i>${l}</button>`).join('')}</div>
     <button class="btn sec" data-act="st_test">Imprimir página de prueba</button>
-    <details class="hlp"><summary>Cómo imprimir sin que aparezca la ventana de impresión</summary><ol><li>Instala la Epson en la laptop, ponla como <b>impresora predeterminada</b> y elige papel de 80 mm.</li><li>Crea un acceso directo de Google Chrome. En "Destino" agrega al final, con un espacio: <code>--kiosk-printing</code></li><li>Abre el sistema con ese acceso directo, entra con un PIN de caja o de administrador y activa la estación aquí.</li><li>Deja esa ventana abierta. Cada comanda, precuenta o factura saldrá sola.</li></ol></details>
+    <details class="hlp"><summary>Cómo imprimir sin que aparezca la ventana de impresión</summary><ol><li>Instala la Epson en la laptop, ponla como <b>impresora predeterminada</b> y elige papel de 80 mm.</li><li>Crea un acceso directo de Google Chrome. En "Destino" agrega al final, con un espacio: <code>--kiosk-printing</code></li><li>Abre el sistema con ese acceso directo, entra con un usuario de caja o de administrador y activa la estación aquí.</li><li>Deja esa ventana abierta. Cada comanda, precuenta o factura saldrá sola.</li></ol></details>
     ${ST.log.length?`<h4>Últimas impresiones de este equipo</h4><ul class="plog">${ST.log.map(l=>`<li><span>${hm(l.at)}</span><b>${KLBL[l.kind]||esc(l.kind)}</b><span>${l.payload&&l.payload.table?'Mesa '+esc(l.payload.table):esc(l.target||'')}</span>${LIVE&&Number.isInteger(l.id)?`<button class="lnk" data-act="st_re" data-id="${l.id}">Reimprimir</button>`:''}</li>`).join('')}</ul>`:''}
    </section></div>
   ${isAdmin()?staffHTML():''}`;
 }
 function staffHTML(){
   const f=ui.sf,list=S.staff||[];
-  return`<section class="panel aj2"><h3>Personal y PIN</h3><p class="sub2">Cada persona entra con su PIN. <b>Mesero:</b> toma pedidos, envía comandas y pide la cuenta. <b>Caja:</b> además cobra y maneja la caja. <b>Administrador:</b> todo, incluido el personal.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${ROLE[x.role]||esc(x.role)}</td><td>${x.active?'Activo':'Inactivo'}</td><td><button class="lnk" data-act="sf_edit" data-id="${esc(x.id)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
-  ${f?`<div class="sff"><h4>${f.id?'Editar persona':'Nueva persona'}</h4><div class="frow3"><label class="fl">Nombre<input id="sfn" value="${esc(f.name)}" maxlength="40"></label><label class="fl">Rol<select id="sfr">${['mesero','caja','admin'].map(r=>`<option value="${r}" ${f.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="fl">${f.id?'PIN nuevo (vacío = no cambiar)':'PIN (4 a 6 números)'}<input id="sfp" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div><label class="chk"><input type="checkbox" id="sfa" ${f.active?'checked':''}> Activo (puede entrar al sistema)</label><p class="err" id="sferr"></p><div class="rowb"><button class="btn sec" data-act="sf_cancel">Cancelar</button><button class="btn pri" data-act="sf_save">Guardar</button></div></div>`:`<button class="btn sec" data-act="sf_new">＋ Agregar persona</button>`}</section>`;
+  return`<section class="panel aj2"><h3>Usuarios del personal</h3><p class="sub2">Cada persona entra con su <b>usuario y contraseña</b>. <b>Mesero:</b> toma pedidos, envía comandas y pide la cuenta. <b>Caja:</b> además cobra y maneja la caja. <b>Administrador:</b> todo, incluido el personal.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.username||'')}</td><td>${ROLE[x.role]||esc(x.role)}</td><td>${x.active?'Activo':'Inactivo'}</td><td><button class="lnk" data-act="sf_edit" data-id="${esc(x.id)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
+  ${f?`<div class="sff"><h4>${f.id?'Editar usuario':'Nuevo usuario'}</h4><div class="frow4"><label class="fl">Nombre<input id="sfn" value="${esc(f.name)}" maxlength="40" placeholder="Ej. Pedro Rojas"></label><label class="fl">Usuario<input id="sfu" value="${esc(f.username||'')}" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Ej. pedro"></label><label class="fl">Rol<select id="sfr">${['mesero','caja','admin'].map(r=>`<option value="${r}" ${f.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="fl">${f.id?'Contraseña nueva (vacío = no cambiar)':'Contraseña (mínimo 6)'}<input id="sfp" type="password" maxlength="64" autocomplete="new-password"></label></div><label class="chk"><input type="checkbox" id="sfa" ${f.active?'checked':''}> Activo (puede ingresar al sistema)</label><p class="err" id="sferr"></p><div class="rowb"><button class="btn sec" data-act="sf_cancel">Cancelar</button><button class="btn pri" data-act="sf_save">Guardar</button></div></div>`:`<button class="btn sec" data-act="sf_new">＋ Agregar usuario</button>`}</section>`;
 }
 async function saveStaff(){
-  const f=ui.sf,err=$('#sferr'),name=$('#sfn').value.trim(),role=$('#sfr').value,pin=$('#sfp').value.trim(),active=$('#sfa').checked;
+  const f=ui.sf,err=$('#sferr'),name=$('#sfn').value.trim(),username=$('#sfu').value.trim().toLowerCase(),role=$('#sfr').value,pass=$('#sfp').value,active=$('#sfa').checked;
   if(!name){err.textContent='Escribe el nombre.';return}
-  if(pin&&!/^\d{4,6}$/.test(pin)){err.textContent='El PIN debe tener de 4 a 6 números.';return}
-  if(!f.id&&!pin){err.textContent='Escribe un PIN para la persona nueva.';return}
-  if(LIVE){try{await rpc('pos_staff_save',{p_admin_pin:ui.user.pin,p_id:f.id||null,p_name:name,p_role:role,p_pin:pin||null,p_active:active});await loadAll()}catch(e){err.textContent=errMsg(e);return}}
-  else{if(pin&&S.staff.some(x=>x.active&&x.pin===pin&&x.id!==f.id)){err.textContent='Ese PIN ya lo usa otra persona.';return}
-    if(f.id){const x=S.staff.find(y=>y.id===f.id);Object.assign(x,{name,role,active},pin?{pin}:{})}else S.staff.push({id:'d'+Date.now(),name,role,pin,active});
+  if(!/^[a-z0-9._-]{3,30}$/.test(username)){err.textContent='El usuario debe tener de 3 a 30 letras o números, sin espacios.';return}
+  if(pass&&pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';return}
+  if(!f.id&&!pass){err.textContent='Escribe una contraseña para el usuario nuevo.';return}
+  if(LIVE){try{await rpc('pos_staff_save',{p_token:ui.user.token,p_id:f.id||null,p_name:name,p_username:username,p_role:role,p_password:pass||null,p_active:active});await loadAll()}catch(e){onErr(e,err);return}}
+  else{if(S.staff.some(x=>x.username.toLowerCase()===username&&x.id!==f.id)){err.textContent='Ese usuario ya existe.';return}
+    if(f.id){const x=S.staff.find(y=>y.id===f.id);Object.assign(x,{name,username,role,active},pass?{password:pass}:{})}else S.staff.push({id:'d'+Date.now(),name,username,role,password:pass,active});
     WAITERS=S.staff.filter(x=>x.active&&x.role==='mesero').map(x=>x.name);save()}
-  ui.sf=null;render();toast('Personal guardado');
+  ui.sf=null;render();toast('Usuario guardado');
+}
+/* cambiar mi contraseña (ventana pequeña) */
+function openPwd(){ui.small='pwd';const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small';
+  m.innerHTML=`<h2>Cambiar mi contraseña</h2><p class="sub2">${esc(uname())} · usuario <b>${esc(ui.user?.username||'')}</b></p><label class="fl">Contraseña actual<input id="pw0" type="password" autocomplete="current-password"></label><label class="fl">Contraseña nueva (mínimo 6)<input id="pw1" type="password" autocomplete="new-password"></label><label class="fl">Repite la nueva<input id="pw2" type="password" autocomplete="new-password"></label><p class="err" id="pwerr"></p><div class="rowb"><button class="btn sec" data-act="pwdx">Cancelar</button><button class="btn pri" data-act="pwdok">Guardar</button></div>`;
+  if(!RM)m.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE});setTimeout(()=>$('#pw0')?.focus(),80)}
+function closeSmall(){ui.small=null;$('#ov').hidden=true}
+async function savePwd(){
+  const a=$('#pw0').value,b1=$('#pw1').value,b2=$('#pw2').value,err=$('#pwerr');
+  if(b1.length<6){err.textContent='La contraseña nueva debe tener al menos 6 caracteres.';return}
+  if(b1!==b2){err.textContent='Las contraseñas nuevas no coinciden.';return}
+  if(LIVE){try{await rpc('pos_change_password',{p_token:ui.user.token,p_old:a,p_new:b1})}catch(e){onErr(e,err);return}}
+  else{const x=S.staff.find(y=>y.id===ui.user.id);if(!x||x.password!==a){err.textContent='La contraseña actual no es correcta.';return}x.password=b1;save()}
+  closeSmall();toast('Contraseña cambiada');
 }
 const ORDER=['mesas','pedido','cocina','caja','ajustes'];let lastView=null;
 function render(){
@@ -1045,9 +1081,9 @@ function confirmPay(){
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.pin,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()}})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()}})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload()})
-      .catch(e=>{err.textContent=errMsg(e);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
+      .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
   }
   const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:p.method,items:c.t.items.map(i=>[i.mid,i.q]),lines:c.t.items.map(i=>({n:M[i.mid].n,p:M[i.mid].p,q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
@@ -1084,16 +1120,18 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b)return;
   const a=b.dataset.act,t=ui.table&&T(ui.table);
-  if(a==='pin'){if(pinBuf.length<6){pinBuf+=b.dataset.v;drawPin();$('#lerr').textContent=''}return}
-  if(a==='pinback'){pinBuf=pinBuf.slice(0,-1);drawPin();return}
   if(a==='pinok'){tryLogin();return}
+  if(a==='peye'){const i=$('#lpass');i.type=i.type==='password'?'text':'password';b.setAttribute('aria-pressed',i.type==='text');return}
+  if(a==='mypwd'){openPwd();return}
+  if(a==='pwdx'){closeSmall();return}
+  if(a==='pwdok'){savePwd();return}
   if(a==='logout'){logout();return}
   if(a==='st_on'){ST.on=!ST.on;saveST();render();if(ST.on){toast('Estación de impresión activada');stationCatchUp()}return}
   if(a==='st_t'){const v=b.dataset.v;ST.targets=ST.targets.includes(v)?ST.targets.filter(x=>x!==v):[...ST.targets,v];saveST();render();return}
   if(a==='st_test'){const tg=ST.targets.length?ST.targets:['caja'];if(LIVE)Promise.all(tg.map(x=>rpc('pos_test_print',{p_target:x,p_by:ST.name||uname()}))).then(()=>toast(ST.on?'Prueba enviada':'Prueba enviada · activa la estación para imprimirla aquí')).catch(e=>toast(errMsg(e)));else{tg.forEach(x=>{const j={id:Date.now()+Math.random(),target:x,kind:'prueba',payload:{at:Date.now()}};ST.on?onJob(j):pq(j)})}return}
   if(a==='st_re'){if(LIVE)rpc('pos_reprint_job',{p_id:+b.dataset.id}).then(()=>toast('Enviado a reimprimir')).catch(e=>toast(errMsg(e)));return}
-  if(a==='sf_new'){ui.sf={id:null,name:'',role:'mesero',active:true};render();return}
-  if(a==='sf_edit'){const x=(S.staff||[]).find(y=>String(y.id)===b.dataset.id);if(x){ui.sf={id:x.id,name:x.name,role:x.role,active:x.active};render()}return}
+  if(a==='sf_new'){ui.sf={id:null,name:'',username:'',role:'mesero',active:true};render();return}
+  if(a==='sf_edit'){const x=(S.staff||[]).find(y=>String(y.id)===b.dataset.id);if(x){ui.sf={id:x.id,name:x.name,username:x.username,role:x.role,active:x.active};render()}return}
   if(a==='sf_cancel'){ui.sf=null;render();return}
   if(a==='sf_save'){saveStaff();return}
   if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
@@ -1127,9 +1165,9 @@ document.addEventListener('click',e=>{
   if(a==='reset0'){ui.confirmReset=true;render();return}
   if(a==='reset0no'){ui.confirmReset=false;render();return}
   if(a==='reset0yes'){ui.confirmReset=false;DB.reset().then(()=>{ui.table=null;render();toast('Todo quedó en cero')}).catch(e=>toast(errMsg(e)));return}
-  if(a==='openses'){const v=$('#fondo').value.trim(),f=v===''?0:+v;if(isNaN(f)||f<0){$('#ferr').textContent='Ingresa un monto válido (puede ser 0).';return}DB.openSession(r2(f)).then(()=>{render();toast('Caja abierta con '+bs(r2(f)))}).catch(e=>{$('#ferr').textContent=errMsg(e)});return}
+  if(a==='openses'){const v=$('#fondo').value.trim(),f=v===''?0:+v;if(isNaN(f)||f<0){$('#ferr').textContent='Ingresa un monto válido (puede ser 0).';return}DB.openSession(r2(f)).then(()=>{render();toast('Caja abierta con '+bs(r2(f)))}).catch(e=>onErr(e,$('#ferr')));return}
   if(a==='mvtype'){ui.mvType=b.dataset.v;$$('.mvf .seg button').forEach(x=>x.classList.toggle('on',x===b));return}
-  if(a==='mvadd'){const amt=+$('#mamt').value,mot=$('#mmot').value.trim();if(!(amt>0)){$('#merr').textContent='Ingresa un monto mayor a 0.';return}if(!mot){$('#merr').textContent='Escribe el motivo.';return}DB.addMove(ui.mvType==='in'?'in':'out',r2(amt),mot).then(()=>{render();toast('Movimiento registrado')}).catch(e=>{$('#merr').textContent=errMsg(e)});return}
+  if(a==='mvadd'){const amt=+$('#mamt').value,mot=$('#mmot').value.trim();if(!(amt>0)){$('#merr').textContent='Ingresa un monto mayor a 0.';return}if(!mot){$('#merr').textContent='Escribe el motivo.';return}DB.addMove(ui.mvType==='in'?'in':'out',r2(amt),mot).then(()=>{render();toast('Movimiento registrado')}).catch(e=>onErr(e,$('#merr')));return}
   if(a==='mvdel'){DB.delMove(+b.dataset.id).then(render).catch(e=>toast(errMsg(e)));return}
   if(a==='cierre'){openClose();return}
   if(a==='cback'){exitClose();return}
@@ -1161,7 +1199,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&ui.close){exitClose()}else if(e.key==='Escape'&&ui.pay){if(ui.pay.step===2){ui.pay.step=1;renderPay(-1)}else closePay()}else if(e.key==='Escape'&&ui.sheet)setSheet(false);
   if(e.key==='Enter'&&e.target.id==='ni'){e.target.dataset.done='1';const t=ui.table&&T(ui.table);if(t)DB.note(t,+e.target.dataset.i,e.target.value.trim());ui.note=null;render()}
-  if(!$('#login').hidden){if(/^\d$/.test(e.key)&&pinBuf.length<6){pinBuf+=e.key;drawPin();$('#lerr').textContent=''}else if(e.key==='Backspace'){pinBuf=pinBuf.slice(0,-1);drawPin()}else if(e.key==='Enter')tryLogin()}
+  if(!$('#login').hidden&&e.key==='Enter'){e.preventDefault();tryLogin()}
+  if(ui.small&&e.key==='Escape')closeSmall();
 });
 const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})};
 setInterval(()=>{tick();if(!ui.pay&&(ui.view==='mesas'||ui.view==='cocina'))render()},30000);
@@ -1183,7 +1222,8 @@ async function boot(){
     }
   }
   if(!LIVE)WAITERS=(S.staff||[]).filter(x=>x.active&&x.role==='mesero').map(x=>x.name);
-  try{const u=JSON.parse(sessionStorage.getItem('pos_user')||'null');if(u&&u.pin)ui.user=u}catch(e){}
+  const su=readUser();if(su&&su.token){if(LIVE){try{const r=await rpc('pos_me',{p_token:su.token});const me=Array.isArray(r)?r[0]:r;if(me&&me.id)ui.user={...su,name:me.name,role:me.role}}catch(e){}}else if(String(su.token).startsWith('demo-'))ui.user=su}
+  if(!ui.user){try{localStorage.removeItem('pos_user');sessionStorage.removeItem('pos_user')}catch(e){}}
   netState(LIVE);route();
   if(!ui.user)showLogin();else{$('#login').hidden=true}
 }

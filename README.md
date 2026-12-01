@@ -12,7 +12,7 @@ Sistema de punto de venta para el resto bar DŌZO: mesas, pedidos desde el celul
   - Al **cobrar** se imprime la nota de venta en **caja**; al **cerrar caja**, el reporte del cierre.
 - **Estación de impresión:** una laptop con la Epson abre el sistema, activa la estación en **Ajustes** y se queda escuchando: imprime sola lo que le toca.
 
-## Roles (todos entran con PIN)
+## Roles (todos entran con usuario y contraseña)
 
 | Rol | Puede |
 |---|---|
@@ -20,19 +20,25 @@ Sistema de punto de venta para el resto bar DŌZO: mesas, pedidos desde el celul
 | Caja | Todo lo del mesero + cobrar, abrir/cerrar caja, movimientos de efectivo, Ajustes |
 | Administrador | Todo lo anterior + gestionar personal y PIN, dejar todo en cero |
 
-El cobro y la caja se validan **también en la base de datos**: aunque alguien manipule la app, un PIN de mesero no puede cobrar.
+El cobro y la caja se validan **también en la base de datos**: aunque alguien manipule la app, un usuario mesero no puede cobrar.
 
-### PIN iniciales (¡cámbialos en Ajustes → Personal!)
+### Usuarios iniciales (¡cambia las contraseñas en Ajustes → Usuarios del personal!)
 
-- Administrador: `1234`
-- Caja: `1111`
-- Meseros: Ana `2001`, Luis `2002`, Carla `2003`
+| Usuario | Contraseña inicial | Rol |
+|---|---|---|
+| `admin` | `admin1234` | Administrador |
+| `caja` | `caja1234` | Caja |
+| `ana`, `luis`, `carla` | `mesero1234` | Mesero |
+
+- Contraseñas cifradas; la app guarda solo una llave de sesión que vence a las 16 horas.
+- 5 intentos fallidos bloquean al usuario por 5 minutos.
+- Cada persona puede cambiar su contraseña desde **"Cambiar mi contraseña"** en la barra lateral.
 
 ## Configurar la impresora de cada área
 
 1. Instala la Epson en la laptop, ponla como **impresora predeterminada** y elige papel de **80 mm**.
 2. Crea un acceso directo de Google Chrome y en **Destino** agrega al final: `--kiosk-printing` (así imprime sin mostrar la ventana).
-3. Abre el sistema con ese acceso directo, entra con PIN de caja o administrador.
+3. Abre el sistema con ese acceso directo, entra con un usuario de caja o administrador.
 4. **Ajustes → Este equipo como estación de impresión**: actívala, ponle nombre (ej. "Laptop cocina") y marca qué imprime.
 5. Toca **Imprimir página de prueba**. Deja esa ventana abierta durante el servicio.
 
@@ -40,6 +46,7 @@ El cobro y la caja se validan **también en la base de datos**: aunque alguien m
 
 - `supabase/migrations/001_doza_pos.sql`: tablas, triggers, funciones con PIN, seguridad (RLS) y tiempo real.
 - `supabase/migrations/002_seed.sql`: menú, 16 mesas y personal inicial.
+- `supabase/migrations/003_usuario_contrasena.sql`: ingreso con usuario y contraseña, sesiones y bloqueo por intentos.
 
 ## Abrir en Replit
 
