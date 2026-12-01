@@ -303,7 +303,8 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .cqt.dok{background:var(--okk);color:var(--ok)}.cqt.dbad{background:#fbe1d6;color:var(--alert)}.cqt.dover{background:var(--musk);color:var(--mus)}
 .rcpt .rt+.rt{margin-top:6px}
 .cls.s2{overflow:auto}.cls.s2>.rcpt{max-width:440px;margin:26px auto 18px}.cls.s2>.pact{max-width:440px}
-@media(max-width:760px){.mvf{grid-template-columns:1fr 1fr}.mvf .seg{grid-column:1/-1}.frow2{grid-template-columns:1fr}}
+@media(max-width:1100px){.mvf{grid-template-columns:1fr 1fr}.mvf .seg{grid-column:1/-1}}
+@media(max-width:760px){.frow2{grid-template-columns:1fr}}
 .login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(1200px 600px at 20% 0%,#a39689 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#4a2aa8 0%,transparent 55%),var(--side)}
 .login[hidden]{display:none}
 .lwrap{width:min(420px,100%);display:grid;gap:22px;justify-items:center}
@@ -382,6 +383,43 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 
 @media(max-width:760px){.obar{right:max(3vw,14px);bottom:86px;gap:10px;padding:10px 10px 10px 12px}.obar b{font-size:18px}.obar .ot{font-size:14px}.obar .arr{width:34px;height:34px}.mtop{display:flex;align-items:center;justify-content:space-between;background:var(--side);padding:14px 18px}.mtop .biz{font-size:26px}.mtop .pbrand b{font-size:15px}.mtop .plogo{width:22px;height:22px}.app{grid-template-columns:minmax(0,1fr);align-content:start}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
 @media(max-width:600px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) auto}.hide-s{display:none}}
+
+/* ===== Adaptación a todas las pantallas (impeccable: adapt) ===== */
+.macts{display:flex;gap:8px;margin-left:auto;margin-right:12px}
+.mib{height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:600 14px Inter,sans-serif}
+.mib .i{width:19px;height:19px}
+.cqt b{white-space:nowrap;font-size:clamp(17px,4.6vw,22px)}
+main{max-width:1680px}
+@media(pointer:coarse){
+ .nb{min-height:40px;padding:8px 2px;display:inline-flex;align-items:center}
+ .lnk{min-height:40px;padding:8px 4px}
+ .ib{height:42px}
+ input[type=checkbox]{width:22px;height:22px}
+}
+@media(max-width:760px){
+ .side{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+ .obar{bottom:calc(86px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(150px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);text-align:center;z-index:30}
+ .mtop{padding:10px 0 10px 16px;padding-top:calc(10px + env(safe-area-inset-top));position:sticky;top:0;z-index:12}
+ .mtop .pbrand{display:none}
+ .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .stats .legend{grid-column:1/-1;font-size:13px}
+ .stat{padding:8px 10px}.stat span{font-size:11.5px;line-height:1.2;display:block}.stat b{font-size:clamp(16px,4.8vw,20px);white-space:nowrap}
+ .ph{padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top))}.ph .biz{display:none}.ph h2{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph .pht{min-width:0}.ph .pht>div{min-width:0}
+ .steps{flex-wrap:nowrap;padding:10px 16px;overflow:hidden}.steps li:not(.on){font-size:0;gap:0}.steps li:not(.on) i{font-size:12px}.steps li+li::before{width:14px}
+}
+@media(max-width:600px){
+ table.stack.staff thead{display:none}
+ table.stack.staff,table.stack.staff tbody{display:block;width:100%}
+ table.stack.staff tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ table.stack.staff td{display:block;border:0;padding:0;text-align:left!important}
+ table.stack.staff td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);font-weight:500}
+ table.stack.staff td:last-child{grid-column:1/-1}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .side{grid-template-columns:auto}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -396,7 +434,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 <filter id="fBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs></svg>
 <div class="app">
-<div class="mtop"><span class="biz">DŌZO</span><button class="mlog" data-act="logout"><span id="mwho"></span> · Salir</button><span class="pbrand"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6b2bff"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e4e3de"/></svg><b>Pay<em>Pos</em></b></span></div>
+<div class="mtop"><span class="biz">DŌZO</span><div class="macts"><button class="mib" data-act="mypwd" aria-label="Cambiar mi contraseña"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button><button class="mib mout" data-act="logout"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><span>Salir</span></button><span id="mwho" hidden></span></div><span class="pbrand"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6b2bff"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e4e3de"/></svg><b>Pay<em>Pos</em></b></span></div>
 <main id="main"></main>
 <aside class="side">
   <div class="brand"><h1 class="biz">DŌZO</h1></div>
@@ -991,7 +1029,7 @@ async function loadPKeys(){try{ui.pkeys=await rpc('pos_printers_admin',{p_token:
 function staffHTML(){
   const f=ui.sf,list=S.staff||[];
   return`<section class="panel aj2"><h3>Usuarios del personal</h3><p class="sub2">Cada persona entra con su <b>usuario y contraseña</b>. <b>Mesero:</b> toma pedidos, envía comandas y pide la cuenta. <b>Caja:</b> además cobra y maneja la caja. <b>Administrador:</b> todo, incluido el personal.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.username||'')}</td><td>${ROLE[x.role]||esc(x.role)}</td><td>${x.active?'Activo':'Inactivo'}</td><td><button class="lnk" data-act="sf_edit" data-id="${esc(x.id)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="stack staff"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td data-l="Nombre"><b>${esc(x.name)}</b></td><td data-l="Usuario">${esc(x.username||'')}</td><td data-l="Rol">${ROLE[x.role]||esc(x.role)}</td><td data-l="Estado">${x.active?'Activo':'Inactivo'}</td><td><button class="lnk" data-act="sf_edit" data-id="${esc(x.id)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
   ${f?`<div class="sff"><h4>${f.id?'Editar usuario':'Nuevo usuario'}</h4><div class="frow4"><label class="fl">Nombre<input id="sfn" value="${esc(f.name)}" maxlength="40" placeholder="Ej. Pedro Rojas"></label><label class="fl">Usuario<input id="sfu" value="${esc(f.username||'')}" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Ej. pedro"></label><label class="fl">Rol<select id="sfr">${['mesero','caja','admin'].map(r=>`<option value="${r}" ${f.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="fl">${f.id?'Contraseña nueva (vacío = no cambiar)':'Contraseña (mínimo 6)'}<input id="sfp" type="password" maxlength="64" autocomplete="new-password"></label></div><label class="chk"><input type="checkbox" id="sfa" ${f.active?'checked':''}> Activo (puede ingresar al sistema)</label><p class="err" id="sferr"></p><div class="rowb"><button class="btn sec" data-act="sf_cancel">Cancelar</button><button class="btn pri" data-act="sf_save">Guardar</button></div></div>`:`<button class="btn sec" data-act="sf_new">＋ Agregar usuario</button>`}</section>`;
 }
 async function saveStaff(){
