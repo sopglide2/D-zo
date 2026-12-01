@@ -385,6 +385,21 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 @media(max-width:600px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) auto}.hide-s{display:none}}
 
 
+
+/* ===== Entregas (simple) ===== */
+.ksum{display:flex;gap:8px}.ksum span{display:grid;justify-items:center;min-width:86px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.ksum b{font:700 24px Outfit,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.kcol h2{font-size:20px;gap:10px}.kic{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}.kic .i{width:19px;height:19px}
+.kn{margin-left:auto;min-width:30px;height:30px;padding:0 9px;border-radius:999px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:700 15px Outfit,sans-serif}
+.kd{border-top:0;border-left:6px solid var(--ok);padding:14px;gap:10px}
+.kd.mid{border-left-color:var(--mus)}.kd.late{border-left-color:var(--alert);background:color-mix(in srgb,var(--alert) 6%,var(--card))}
+.kd header{align-items:center}.kd header b{font-size:26px;line-height:1}
+.kd .kt{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--okk);color:var(--ok);font:700 14px Inter,sans-serif}
+.kd.mid .kt{background:var(--musk);color:var(--mus)}.kd.late .kt{background:var(--alert);color:#fff}
+.kd .kw{margin-top:-6px}
+.kd li{display:flex;gap:10px;align-items:baseline;font-size:16px}.kd li>b{min-width:22px;font:700 16px Outfit,sans-serif;color:var(--red)}
+.kd em{margin:2px 0 0;font-size:13px}
+.kempty{display:flex;align-items:center;gap:8px;justify-content:center;padding:26px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut);font-size:15px}.kempty .i{color:var(--ok)}
 /* ===== Plano: terraza en L + salón adentro ===== */
 .plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
 .lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
@@ -958,12 +973,13 @@ function vCocina(){
   const mesero=ui.user&&ui.user.role==='mesero',f=mesero?(ui.kf||'mias'):'todas';
   const mine=k=>{const t=T(k.table);return t&&t.waiter===uname()};
   const all=S.kds.filter(k=>!k.done&&(f==='todas'||mine(k))).sort((a,b)=>a.t-b.t);
-  const card=k=>{const a=mins(k.t),t=T(k.table);return`<article class="kd ${a>=LATE?'late':a>=10?'mid':''}"><header><b>Mesa ${esc(k.table)}</b><span>${a>=LATE?ICO.warn+' ':''}${a} min</span></header><p class="kw">${esc(t?t.waiter:'')} · enviada ${hm(k.t)}</p><ul>${k.items.map(i=>`<li><b>${i.q}×</b> ${esc(i.n)}${i.note?`<em>${esc(i.note)}</em>`:''}</li>`).join('')}</ul><button class="btn ok" data-act="done" data-k="${k.id}">${ICO.check} Entregado</button></article>`};
-  const col=(st,l,sub)=>{const ks=all.filter(k=>k.st===st);return`<div class="kcol"><h2>${l}<span class="badge" style="background:var(--red);color:#fff">${ks.length}</span></h2><p class="kcs">${sub}</p><div class="kcards">${ks.length?ks.map(card).join(''):'<p class="empty">Nada por entregar</p>'}</div></div>`};
-  return`<div class="ph3"><div><h2>Entregas</h2><span>Cuando el plato o la bebida llega a la mesa, toca <b>Entregado</b>. Si pasan ${LATE} minutos sin entregar, aparece la alerta en rojo.</span></div></div>
+  const done=S.kdsDone??S.kds.filter(k=>k.done).length;
+  const card=k=>{const a=mins(k.t),t=T(k.table),lv=a>=LATE?'late':a>=10?'mid':'';return`<article class="kd ${lv}"><header><b>${esc(k.table)}</b><span class="kt">${a>=LATE?ICO.warn:''}${a} min</span></header>${f==='todas'&&t?`<p class="kw">${esc(t.waiter)}</p>`:''}<ul>${k.items.map(i=>`<li><b>${i.q}</b><span>${esc(i.n)}${i.note?`<em>${esc(i.note)}</em>`:''}</span></li>`).join('')}</ul><button class="btn ok" data-act="done" data-k="${k.id}">${ICO.check} Entregado</button></article>`};
+  const IC={c:'<svg class="i" viewBox="0 0 24 24"><path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg>',b:'<svg class="i" viewBox="0 0 24 24"><path d="M6 4h12l-1.5 7a4.5 4.5 0 0 1-9 0z"/><path d="M12 15.5V20M8.5 20h7"/></svg>'};
+  const col=(st,l)=>{const ks=all.filter(k=>k.st===st);return`<section class="kcol"><h2><span class="kic">${IC[st]}</span>${l}<span class="kn">${ks.length}</span></h2><div class="kcards">${ks.length?ks.map(card).join(''):`<div class="kempty">${ICO.check}<span>Todo entregado</span></div>`}</div></section>`};
+  return`<div class="ph3"><h2>Entregas</h2><div class="ksum"><span><b>${S.kds.filter(k=>!k.done).length}</b>pendientes</span><span><b>${done}</b>entregadas</span></div></div>
   ${mesero?`<div class="chips pf">${[['mias','Mis mesas'],['todas','Todas']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="kf" data-v="${k}">${l}</button>`).join('')}</div>`:''}
-  <div class="strip"><span><b>${S.kds.filter(k=>!k.done).length}</b> por entregar · Verde: a tiempo · Mostaza: más de 10 min · Rojo: más de ${LATE} min</span><span>Entregadas hoy <b>${S.kdsDone??S.kds.filter(k=>k.done).length}</b></span></div>
-  <div class="kds">${col('c','Cocina','Platos: el cocinero los deja en el pase con su comanda y toca el timbre')}${col('b','Barra','Bebidas y tragos')}</div>`;
+  <div class="kds">${col('c','Cocina')}${col('b','Barra')}</div>`;
 }
 /* --- caja: apertura, movimientos, cierre y cuadre --- */
 const DENOMS=[200,100,50,20,10,5,2,1,0.5,0.2,0.1];
