@@ -531,7 +531,7 @@ async function tryLogin(){
     render();toast(`Hola, ${u.name}`);
   }catch(e){pinBuf='';drawPin();err.textContent=errMsg(e);if(!RM)$('#pdots').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:320})}
 }
-function logout(){try{sessionStorage.removeItem('pos_user')}catch(e){}setSheet(false);showLogin();render()}
+function logout(){try{sessionStorage.removeItem('pos_user')}catch(e){}setSheet(false);if(ui.pay){ui.pay=null;$('#ov').hidden=true}if(ui.close){ui.close=null;$('#ov').hidden=true}ui.table=null;showLogin();if(ui.view!=='mesas'){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}render()}
 
 /* ===== estación de impresión (puente) ===== */
 let ST={on:false,targets:['cocina'],name:'Cocina',log:[]};
@@ -603,6 +603,7 @@ function nav(){
   const w=$('#whon');if(w)w.textContent=ui.user?`${ui.user.name} · ${ROLE[ui.user.role]}`:'';const mw=$('#mwho');if(mw)mw.textContent=ui.user?ui.user.name:'';
   $('#nav').innerHTML=v.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${(navPrev??ui.view)===k?'on':''}"${ui.view===k?' aria-current="page"':''}>${ICON[k]}<span>${l}</span>${k==='cocina'&&pendK()?`<span class="badge">${pendK()}</span>`:''}${k==='pedido'&&openOrders().length?`<span class="badge">${openOrders().length}</span>`:''}</a>`).join('');
   const a=$(`#nav a[data-v="${ui.view}"]`),ind=$('#ind');
+  if(!a){ind.style.opacity='0';navPrev=null;return}ind.style.opacity='';
   const place=()=>{ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;ind.style.width=a.offsetWidth+(innerWidth>760?0:0)+'px';ind.style.height=a.offsetHeight+'px'};
   if(navPrev===null){ind.classList.add('still');place();requestAnimationFrame(()=>ind.classList.remove('still'))}
   else if(navPrev!==ui.view){place();if(!RM)ind.animate([{scale:'1 1'},{scale:'1 .82'},{scale:'1 1'}],{duration:550,easing:'ease-in-out'});requestAnimationFrame(()=>{$$('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===ui.view))})}
