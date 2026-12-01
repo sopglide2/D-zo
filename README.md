@@ -1,16 +1,55 @@
 # DŌZO · Sistema POS by PayPos
 
-Sistema de punto de venta para resto bar.
+Sistema de punto de venta para el resto bar DŌZO: mesas, pedidos desde el celular de los meseros, comandas impresas en cocina y barra, precuenta, cobro en caja y cierre de caja con cuadre.
 
-## Estado actual
-Prototipo de demostración (`index.html`): mesas, toma de pedidos, comandas a cocina/barra, cobro y resumen de caja.
-Los datos son de ejemplo y se guardan solo en el navegador.
+## Cómo funciona
+
+- **Supabase** (proyecto `PayPos`) guarda todo y sincroniza en tiempo real los celulares, la caja y las laptops de impresión.
+- Las tablas y funciones del POS usan el prefijo `pos_` para no mezclarse con otras tablas del proyecto.
+- **Triggers en la base de datos:**
+  - Al **enviar una comanda** se crea un trabajo de impresión: la comida va a **cocina** y las bebidas a **barra**.
+  - Al **pedir la cuenta** se imprime la **precuenta en barra**, con espacio para que el cliente anote NIT/CI, nombre y correo.
+  - Al **cobrar** se imprime la nota de venta en **caja**; al **cerrar caja**, el reporte del cierre.
+- **Estación de impresión:** una laptop con la Epson abre el sistema, activa la estación en **Ajustes** y se queda escuchando: imprime sola lo que le toca.
+
+## Roles (todos entran con PIN)
+
+| Rol | Puede |
+|---|---|
+| Mesero | Abrir mesas, tomar pedidos, enviar comandas, pedir la cuenta |
+| Caja | Todo lo del mesero + cobrar, abrir/cerrar caja, movimientos de efectivo, Ajustes |
+| Administrador | Todo lo anterior + gestionar personal y PIN, dejar todo en cero |
+
+El cobro y la caja se validan **también en la base de datos**: aunque alguien manipule la app, un PIN de mesero no puede cobrar.
+
+### PIN iniciales (¡cámbialos en Ajustes → Personal!)
+
+- Administrador: `1234`
+- Caja: `1111`
+- Meseros: Ana `2001`, Luis `2002`, Carla `2003`
+
+## Configurar la impresora de cada área
+
+1. Instala la Epson en la laptop, ponla como **impresora predeterminada** y elige papel de **80 mm**.
+2. Crea un acceso directo de Google Chrome y en **Destino** agrega al final: `--kiosk-printing` (así imprime sin mostrar la ventana).
+3. Abre el sistema con ese acceso directo, entra con PIN de caja o administrador.
+4. **Ajustes → Este equipo como estación de impresión**: actívala, ponle nombre (ej. "Laptop cocina") y marca qué imprime.
+5. Toca **Imprimir página de prueba**. Deja esa ventana abierta durante el servicio.
+
+## Base de datos
+
+- `supabase/migrations/001_doza_pos.sql`: tablas, triggers, funciones con PIN, seguridad (RLS) y tiempo real.
+- `supabase/migrations/002_seed.sql`: menú, 16 mesas y personal inicial.
 
 ## Abrir en Replit
-1. En Replit: **Create Repl → Import from GitHub** y elige `sopglide2/D-zo`.
-2. Toca **Run**: Replit sirve `index.html` como página web.
-3. Para traer cambios nuevos: pestaña **Git → Pull**.
 
-## Próximos pasos
-- Servidor y base de datos para compartir datos entre caja, meseros y cocina.
-- Usuarios y roles, gestión de menú, inventario, impresión de comandas y facturación.
+1. **Import from GitHub** → `sopglide2/D-zo` → **Run**.
+2. Para traer cambios: **Git → Sync Changes**.
+
+## Modo demostración
+
+Si el sistema se abre sin conexión a Supabase (por ejemplo, en la vista previa de Claude), funciona en **modo demostración**: los datos quedan solo en ese equipo. En los equipos del local, si se corta internet, el sistema muestra "Conectando…" y reintenta solo.
+
+## Pendiente
+
+- **Factura SIAT:** el sistema guarda los datos del cliente y emite nota de venta. Para facturar ante Impuestos Nacionales hay que conectar un sistema de facturación autorizado (propio certificado o proveedor).
