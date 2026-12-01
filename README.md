@@ -1,4 +1,4 @@
-# DŌZA · Sistema POS by PayPos
+# DŌZO · Sistema POS by PayPos
 
 Sistema de punto de venta para resto bar.
 
