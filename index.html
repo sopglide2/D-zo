@@ -420,6 +420,13 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .kmc .btn{justify-self:start;padding:8px 14px;min-height:40px}
 .kall{width:100%;font-size:17px;padding:14px}
 @media(max-width:1000px){.kcol+.kcol{border-left:0;margin:22px 0 0;padding:22px 0 0;border-top:2px solid var(--line)}}
+
+.kpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.kpt{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:grid}
+.kpt>span{padding:7px 9px 9px;font-size:13.5px;line-height:1.25}.kpt em{display:block;font-style:normal;color:var(--red);font-size:12px;margin-top:2px}
+.kq{position:absolute;top:6px;left:6px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#6b2bff;color:#fff;display:grid;place-items:center;font:700 14px Outfit,sans-serif;box-shadow:0 2px 6px rgba(40,20,90,.3)}
+.ov.sheet{align-items:flex-end;padding:0}
+.ov.sheet .kdm,.ov.sheet .modal.small{width:100%;max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-height:88dvh}
 /* ===== Plano: terraza en L + salón adentro ===== */
 .plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
 .lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
@@ -991,12 +998,13 @@ function vPedido(){
 }
 function mergeItems(ks){const m=new Map();ks.forEach(k=>k.items.forEach(i=>{const x=m.get(i.n);if(x)x.q+=i.q;else m.set(i.n,{n:i.n,q:i.q})}));return[...m.values()]}
 function kdPend(tid,st){return S.kds.filter(k=>!k.done&&k.table===tid&&k.st===st).sort((a,b)=>a.t-b.t)}
-function openKd(tid,st){const ks=kdPend(tid,st);if(!ks.length){closeSmall();render();return}
+const kpTile=x=>{const m=(x.mid&&M[x.mid])||MENU.find(y=>y.n===x.n);return`<div class="kpt">${m?`<div class="ph2" style="background:${CATBG[m.c]}">${foodSVG(m)}</div>`:''}<b class="kq">${x.q}</b><span>${esc(x.n)}${x.note?`<em>${esc(x.note)}</em>`:''}</span></div>`};
+function openKd(tid,st,refresh){const ks=kdPend(tid,st);if(!ks.length){closeSmall();render();return}
   ui.small='kd';ui.kdOpen=[tid,st];const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small kdm';const t=T(tid);
   m.innerHTML=`<header class="kmh"><div><h2>Mesa ${esc(tid)}</h2><span class="sub2">${st==='c'?'Cocina':'Barra'}${t?' · '+esc(t.waiter):''}</span></div><button class="x2" data-act="pwdx" aria-label="Cerrar">${ICO.x}</button></header>
-  <div class="kml">${ks.map((k,i)=>{const a=mins(k.t),lv=a>=LATE?'late':a>=10?'mid':'';return`<section class="kmc ${lv}"><header><span>Pedido ${i+1} · ${hm(k.t)}</span><span class="kt">${a>=LATE?ICO.warn:''}${a} min</span></header><ul>${k.items.map(x=>`<li><b>${x.q}</b><span>${esc(x.n)}${x.note?`<em>${esc(x.note)}</em>`:''}</span></li>`).join('')}</ul>${ks.length>1?`<button class="btn sec" data-act="kdone1" data-k="${k.id}">${ICO.check} Entregado</button>`:''}</section>`}).join('')}</div>
+  <div class="kml">${ks.map((k,i)=>{const a=mins(k.t),lv=a>=LATE?'late':a>=10?'mid':'';return`<section class="kmc ${lv}"><header><span>Pedido ${i+1} · ${hm(k.t)}</span><span class="kt">${a>=LATE?ICO.warn:''}${a} min</span></header><div class="kpg">${k.items.map(kpTile).join('')}</div>${ks.length>1?`<button class="btn sec" data-act="kdone1" data-k="${k.id}">${ICO.check} Entregado</button>`:''}</section>`}).join('')}</div>
   <button class="btn ok kall" data-act="kdall">${ICO.check} ${ks.length>1?'Entregar todo':'Entregado'}</button>`;
-  if(!RM)m.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:240,easing:EASE});
+  if(!refresh)animSmallIn();
 }
 function vCocina(){
   const mesero=ui.user&&ui.user.role==='mesero',f=mesero?(ui.kf||'mias'):'todas';
@@ -1179,10 +1187,18 @@ async function saveStaff(){
   ui.sf=null;render();toast('Usuario guardado');
 }
 /* cambiar mi contraseña (ventana pequeña) */
-function openPwd(){ui.small='pwd';const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small';
+function openPwd(){setTimeout(animSmallIn,0);ui.small='pwd';const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small';
   m.innerHTML=`<h2>Cambiar mi contraseña</h2><p class="sub2">${esc(uname())} · usuario <b>${esc(ui.user?.username||'')}</b></p><label class="fl">Contraseña actual<input id="pw0" type="password" autocomplete="current-password"></label><label class="fl">Contraseña nueva (mínimo 6)<input id="pw1" type="password" autocomplete="new-password"></label><label class="fl">Repite la nueva<input id="pw2" type="password" autocomplete="new-password"></label><p class="err" id="pwerr"></p><div class="rowb"><button class="btn sec" data-act="pwdx">Cancelar</button><button class="btn pri" data-act="pwdok">Guardar</button></div>`;
   if(!RM)m.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE});setTimeout(()=>$('#pw0')?.focus(),80)}
-function closeSmall(){ui.small=null;$('#ov').hidden=true}
+const isPhone=()=>matchMedia('(max-width:760px)').matches;
+function animSmallIn(){const ov=$('#ov'),m=$('#modal');ov.classList.toggle('sheet',isPhone());if(RM)return;
+  ov.animate([{backgroundColor:'rgba(10,6,5,0)'},{backgroundColor:'rgba(10,6,5,.55)'}],{duration:240,easing:'ease-out'});
+  m.animate(isPhone()?[{transform:'translateY(100%)'},{transform:'none'}]:[{opacity:0,transform:'translateY(12px) scale(.96)'},{opacity:1,transform:'none'}],{duration:isPhone()?380:240,easing:isPhone()?EASE_D:EASE});}
+let smallClosing=false;
+function closeSmall(){if(!ui.small||smallClosing){ui.small=null;return}const ov=$('#ov'),m=$('#modal'),done=()=>{smallClosing=false;ov.hidden=true;ov.classList.remove('sheet');m.getAnimations().forEach(a=>a.cancel());ov.getAnimations().forEach(a=>a.cancel())};ui.small=null;
+  if(RM){done();return}smallClosing=true;const ph=ov.classList.contains('sheet');
+  ov.animate([{backgroundColor:'rgba(10,6,5,.55)'},{backgroundColor:'rgba(10,6,5,0)'}],{duration:200,easing:'ease-out',fill:'forwards'});
+  m.animate(ph?[{transform:'none'},{transform:'translateY(100%)'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px) scale(.97)'}],{duration:ph?260:180,easing:ph?EASE_D:EASE,fill:'forwards'}).onfinish=done}
 async function savePwd(){
   const a=$('#pw0').value,b1=$('#pw1').value,b2=$('#pw2').value,err=$('#pwerr');
   if(b1.length<6){err.textContent='La contraseña nueva debe tener al menos 6 caracteres.';return}
@@ -1389,7 +1405,7 @@ document.addEventListener('click',e=>{
   if(a==='pback'){closePay();return}
   if(a==='sheet'){setSheet(!ui.sheet);return}
   if(a==='kopen'){openKd(b.dataset.t,b.dataset.st);return}
-  if(a==='kdone1'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);toast(`Mesa ${k.table}: pedido entregado`);const[t0,s0]=ui.kdOpen;if(kdPend(t0,s0).length)openKd(t0,s0);else{closeSmall();render()}}return}
+  if(a==='kdone1'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);toast(`Mesa ${k.table}: pedido entregado`);const[t0,s0]=ui.kdOpen;if(kdPend(t0,s0).length)openKd(t0,s0,true);else{closeSmall();render()}}return}
   if(a==='kdall'){const[t0,s0]=ui.kdOpen||[];kdPend(t0,s0).forEach(k=>DB.done(k));closeSmall();render();toast(`Mesa ${t0}: entregado`);return}
   if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);const fin=()=>{render();toast(`Mesa ${k.table}: entregado`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:200,easing:EASE}).onfinish=fin}return}
   if(a==='pmethod'){ui.pay.method=b.dataset.v;renderPay();if(!RM)$(`.meth[data-v="${b.dataset.v}"]`)?.animate([{transform:'scale(.95)'},{transform:'none'}],{duration:280,easing:EASE});return}
@@ -1454,6 +1470,7 @@ function lateCheck(){
 const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})};
 setInterval(()=>{tick();if(!ui.pay&&(ui.view==='mesas'||ui.view==='cocina'||ui.view==='pedido'&&!ui.table))softRender();lateCheck()},30000);
 window.addEventListener('hashchange',route);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&ui.small){closeSmall();if(ui.view==='cocina')render()}});
 const PRESS='.mapctl button,.btn,.chip,.meth,.tb,.ib,.x2,.qty button,.it,.oc2,.obar,.lnk,.nav a,.alertb,.denom button';const pressed=new Map();
 function pressOn(el){if(RM)return;pressed.get(el)?.cancel();pressed.set(el,el.animate([{scale:'1'},{scale:'.97'}],{duration:120,easing:EASE,fill:'forwards'}))}
 function pressOff(){pressed.forEach((a,el)=>{a.cancel();el.animate([{scale:'.97'},{scale:'1'}],{duration:180,easing:EASE})});pressed.clear()}
