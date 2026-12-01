@@ -386,15 +386,15 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 
 
 /* ===== Plano: terraza en L + salón adentro ===== */
-.plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"top top" "left sal";margin-bottom:26px}
-.lt,.lt-left{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
-.lt{grid-area:top;border-radius:26px 26px 26px 0;padding:14px 16px 0;position:relative}
-.lt-left{position:relative}.lt-left::after{content:"";position:absolute;top:0;left:100%;width:26px;height:26px;background:radial-gradient(circle at 100% 100%,transparent 25.5px,var(--deck) 26px)}
-.lt-top{display:grid;grid-template-columns:repeat(var(--ntop),minmax(0,1fr));gap:4px 12px;padding-bottom:12px}
-.lt-left{grid-area:left;border-radius:0 0 26px 26px;padding:4px 16px 16px;display:grid;align-content:start;gap:6px}
-.sal{grid-area:sal;margin:18px 0 0 18px;border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
+.plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
+.lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
+.lt{grid-area:left;border-radius:26px 26px 0 0;padding:14px 16px 4px;position:relative}
+.lt::after{content:"";position:absolute;bottom:0;left:100%;width:26px;height:26px;background:radial-gradient(circle at 100% 0,transparent 25.5px,var(--deck) 26px)}
+.lt-left{display:grid;align-content:start;gap:6px}
+.lt-bot{grid-area:bot;border-radius:0 26px 26px 26px;padding:6px 16px 14px;display:grid;grid-template-columns:repeat(var(--nbot),minmax(0,1fr));gap:4px 12px}
+.sal{grid-area:sal;margin:0 0 18px 18px;border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
 .sal-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
-.plan .zh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.plan .zh span{color:var(--mut);font-size:14px}
+.plan .zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:6px}.plan .zh span{color:var(--mut);font-size:14px}
 @media(max-width:1100px){.plan{grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr)}}
 /* celular: el mismo plano de la laptop, en miniatura, como mapa (arrastrar y pellizcar) */
 .mapctl{display:none}
@@ -403,9 +403,10 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
  .mapw{overflow:auto;max-height:max(330px,calc(100dvh - 292px - env(safe-area-inset-bottom)));border-radius:20px;border:1px solid var(--line);background:var(--card);touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}
  .mapw::-webkit-scrollbar{display:none}
  .mapw .plan{width:820px;margin:0;padding:14px;grid-template-columns:205px minmax(0,1fr)}
- .mapw .lt-top{grid-template-columns:repeat(var(--ntop),minmax(0,1fr))}
+ .mapw .lt-bot{grid-template-columns:repeat(var(--nbot),minmax(0,1fr))}
  .mapw .sal-floor{grid-template-columns:repeat(4,minmax(0,1fr))}
  .mapw .zh h2{font-size:40px}.mapw .zh span{font-size:20px}
+ .mapw .lt .zh{flex-direction:column;align-items:flex-start;gap:0}.mapw .lt .zh h2{font-size:34px}
  .mapw .tl b{font-size:32px}.mapw .pill{font-size:18px;padding:3px 12px}
  .mapw .ti{font-size:18px}.mapw .ti b{font-size:24px}.mapw .ti span,.mapw .tb.libre .ti{display:none}
  .mapw .tl{gap:10px}
@@ -864,17 +865,17 @@ function planHTML(tb){
   const zone=z=>{const ts=by(z);return`<section class="zone"><header><h2>${z}</h2><span>${free(ts)}</span></header><div class="floor">${ts.map(tb).join('')}</div></section>`};
   const others=ZONES.map(([z])=>z).filter(z=>!hasL||(z!=='Terraza'&&z!=='Salón')).map(zone).join('');
   if(!hasL)return others;
-  const nTop=Math.ceil(ter.length*0.6),top=ter.slice(0,nTop),left=ter.slice(nTop);
-  return`<div class="mapbox"><div class="mapw" id="mapw"><div class="plan" style="--ntop:${top.length}">
+  const nLeft=Math.floor(ter.length*0.4),left=ter.slice(0,nLeft),bot=ter.slice(nLeft);
+  return`<div class="mapbox"><div class="mapw" id="mapw"><div class="plan" style="--nbot:${bot.length}">
    <section class="lt" aria-label="Terraza">
     <header class="zh"><h2>Terraza</h2><span>${free(ter)}</span></header>
-    <div class="lt-top">${top.map(tb).join('')}</div>
+    <div class="lt-left">${left.map(tb).join('')}</div>
    </section>
-   <div class="lt-left" aria-label="Terraza, lado izquierdo">${left.map(tb).join('')}</div>
    <section class="sal" aria-label="Salón">
     <header class="zh"><h2>Salón</h2><span>${free(sal)}</span></header>
     <div class="sal-floor">${sal.map(tb).join('')}</div>
    </section>
+   <div class="lt-bot" aria-label="Terraza, parte de abajo">${bot.map(tb).join('')}</div>
   </div></div><div class="mapctl" role="group" aria-label="Zoom del plano"><button data-act="mapz" data-v="out" aria-label="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-act="mapz" data-v="fit" aria-label="Ver todo el plano"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-act="mapz" data-v="in" aria-label="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div></div>${others}`;
 }
 let lastCat=null;
