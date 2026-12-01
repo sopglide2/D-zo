@@ -384,6 +384,20 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 @media(max-width:760px){.obar{right:max(3vw,14px);bottom:86px;gap:10px;padding:10px 10px 10px 12px}.obar b{font-size:18px}.obar .ot{font-size:14px}.obar .arr{width:34px;height:34px}.mtop{display:flex;align-items:center;justify-content:space-between;background:var(--side);padding:14px 18px}.mtop .biz{font-size:26px}.mtop .pbrand b{font-size:15px}.mtop .plogo{width:22px;height:22px}.app{grid-template-columns:minmax(0,1fr);align-content:start}main{padding-bottom:96px}.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px}.brand,.side .foot2{display:none}#nav{flex-direction:row;gap:4px}.ind{border-radius:14px}.ind .f1,.ind .f2{display:none}.nav a{flex:1;flex-direction:column;gap:2px;margin:0;padding:8px 4px;border-radius:14px;font-size:12px;min-height:56px;text-align:center}.nav .badge{position:absolute;top:4px;right:8px;margin:0}.legend{margin-left:0}}
 @media(max-width:600px){.floor{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) auto}.hide-s{display:none}}
 
+
+/* ===== Plano: terraza en L + salón adentro ===== */
+.plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"top top" "left sal";margin-bottom:26px}
+.lt,.lt-left{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
+.lt{grid-area:top;border-radius:26px 26px 26px 0;padding:14px 16px 0;position:relative}
+.lt-left{position:relative}.lt-left::after{content:"";position:absolute;top:0;left:100%;width:26px;height:26px;background:radial-gradient(circle at 100% 100%,transparent 25.5px,var(--deck) 26px)}
+.lt-top{display:grid;grid-template-columns:repeat(var(--ntop),minmax(0,1fr));gap:4px 12px;padding-bottom:12px}
+.lt-left{grid-area:left;border-radius:0 0 26px 26px;padding:4px 16px 16px;display:grid;align-content:start;gap:6px}
+.sal{grid-area:sal;margin:18px 0 0 18px;border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--line) 45%,transparent)}
+.sal-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}
+.plan .zh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.plan .zh span{color:var(--mut);font-size:14px}
+@media(max-width:1100px){.plan{grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr)}}
+@media(max-width:760px){.lt-top{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.plan{grid-template-columns:minmax(112px,.85fr) minmax(0,1.6fr)}.lt{padding:12px 10px 0}.lt-left{padding:4px 8px 12px}.sal{margin:12px 0 0 10px;padding:12px 8px}.sal-floor{grid-template-columns:minmax(0,1fr)}.plan .zh{flex-wrap:wrap;gap:2px 8px}.plan .zh h2{font-size:19px}}
 /* ===== Adaptación a todas las pantallas (impeccable: adapt) ===== */
 .macts{display:flex;gap:8px;margin-left:auto;margin-right:12px}
 .mib{height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:600 14px Inter,sans-serif}
@@ -478,7 +492,7 @@ let MENU=[
 ].map(([id,n,c,p,st])=>({id,n,c,p,st}));
 let M=Object.fromEntries(MENU.map(m=>[m.id,m]));
 let WAITERS=['Ana','Luis','Carla'];
-const ZONES_DEF=[['Salón','S',8],['Barra','B',4],['Terraza','T',4]];let ZONES=ZONES_DEF;
+const ZONES_DEF=[['Salón','S',8],['Terraza','T',8]];let ZONES=ZONES_DEF;
 const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};
 /* ===== datos: modo conectado (Supabase) o demostración (este equipo) ===== */
 const SUPA={url:'https://nugnpniptewwouuhatxy.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51Z25wbmlwdGV3d291dWhhdHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MjIzNDcsImV4cCI6MjEwMjQ5ODM0N30.2jv9uTXJ8kYE-PkkyG8pd_cB7Pxk4rG-bjqQF0yJJqo'}; // URL y clave pública (anon) del proyecto Supabase
@@ -674,6 +688,7 @@ function seed(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.tables))S=seed();
+if(S.tables.some(t=>t.zone==='Barra')||!S.tables.some(t=>t.id==='T8')){S.tables=S.tables.filter(t=>t.zone!=='Barra'||t.items.length);for(let i=1;i<=8;i++)if(!S.tables.some(t=>t.id==='T'+i))S.tables.push({id:'T'+i,zone:'Terraza',items:[],waiter:WAITERS[i%3],opened:0,bill:false,pax:2})}
 S.moves=S.moves||[];S.closings=S.closings||[];S.cseq=S.cseq||1;if(!S.staff||S.staff.some(x=>!x.username)||!S.staff.some(x=>x.username==='dozo'))S.staff=STAFF_DEMO.map(x=>({...x}));if(S.session===undefined)S.session=null;
 const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={view:'mesas',table:null,cat:'Entradas',q:'',note:null,pay:null};
@@ -810,7 +825,26 @@ function vMesas(){
   const tb=t=>{const st=status(t);return`<button class="tb ${st}" data-act="open" data-id="${t.id}" aria-label="Mesa ${t.id}: ${SLABEL[st]}">${tableSVG(t,st)}<div class="tl"><b>${t.id}</b><span class="pill">${SLABEL[st]}</span></div><div class="ti">${t.items.length?`<b>${bs(tTotal(t))}</b><span>${mins(t.opened)} min · ${t.waiter}</span>`:'<span>Tocar para abrir</span>'}</div></button>`};
   return`<div class="stats"><div class="stat"><span>Mesas abiertas</span><b>${open.length} / ${S.tables.length}</b></div><div class="stat"><span>Por cobrar</span><b>${bs(por)}</b></div><div class="stat"><span>Por entregar</span><b>${pendK()}</b></div>
   <div class="legend"><span><i style="background:#bb8550"></i>Libre</span><span><i style="background:#6b2bff"></i>Ocupada</span><span><i style="background:#e0a826"></i>Cuenta pedida</span></div></div>`+
-  ZONES.map(([z])=>{const ts=S.tables.filter(t=>t.zone===z);return`<section class="zone"><header><h2>${z}</h2><span>${ts.filter(t=>!t.items.length).length} libres de ${ts.length}</span></header><div class="floor">${ts.map(tb).join('')}</div></section>`}).join('');
+  planHTML(tb);
+}
+function planHTML(tb){
+  const by=z=>S.tables.filter(t=>t.zone===z),free=ts=>`${ts.filter(t=>!t.items.length).length} libres de ${ts.length}`;
+  const ter=by('Terraza'),sal=by('Salón'),hasL=ter.length&&sal.length;
+  const zone=z=>{const ts=by(z);return`<section class="zone"><header><h2>${z}</h2><span>${free(ts)}</span></header><div class="floor">${ts.map(tb).join('')}</div></section>`};
+  const others=ZONES.map(([z])=>z).filter(z=>!hasL||(z!=='Terraza'&&z!=='Salón')).map(zone).join('');
+  if(!hasL)return others;
+  const nTop=Math.ceil(ter.length*0.6),top=ter.slice(0,nTop),left=ter.slice(nTop);
+  return`<div class="plan" style="--ntop:${top.length}">
+   <section class="lt" aria-label="Terraza">
+    <header class="zh"><h2>Terraza</h2><span>${free(ter)}</span></header>
+    <div class="lt-top">${top.map(tb).join('')}</div>
+   </section>
+   <div class="lt-left" aria-label="Terraza, lado izquierdo">${left.map(tb).join('')}</div>
+   <section class="sal" aria-label="Salón">
+    <header class="zh"><h2>Salón</h2><span>${free(sal)}</span></header>
+    <div class="sal-floor">${sal.map(tb).join('')}</div>
+   </section>
+  </div>${others}`;
 }
 let lastCat=null;
 function menuBody(anim){
