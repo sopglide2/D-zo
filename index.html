@@ -1204,8 +1204,8 @@ function renderClose(dir=0){
    <h3>Cuadre</h3>
    <div class="cqb"><div class="r"><span>Fondo inicial</span><b>${bs(d.fondo)}</b></div><div class="r"><span>+ Ventas en efectivo (${d.cnt.efectivo})</span><b>${bs(d.by.efectivo)}</b></div><div class="r"><span>+ Ingresos</span><b>${bs(d.ins)}</b></div><div class="r"><span>− Salidas / gastos</span><b>${bs(d.outs)}</b></div>
    <div class="r t"><span>Efectivo esperado</span><b>${bs(d.expCash)}</b></div><div class="r"><span>Efectivo contado</span><b id="qcash">${bs(k.cash)}</b></div><div class="r dif" id="xdc"></div></div>
-   <div class="cqb"><div class="r"><span>Tarjeta esperada (${d.cnt.tarjeta})</span><b>${bs(d.by.tarjeta)}</b></div><div class="r"><span>Tarjeta declarada</span><b id="qcard">${bs(k.card)}</b></div><div class="r dif" id="xdk"></div></div>
-   <div class="cqb"><div class="r"><span>QR esperado (${d.cnt.qr})</span><b>${bs(d.by.qr)}</b></div><div class="r"><span>QR declarado</span><b id="qqr">${bs(k.qr)}</b></div><div class="r dif" id="xdq"></div></div>
+   <div class="cqb"><div class="r"><span>Tarjeta esperada (${d.cnt.tarjeta})</span><b>${bs(d.by.tarjeta)}</b></div><div class="r"><span>Tarjeta contada</span><b id="qcard">${bs(k.card)}</b></div><div class="r dif" id="xdk"></div></div>
+   <div class="cqb"><div class="r"><span>QR esperado (${d.cnt.qr})</span><b>${bs(d.by.qr)}</b></div><div class="r"><span>QR contado</span><b id="qqr">${bs(k.qr)}</b></div><div class="r dif" id="xdq"></div></div>
    <div class="cqt" id="xdt"></div>
   </div>
   ${S.tables.some(t=>t.items.length)?'<p class="warnb">Hay mesas con consumo sin cobrar. Cóbralas antes de cerrar.</p>':''}
@@ -1252,7 +1252,8 @@ function closeReportHTML(r){
   <div class="rt">${row('Tickets',r.tickets)}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${row('Servicio 10%',bs(r.svc))}${row('TOTAL COBRADO',bs(r.gross),'g')}</div>
   <div class="rt">${row('Efectivo ('+r.cnt.efectivo+')',bs(r.by.efectivo))}${row('Tarjeta ('+r.cnt.tarjeta+')',bs(r.by.tarjeta))}${row('QR ('+r.cnt.qr+')',bs(r.by.qr))}</div>
   <div class="rt">${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas efectivo',bs(r.by.efectivo))}${row('+ Ingresos',bs(r.ins))}${row('− Salidas',bs(r.outs))}${row('Efectivo esperado',bs(r.expCash),'g')}${row('Efectivo contado',bs(r.cash))}${row('Diferencia efectivo',dl(r.dc))}</div>
-  <div class="rt">${row('Tarjeta declarada',bs(r.card))}${row('Diferencia tarjeta',dl(r.dk))}${row('QR declarado',bs(r.qr))}${row('Diferencia QR',dl(r.dq))}</div>
+  <div class="rt">${row('Tarjeta esperada',bs(r.by.tarjeta),'g')}${row('Tarjeta contada',bs(r.card))}${row('Diferencia tarjeta',dl(r.dk))}</div>
+  <div class="rt">${row('QR esperado',bs(r.by.qr),'g')}${row('QR contado',bs(r.qr))}${row('Diferencia QR',dl(r.dq))}</div>
   <div class="rt">${row('RESULTADO',Math.abs(r.diffTotal)<.005?'CUADRADO':dl(r.diffTotal),'g')}</div>
   ${r.moves.length?`<div class="rt"><span style="text-align:center">Movimientos</span>${r.moves.map(m=>row(hm(m.t)+' '+esc(m.motivo),(m.type==='in'?'+':'−')+bs(m.amt))).join('')}</div>`:''}
   <div class="rt"><span style="text-align:center">Conteo de efectivo</span>${DENOMS.filter(v=>r.denoms[v]).map(v=>row(r.denoms[v]+' × Bs '+String(v).replace('.',','),bs(r2(v*r.denoms[v])))).join('')||row('Sin efectivo','')}</div>

@@ -155,8 +155,14 @@ export function renderTicket(job, opts = {}) {
     d.hr();
     [['Fondo inicial', money(r.fondo)], ['+ Ventas efectivo', money(by.efectivo)], ['+ Ingresos', money(r.ins)], ['- Salidas', money(r.outs)],
      ['Efectivo esperado', money(r.expCash)], ['Efectivo contado', money(r.cash)], ['Diferencia efectivo', dl(r.dc)],
-     ['Tarjeta declarada', money(r.card)], ['Diferencia tarjeta', dl(r.dk)], ['QR declarado', money(r.qr)], ['Diferencia QR', dl(r.dq)]]
+]
       .forEach(([a, b]) => d.lines(lr(a, b)));
+    d.hr();
+    d.lines(lr('Tarjeta esperada', money(by.tarjeta)), { em: true }); d.st();
+    [['Tarjeta contada', money(r.card)], ['Diferencia tarjeta', dl(r.dk)]].forEach(([a, b]) => d.lines(lr(a, b)));
+    d.hr();
+    d.lines(lr('QR esperado', money(by.qr)), { em: true }); d.st();
+    [['QR contado', money(r.qr)], ['Diferencia QR', dl(r.dq)]].forEach(([a, b]) => d.lines(lr(a, b)));
     d.hr();
     d.lines(lr('RESULTADO', dl(r.diffTotal)), { em: true }).st();
     if ((r.moves || []).length) { d.hr(); d.line('Movimientos', { align: 'center' }).st(); r.moves.forEach((m) => d.lines(lr(m.motivo || '', (m.type === 'in' ? '+' : '-') + money(m.amt)))); }
