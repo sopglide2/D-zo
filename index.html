@@ -500,6 +500,30 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .tp li.one .tp-q{background:var(--red);border-color:var(--red);color:#fff}
 .tp li.one .cx-th{box-shadow:0 0 0 2px var(--red)}
 @media(max-width:1000px){.bk{grid-template-columns:minmax(0,1fr)}.bk-acc{border-left:0;border-top:1px solid rgba(255,255,255,.12);padding:8px 24px 14px}.bk-main{padding:26px 24px 20px}}
+
+/* movimientos: botones + ventana */
+.mv-acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 6px}
+.mv-b{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:16px;border:1.5px solid;font:600 17px Inter,sans-serif;cursor:pointer;background:var(--card)}
+.mv-b span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 Outfit,sans-serif;color:#fff}
+.mv-b.out{border-color:color-mix(in srgb,var(--alert) 45%,transparent);color:var(--alert)}.mv-b.out span{background:var(--alert)}
+.mv-b.in{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}.mv-b.in span{background:var(--ok)}
+@media(hover:hover) and (pointer:fine){.mv-b.out:hover{background:color-mix(in srgb,var(--alert) 7%,var(--card))}.mv-b.in:hover{background:color-mix(in srgb,var(--ok) 7%,var(--card))}}
+.mvm{width:min(440px,100%);display:grid;gap:16px}
+.mvm .kmh>div{display:flex;align-items:center;gap:12px}
+.mv-badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 24px/1 Outfit,sans-serif}
+.mvm.out .mv-badge{background:var(--alert)}.mvm.in .mv-badge{background:var(--ok)}
+.mv-amt{display:flex;align-items:baseline;gap:10px;padding:14px 18px;border-radius:18px;background:var(--bg);border:1.5px solid var(--line)}
+.mv-amt:focus-within{border-color:var(--red)}
+.mv-amt span{font:600 22px Outfit,sans-serif;color:var(--mut)}
+.mvm .mv-amt input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;min-height:0!important;height:auto!important;font:700 44px/1.1 Outfit,sans-serif!important;color:var(--ink);font-variant-numeric:tabular-nums;padding:0}
+.mv-chips{display:flex;flex-wrap:wrap;gap:8px}
+.mv-chips button{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.mv-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mvm .mv-mot{height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:17px;color:var(--ink)}
+.mv-mot:focus{outline:0;border-color:var(--red)}
+.mv-go{width:100%;min-height:56px;font-size:17px;color:#fff;border:0}
+.mvm.out .mv-go{background:var(--alert)}.mvm.in .mv-go{background:var(--ok)}
+.mvm .err:empty{display:none}
 /* ===== Plano: terraza en L + salón adentro ===== */
 .plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
 .lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
@@ -1105,6 +1129,16 @@ function sesData(){
   const fondo=S.session?.fondo||0,expCash=r2(fondo+by.efectivo+ins-outs);
   return{sl,mv,by,cnt,net,svc,disc,gross,ins,outs,fondo,expCash};
 }
+function openMv(ty){ui.mvType=ty;ui.small='mv';const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small mvm '+ty;
+  const chips=ty==='in'?['Cambio del dueño','Devolución','Otro ingreso']:['Hielo','Insumos','Delivery','Retiro del dueño'];
+  m.innerHTML=`<header class="kmh"><div><span class="mv-badge">${ty==='in'?'+':'−'}</span><h2>${ty==='in'?'Nuevo ingreso':'Nuevo gasto'}</h2></div><button class="x2" data-act="pwdx" aria-label="Cerrar">${ICO.x}</button></header>
+  <label class="mv-amt"><span>Bs</span><input id="mamt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0,00" aria-label="Monto"></label>
+  <div class="mv-chips">${chips.map(c=>`<button data-act="mvchip" data-v="${c}">${c}</button>`).join('')}</div>
+  <input id="mmot" class="mv-mot" placeholder="Motivo" maxlength="80" aria-label="Motivo">
+  <p class="err" id="merr"></p>
+  <button class="btn mv-go" data-act="mvadd">${ty==='in'?'Registrar ingreso':'Registrar gasto'}</button>`;
+  animSmallIn();setTimeout(()=>$('#mamt')?.focus(),isPhone()?420:260);
+}
 function vCaja(){
   const openT=S.tables.filter(t=>t.items.length),pend=openT.reduce((a,t)=>a+tTotal(t),0);
   if(!S.session)return`<section class="cj-open panel"><h2>Abrir caja</h2><p>Ingresa el dinero en efectivo con el que empieza la caja (fondo de cambio). Las ventas que se cobren desde ahora se suman a esta caja hasta que la cierres.</p>
@@ -1131,8 +1165,7 @@ function vCaja(){
   </section>
   <section class="cx-sec cx-mv" aria-label="Movimientos de efectivo">
    <div class="cx-hrow"><h3 class="cx-h">Movimientos</h3>${d.mv.length?`<span class="cx-net ${mvNet>=0?'pos':'neg2'}">${mvNet>=0?'+':'−'}${bs(Math.abs(mvNet))}</span>`:''}</div>
-   <div class="cx-form"><div class="seg" role="radiogroup" aria-label="Tipo"><button class="${ui.mvType!=='in'?'on':''}" data-act="mvtype" data-v="out">− Gasto</button><button class="${ui.mvType==='in'?'on':''}" data-act="mvtype" data-v="in">+ Ingreso</button></div>
-    <input id="mamt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Bs" aria-label="Monto"><input id="mmot" placeholder="Motivo" maxlength="80" aria-label="Motivo"><button class="btn pri" data-act="mvadd">Registrar</button></div><p class="err" id="merr"></p>
+   <div class="mv-acts"><button class="mv-b out" data-act="mvopen" data-v="out"><span>−</span>Gasto</button><button class="mv-b in" data-act="mvopen" data-v="in"><span>+</span>Ingreso</button></div>
    ${d.mv.length?`<ul class="cx-mvl">${d.mv.slice().reverse().map(m=>`<li class="${m.type==='in'?'in':'out'}"><span class="cx-mi">${m.type==='in'?'+':'−'}</span><div><span>${esc(m.motivo)}</span><small>${hm(m.t)}</small></div><b>${m.type==='in'?'+':'−'}${bs(m.amt)}</b><button class="cx-del" data-act="mvdel" data-id="${m.id}" aria-label="Quitar movimiento">${ICO.x}</button></li>`).join('')}</ul>`:''}
   </section>
   <div class="cx-grid">
@@ -1514,8 +1547,9 @@ document.addEventListener('click',e=>{
   if(a==='reset0no'){ui.confirmReset=false;render();return}
   if(a==='reset0yes'){ui.confirmReset=false;DB.reset().then(()=>{ui.table=null;render();toast('Todo quedó en cero')}).catch(e=>toast(errMsg(e)));return}
   if(a==='openses'){const v=$('#fondo').value.trim(),f=v===''?0:+v;if(isNaN(f)||f<0){$('#ferr').textContent='Ingresa un monto válido (puede ser 0).';return}DB.openSession(r2(f)).then(()=>{render();toast('Caja abierta con '+bs(r2(f)))}).catch(e=>onErr(e,$('#ferr')));return}
-  if(a==='mvtype'){ui.mvType=b.dataset.v;$$('.mvf .seg button').forEach(x=>x.classList.toggle('on',x===b));return}
-  if(a==='mvadd'){const amt=+$('#mamt').value,mot=$('#mmot').value.trim();if(!(amt>0)){$('#merr').textContent='Ingresa un monto mayor a 0.';return}if(!mot){$('#merr').textContent='Escribe el motivo.';return}DB.addMove(ui.mvType==='in'?'in':'out',r2(amt),mot).then(()=>{render();toast('Movimiento registrado')}).catch(e=>onErr(e,$('#merr')));return}
+  if(a==='mvopen'){openMv(b.dataset.v);return}
+if(a==='mvchip'){const m=$('#mmot');if(m){m.value=b.dataset.v;$$('.mv-chips button').forEach(x=>x.classList.toggle('on',x===b))}return}
+  if(a==='mvadd'){const amt=+$('#mamt').value,mot=$('#mmot').value.trim();if(!(amt>0)){$('#merr').textContent='Ingresa un monto mayor a 0.';$('#mamt').focus();return}if(!mot){$('#merr').textContent='Escribe o elige el motivo.';$('#mmot').focus();return}const ty=ui.mvType==='in'?'in':'out';b.disabled=true;DB.addMove(ty,r2(amt),mot).then(()=>{closeSmall();render();toast(ty==='in'?'Ingreso registrado':'Gasto registrado')}).catch(e=>{b.disabled=false;onErr(e,$('#merr'))});return}
   if(a==='mvdel'){DB.delMove(+b.dataset.id).then(render).catch(e=>toast(errMsg(e)));return}
   if(a==='cierre'){openClose();return}
   if(a==='cback'){exitClose();return}
