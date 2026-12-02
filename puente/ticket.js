@@ -160,8 +160,13 @@ export function renderTicket(job, opts = {}) {
     d.hr('=');
     d.lines(lr('TOTAL', money(p.total), Math.floor(W / 2)), { em: true, dw: true, dh: true });
     d.st();
-    d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
-    if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
+    if (p.method === 'mixto' && p.split) {
+      for (const k of ['efectivo', 'qr', 'tarjeta']) if (+p.split[k] > 0) d.lines(lr(M[k] || k, money(p.split[k])));
+      if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
+    } else {
+      d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
+      if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
+    }
     d.feed(1);
     d.lines(wrap('Factura pendiente de emisión en SIAT' + (c.email ? ' · se enviará a ' + c.email : '')), { align: 'center' });
     d.feed(1);

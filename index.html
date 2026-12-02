@@ -268,7 +268,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dbtn{border:1.5px dashed var(--line);background:none;border-radius:12px;padding:12px;min-height:48px;width:100%;color:var(--ink);font-weight:600}
 .disc label{font-size:13px;font-weight:600;color:var(--mut)}.dline{display:flex;gap:8px;margin-top:4px}
 .dline input{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px}
-.meths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .meth{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 8px;display:grid;justify-items:center;gap:4px;min-height:112px;text-align:center;transition:border-color .2s,background .2s}
 .meth svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .meth b{font-size:16px}.meth small{font-size:12px;color:var(--mut);line-height:1.25}
@@ -281,6 +281,20 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:10px}
 .sn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
 .cash{display:grid;gap:8px;background:var(--bg);border-radius:14px;padding:12px}.cash p{margin:0}
+.mix{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px}
+.mix h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 2px;font-size:15px}.mx-tot{font-family:Outfit;font-size:20px}
+.mx-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,9.5em) auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 8px}
+.mx-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff}.mx-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mx-row[data-k=efectivo] .mx-ic{background:#2f9e5b}.mx-row[data-k=qr] .mx-ic{background:#e0a826}.mx-row[data-k=tarjeta] .mx-ic{background:#6b2bff}
+.mx-row>b{font-size:15px}
+.mx-in{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:0 10px;min-height:44px}.mx-in span{color:var(--mut);font-weight:600;font-size:14px}
+.mx-in input{border:0!important;background:transparent!important;padding:0!important;min-height:44px;width:100%;font:600 18px Outfit,sans-serif;text-align:right;outline:0;box-shadow:none!important}
+.mx-rest{min-height:44px;border:0;border-radius:10px;background:transparent;color:#6b2bff;font-weight:700;font-size:13px;padding:0 10px}
+.mx-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--line);margin-top:4px}.mx-bar i{flex:0 0 0;flex-grow:0;transition:flex-grow .35s cubic-bezier(.23,1,.32,1)}
+.mx-bar i[data-k=efectivo]{background:#2f9e5b}.mx-bar i[data-k=qr]{background:#e0a826}.mx-bar i[data-k=tarjeta]{background:#6b2bff}
+.mx-left{margin:0;font-weight:700;font-size:14px;color:var(--mut)}.mx-left.mx-ok{color:#2f9e5b}.mx-left.mx-bad{color:var(--alert)}
+.mx-cash{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;border-top:1px dashed var(--line);padding-top:10px}.mx-cash[hidden]{display:none}.mx-cash p{margin:0 0 12px;white-space:nowrap}
+@media(max-width:760px){.mx-row{grid-template-columns:32px minmax(0,1fr) minmax(0,7.5em) auto;gap:6px}.mx-ic{width:32px;height:32px}.mx-rest{padding:0 6px}}
 .hint{margin:0;color:var(--mut);background:var(--bg);border-radius:12px;padding:12px}
 .pm{display:flex;align-items:center;gap:12px}.pm svg{width:36px;height:36px;fill:none;stroke:#6b2bff;stroke-width:1.6}.pm span{display:block;font-size:13px;color:var(--mut)}.pm b{font-size:18px}
 .fine{font-size:12px;color:var(--mut);margin:0}
@@ -360,7 +374,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .pact .pri{grid-column:auto}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block!important;background:#fff}#print .rcpt{margin:0;box-shadow:none;width:72mm;padding:0;font-size:12px}#print .t80 .rcpt{width:auto}@page{size:80mm auto;margin:3mm}}
-@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}.plist,.fform{border-right:0;border-bottom:1px solid var(--line)}.modal.pay .plist ul{max-height:34vh}.modal.pay>.pgrid{display:block}.meths{gap:6px}.meth{min-height:96px;padding:10px 4px}}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}.plist,.fform{border-right:0;border-bottom:1px solid var(--line)}.modal.pay .plist ul{max-height:34vh}.modal.pay>.pgrid{display:block}.meths{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.meth{min-height:96px;padding:10px 4px}}
 .modal h2{font-size:24px}
 .grp{display:grid;gap:6px}
 .grp>span{font-size:13px;color:var(--mut);font-weight:600}
@@ -692,7 +706,8 @@ let MENU=[
 let M=Object.fromEntries(MENU.map(m=>[m.id,m]));
 let WAITERS=['Ana','Luis','Carla'];
 const ZONES_DEF=[['Salón','S',8],['Terraza','T',8]];let ZONES=ZONES_DEF;
-const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};
+const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};const PM={...METHODS,mixto:'Mixto'};
+const part=(x,k)=>x.method==='mixto'?(+(x.split||{})[k]||0):(x.method===k?+x.total:0);
 /* ===== datos: modo conectado (Supabase) o demostración (este equipo) ===== */
 const SUPA={url:'https://nugnpniptewwouuhatxy.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51Z25wbmlwdGV3d291dWhhdHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MjIzNDcsImV4cCI6MjEwMjQ5ODM0N30.2jv9uTXJ8kYE-PkkyG8pd_cB7Pxk4rG-bjqQF0yJJqo'}; // URL y clave pública (anon) del proyecto Supabase
 let LIVE=false,sb=null;
@@ -719,7 +734,7 @@ function applyMenu(prods){
   M=Object.fromEntries(MENU.map(m=>[m.id,m]));
   CATS=[...new Set(MENU.map(m=>m.c))];if(!CATS.includes(ui.cat))ui.cat=CATS[0]||'';
 }
-const mapSale=r=>({id:r.id,table:r.table_id,t:Date.parse(r.created_at),method:r.method,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice_status});
+const mapSale=r=>({id:r.id,table:r.table_id,t:Date.parse(r.created_at),method:r.method,split:r.split||null,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice_status});
 
 async function loadAll(guard){
   const g0=opGen;
@@ -1158,7 +1173,7 @@ const dt=ts=>new Date(ts).toLocaleDateString('es-BO')+' '+hm(ts);
 function ensureSession(){if(!S.session){S.session={id:Date.now(),opened:Date.now(),fondo:0,auto:true}}}
 function sesData(){
   const id=S.session?.id,sl=S.sales.filter(x=>x.session===id),mv=S.moves.filter(x=>x.session===id);
-  const by={efectivo:0,tarjeta:0,qr:0},cnt={efectivo:0,tarjeta:0,qr:0};sl.forEach(x=>{by[x.method]=r2(by[x.method]+x.total);cnt[x.method]++});
+  const by={efectivo:0,tarjeta:0,qr:0},cnt={efectivo:0,tarjeta:0,qr:0};sl.forEach(x=>Object.keys(by).forEach(k=>{const v=part(x,k);if(v>0){by[k]=r2(by[k]+v);cnt[k]++}}));
   const net=r2(sl.reduce((a,x)=>a+x.sub-x.disc,0)),svc=r2(sl.reduce((a,x)=>a+x.tip,0)),disc=r2(sl.reduce((a,x)=>a+x.disc,0)),gross=r2(sl.reduce((a,x)=>a+x.total,0));
   const ins=r2(mv.filter(m=>m.type==='in').reduce((a,m)=>a+m.amt,0)),outs=r2(mv.filter(m=>m.type==='out').reduce((a,m)=>a+m.amt,0));
   const fondo=S.session?.fondo||0,expCash=r2(fondo+by.efectivo+ins-outs);
@@ -1193,11 +1208,11 @@ function vCaja(){
     <label class="fl">Fondo inicial en efectivo (Bs)<input id="fondo" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0,00"></label><p class="err" id="ferr"></p>
     <button class="btn pri" data-act="openses">Abrir caja</button></section>${histHTML()}${footHTML()}`;
   const d=sesData(),n=d.sl.length;
-  const MC={efectivo:'#2f9e5b',tarjeta:'#6b2bff',qr:'#e0a826'};
+  const MC={efectivo:'#2f9e5b',tarjeta:'#6b2bff',qr:'#e0a826',mixto:'#8b7e71'};
   const bm=Object.keys(METHODS).map(k=>[k,+d.by[k]||0]),gt=bm.reduce((a,x)=>a+x[1],0);
   const pr={},rev={};d.sl.forEach(x=>(x.lines||[]).forEach(l=>{pr[l.n]=(pr[l.n]||0)+(+l.q);rev[l.n]=r2((rev[l.n]||0)+l.p*l.q)}));
   const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const MI={efectivo:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',tarjeta:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',qr:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h6v-3"/></svg>'};
+  const MI={mixto:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="8" width="13" height="9" rx="2"/><rect x="8.5" y="4" width="13" height="9" rx="2"/></svg>',efectivo:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',tarjeta:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',qr:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h6v-3"/></svg>'};
   const thumb=nm=>{const m=MENU.find(y=>y.n===nm);return m?`<span class="cx-th" style="background:${CATBG[m.c]}">${foodSVG(m)}</span>`:'<span class="cx-th"></span>'};
   const mvNet=d.mv.reduce((a,m)=>a+(m.type==='in'?1:-1)*m.amt,0);
   return`<div class="cj-head"><div><h2>Caja abierta</h2><span>Desde ${dt(S.session.opened)} · Fondo ${bs(d.fondo)}</span></div><button class="btn pri cj-close" data-act="cierre">Cerrar caja</button></div>
@@ -1218,7 +1233,7 @@ function vCaja(){
   </section>
   <div class="cx-grid">
    <section class="cx-sec" aria-label="Cobros"><div class="cx-hrow"><h3 class="cx-h">Cobros</h3><span class="cx-cnt">${n}</span></div>
-    ${n?`<ul class="tx">${d.sl.slice().reverse().map(x=>`<li><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${METHODS[x.method]}</small></div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
+    ${n?`<ul class="tx">${d.sl.slice().reverse().map(x=>`<li><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>METHODS[k]).join(' + '):METHODS[x.method]}</small></div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
    </section>
    <section class="cx-sec" aria-label="Más vendidos"><div class="cx-hrow"><h3 class="cx-h">Más vendidos</h3></div>
     ${top.length?`<ol class="tp">${top.map(([nm,q],i)=>`<li class="${i===0?'one':''}">${thumb(nm)}<div><b>${esc(nm)}</b><small>${bs(rev[nm]||0)}</small></div><span class="tp-q">×${q}</span></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
@@ -1410,7 +1425,8 @@ const PICON={
  efectivo:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
  tarjeta:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg>',
  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3M14 21h2M21 14v2"/></svg>'};
-const PSUB={efectivo:'Billetes y monedas',tarjeta:'Débito o crédito (POS)',qr:'Transferencia QR'};
+PICON.mixto='<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="13" height="9" rx="2"/><rect x="8.5" y="4" width="13" height="9" rx="2"/><circle cx="9" cy="12.5" r="1.6"/></svg>';
+const PSUB={efectivo:'Billetes y monedas',tarjeta:'Débito o crédito (POS)',qr:'Transferencia QR',mixto:'Dividir en partes'};
 function payCalc(){const t=T(ui.table),p=ui.pay,sub=tTotal(t),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=r2(base*SVC),tot=r2(base+svc);return{t,sub,d,base,svc,tot}}
 function payHead(t,step){
   return `<header class="ph"><div class="pht">${step===1?`<button class="back" data-act="pback" aria-label="${ui.payFrom==='list'?'Volver a pedidos':'Volver al pedido'}">‹</button>`:step===2?'<button class="back" data-act="pstep" data-v="1" aria-label="Volver al pago">‹</button>':''}<div><h2>${step===3?'Pago registrado':'Cobrar mesa '+esc(t.id)}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div></div><span class="biz">DŌZO</span></header>
@@ -1433,8 +1449,8 @@ function renderPay(dir=0){
     <section class="plist"><h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(t.items.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${t.items.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(M[i.mid].p)} c/u</em><b>${bs(M[i.mid].p*i.q)}</b></li>`).join('')}</ul></section>
     <section class="pside">${totalsHTML(c)}
     <div class="disc">${p.discOpen?`<label for="pdisc">Descuento en bolivianos (Bs)</label><div class="dline"><input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="0,00"><button class="btn sec" data-act="pdclear">Quitar</button></div><p class="err" id="derr"></p>`:`<button class="dbtn" data-act="pdopen">＋ Agregar descuento en Bs</button>`}</div>
-    <div class="meths" role="radiogroup" aria-label="Método de pago">${Object.keys(METHODS).map(k=>`<button class="meth ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${METHODS[k]}</b><small>${PSUB[k]}</small></button>`).join('')}</div>
-    <button class="btn pri go" data-act="pstep" data-v="2" ${p.method?'':'disabled'}>${p.method?`Continuar con ${METHODS[p.method]} · <span id="pgo">${bs(c.tot)}</span>`:'Elige un método de pago'}</button>
+    <div class="meths" role="radiogroup" aria-label="Método de pago">${Object.keys(PM).map(k=>`<button class="meth ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${PM[k]}</b><small>${PSUB[k]}</small></button>`).join('')}</div>
+    <button class="btn pri go" data-act="pstep" data-v="2" ${p.method?'':'disabled'}>${p.method?`Continuar con ${PM[p.method]} · <span id="pgo">${bs(c.tot)}</span>`:'Elige un método de pago'}</button>
     </section></div>`;
   }else{
     m.innerHTML=payHead(t,2)+`<div class="pgrid two">
@@ -1443,14 +1459,14 @@ function renderPay(dir=0){
       <div class="frow"><label>NIT / CI<input id="fnit" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 1234567" ${p.sn?'disabled':''}></label><label class="sm">Compl.<input id="fcomp" autocomplete="off" value="${esc(p.comp)}" placeholder="1A" ${p.sn?'disabled':''}></label></div>
       <label>Nombre o razón social<input id="fname" autocomplete="off" value="${esc(p.name)}" placeholder="Ej. Juan Pérez" ${p.sn?'disabled':''}></label>
       <label>Correo (opcional, para enviar la factura)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label>
-      ${p.method==='efectivo'?`<div class="cash"><label>Monto recibido (Bs)<input id="recv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(p.recv)}" placeholder="${bs(c.tot)}"></label><div class="seg">${[50,100,200].map(v=>`<button data-act="quick" data-v="${v}">Bs ${v}</button>`).join('')}<button data-act="quick" data-v="exact">Exacto</button></div><p>Cambio: <b class="chg" id="chg">—</b></p></div>`:p.method==='qr'?'<p class="hint">Muestra el QR del banco al cliente y confirma cuando veas el pago acreditado.</p>':'<p class="hint">Pasa la tarjeta por el POS bancario y confirma cuando se apruebe.</p>'}
+      ${p.method==='mixto'?mixHTML(c):p.method==='efectivo'?`<div class="cash"><label>Monto recibido (Bs)<input id="recv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(p.recv)}" placeholder="${bs(c.tot)}"></label><div class="seg">${[50,100,200].map(v=>`<button data-act="quick" data-v="${v}">Bs ${v}</button>`).join('')}<button data-act="quick" data-v="exact">Exacto</button></div><p>Cambio: <b class="chg" id="chg">—</b></p></div>`:p.method==='qr'?'<p class="hint">Muestra el QR del banco al cliente y confirma cuando veas el pago acreditado.</p>':'<p class="hint">Pasa la tarjeta por el POS bancario y confirma cuando se apruebe.</p>'}
       <p class="err" id="perr"></p>
     </section>
-    <section class="pside"><div class="pm">${PICON[p.method]}<div><span>Método</span><b>${METHODS[p.method]}</b></div></div>${totalsHTML(c)}
+    <section class="pside"><div class="pm">${PICON[p.method]}<div><span>Método</span><b>${PM[p.method]}</b></div></div>${totalsHTML(c)}
       <button class="btn pri go" data-act="pconfirm">Confirmar y generar factura</button>
       <p class="fine">La emisión ante Impuestos Nacionales (SIAT) se activa al conectar el sistema de facturación autorizado. Mientras tanto se guarda y se imprime como nota de venta con estos datos.</p>
     </section></div>`;
-    updChange();
+    updChange();updMix();
   }}
   if(dir&&!RM)m.firstElementChild&&[...m.children].slice(2).forEach(el=>el.animate([{opacity:0,transform:`translateX(${dir*60}px)`},{opacity:1,transform:'none'}],{duration:230,easing:EASE}));
   if(p.step===1&&p.discOpen&&p.focusDisc){$('#pdisc')?.focus();p.focusDisc=false}
@@ -1459,6 +1475,18 @@ function updTotals(){
   const c=payCalc();$('#pdrow').hidden=!c.d;$('#pdis').textContent='−'+bs(c.d);$('#psvc').textContent=bs(c.svc);$('#ptot').textContent=bs(c.tot);const g=$('#pgo');if(g)g.textContent=bs(c.tot);
   if(!RM)$('#ptot').animate([{transform:'scale(1.08)'},{transform:'none'}],{duration:260,easing:EASE});
 }
+const MIXK=['efectivo','qr','tarjeta'];
+function mixHTML(c){const sp=ui.pay.split;return`<div class="mix"><h3>Pago mixto <span class="mx-tot">${bs(c.tot)}</span></h3>
+  ${MIXK.map(k=>`<div class="mx-row" data-k="${k}"><span class="mx-ic">${PICON[k]}</span><b>${METHODS[k]}</b><div class="mx-in"><span>Bs</span><input id="mx-${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(sp[k])}" placeholder="0,00" aria-label="${METHODS[k]}"></div><button class="mx-rest" data-act="mxrest" data-k="${k}">Resto</button></div>`).join('')}
+  <div class="mx-bar" aria-hidden="true">${MIXK.map(k=>`<i data-k="${k}"></i>`).join('')}</div>
+  <p class="mx-left" id="mxleft"></p>
+  <div class="mx-cash" id="mxcash" hidden><label>Efectivo recibido<input id="mrecv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(ui.pay.mrecv)}" placeholder="0,00"></label><p>Cambio <b id="mchg">—</b></p></div></div>`}
+function mixVals(){const sp=ui.pay.split,o={};MIXK.forEach(k=>o[k]=r2(Math.max(+sp[k]||0,0)));return o}
+function updMix(){if(!ui.pay||ui.pay.method!=='mixto'||!$('#mxleft'))return;const c=payCalc(),v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum),e=$('#mxleft');
+  e.textContent=Math.abs(left)<.005?'Completo':left>0?'Falta '+bs(left):'Sobra '+bs(-left);e.className='mx-left '+(Math.abs(left)<.005?'mx-ok':left>0?'':'mx-bad');
+  MIXK.forEach(k=>{const i=$(`.mx-bar i[data-k="${k}"]`);if(i)i.style.flexGrow=c.tot?Math.min(v[k],c.tot):0});
+  const mc=$('#mxcash');mc.hidden=!(v.efectivo>0);const r=parseFloat(ui.pay.mrecv),g=$('#mchg');$('#mrecv').placeholder=v.efectivo?bs(v.efectivo).replace('Bs ',''):'0,00';
+  g.textContent=isNaN(r)?'—':r<v.efectivo?'Falta '+bs(r2(v.efectivo-r)):bs(r2(r-v.efectivo));g.style.color=!isNaN(r)&&r<v.efectivo?'var(--alert)':''}
 function updChange(){const e=$('#chg');if(!e)return;const r=parseFloat(ui.pay.recv),c=payCalc();e.textContent=isNaN(r)?'—':r<c.tot?'Falta '+bs(r2(c.tot-r)):bs(r2(r-c.tot));e.style.color=!isNaN(r)&&r<c.tot?'var(--alert)':''}
 function setSheet(open){
   const o=$('.order');ui.sheet=open;if(!o)return;
@@ -1469,7 +1497,7 @@ function setSheet(open){
     setTimeout(()=>$('.tk .x2')?.focus({preventScroll:true}),350);
   }else{o.classList.add('closing');o.classList.remove('sheet-open');document.body.style.overflow='';setTimeout(()=>o.classList.remove('closing'),450)}
 }
-function openPay(){ui.pay={step:1,disc:0,discOpen:false,method:null,recv:'',nit:'',comp:'',name:'',email:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});(ui.payFrom==='list'?$('#main'):$('.tk'))?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:420,easing:EASE_D});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:290,delay:60+i*40,easing:EASE,fill:'backwards'}))}}
+function openPay(){ui.pay={step:1,disc:0,discOpen:false,method:null,recv:'',split:{efectivo:'',qr:'',tarjeta:''},mrecv:'',nit:'',comp:'',name:'',email:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});(ui.payFrom==='list'?$('#main'):$('.tk'))?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:420,easing:EASE_D});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:290,delay:60+i*40,easing:EASE,fill:'backwards'}))}}
 function closePay(){
   const done=ui.pay&&ui.pay.step===3,fromList=ui.payFrom==='list';ui.pay=null;ui.payFrom=null;const ov=$('#ov'),m=$('#modal');
   const hide=()=>{ov.hidden=true;ov.classList.remove('full')};
@@ -1498,16 +1526,21 @@ function confirmPay(){
   if(!p.sn&&!name){err.textContent='Ingresa el nombre o razón social.';$('#fname')?.focus();return}
   if(p.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())){err.textContent='El correo no es válido.';$('#fmail')?.focus();return}
   if(p.method==='efectivo'&&!isNaN(r)&&r<c.tot){err.textContent='El monto recibido no cubre el total.';$('#recv')?.focus();return}
-  const recv=p.method==='efectivo'?(isNaN(r)?c.tot:r):c.tot;
+  let split=null,recv=p.method==='efectivo'?(isNaN(r)?c.tot:r):c.tot,cashIn=null;
+  if(p.method==='mixto'){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),mr=parseFloat(p.mrecv);
+    if(MIXK.filter(k=>v[k]>0).length<2){err.textContent='Ingresa al menos dos métodos.';return}
+    if(Math.abs(sum-c.tot)>.005){err.textContent=sum<c.tot?'Falta '+bs(r2(c.tot-sum))+' para completar el total.':'Las partes pasan el total por '+bs(r2(sum-c.tot))+'.';return}
+    if(v.efectivo>0&&!isNaN(mr)&&mr<v.efectivo){err.textContent='El efectivo recibido no cubre la parte en efectivo.';$('#mrecv')?.focus();return}
+    split=v;cashIn=v.efectivo>0&&!isNaN(mr)?mr:v.efectivo;recv=r2(cashIn+v.tarjeta+v.qr)}
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()}})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},...(split?{p_split:split}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload()})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
   }
-  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:p.method,items:c.t.items.map(i=>[i.mid,i.q]),lines:c.t.items.map(i=>({n:M[i.mid].n,p:M[i.mid].p,q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
+  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:p.method,split,items:c.t.items.map(i=>[i.mid,i.q]),lines:c.t.items.map(i=>({n:M[i.mid].n,p:M[i.mid].p,q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
   ensureSession();sale.session=S.session.id;
   S.sales.push(sale);localJob('caja','factura',{...sale,at:sale.t});
   S.kds.forEach(k=>{if(k.table===c.t.id)k.done=true});
@@ -1521,7 +1554,7 @@ function receiptHTML(s){
   <div class="rc"><span>Cliente: ${esc(s.cust.name)}</span><span>NIT/CI: ${esc(s.cust.nit)}${s.cust.comp?'-'+esc(s.cust.comp):''}</span></div>
   <table><thead><tr><th>Cant.</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td>${l.q}</td><td>${esc(l.n)}</td><td class="n">${bs(l.p*l.q)}</td></tr>`).join('')}</tbody></table>
   <div class="rt"><div><span>Subtotal</span><span>${bs(s.sub)}</span></div>${s.disc?`<div><span>Descuento</span><span>−${bs(s.disc)}</span></div>`:''}<div><span>Servicio 10%</span><span>${bs(s.tip)}</span></div><div class="g"><span>TOTAL</span><span>${bs(s.total)}</span></div>
-  <div><span>${METHODS[s.method]}</span><span>${bs(s.recv)}</span></div>${s.method==='efectivo'?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''}</div>
+  ${s.method==='mixto'?MIXK.filter(k=>part(s,k)>0).map(k=>`<div><span>${METHODS[k]}</span><span>${bs(part(s,k))}</span></div>`).join('')+(s.change>0?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''):`<div><span>${METHODS[s.method]}</span><span>${bs(s.recv)}</span></div>${s.method==='efectivo'?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''}`}</div>
   <p class="rf">Factura pendiente de emisión en SIAT${s.cust.email?' · se enviará a '+esc(s.cust.email):''}</p><p class="rf">Gracias por su visita · Sistema PayPos</p></div>`;
 }
 function printReceipt(){
@@ -1594,6 +1627,7 @@ document.addEventListener('click',e=>{
   if(a==='psn'){ui.pay.sn=!ui.pay.sn;renderPay();return}
   if(a==='pprint'){printReceipt();return}
   if(a==='pdone'){closePay();return}
+  if(a==='mxrest'&&ui.pay){const k=b.dataset.k,c=payCalc(),v=mixVals(),others=r2(MIXK.filter(x=>x!==k).reduce((a,x)=>a+v[x],0)),val=Math.max(r2(c.tot-others),0);ui.pay.split[k]=val?String(val):'';$('#mx-'+k).value=ui.pay.split[k];updMix();$('#perr').textContent='';return}
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;updChange();$('#perr').textContent='';return}
   if(a==='pclose'){closePay();return}
   if(a==='pconfirm'){confirmPay();return}
@@ -1617,6 +1651,8 @@ document.addEventListener('input',e=>{
   if(id==='q'){ui.q=e.target.value;menuBody(1)}
   else if(id==='chq'&&ui.chg){ui.chg.q=e.target.value;chBody()}
   else if(id==='ni'&&t){}
+  else if(id.startsWith('mx-')&&ui.pay){ui.pay.split[id.slice(3)]=e.target.value;updMix();$('#perr').textContent=''}
+  else if(id==='mrecv'&&ui.pay){ui.pay.mrecv=e.target.value;updMix();$('#perr').textContent=''}
   else if(id==='recv'){ui.pay.recv=e.target.value;updChange();$('#perr').textContent=''}
   else if(ui.close&&e.target.dataset.den){ui.close.cnt[e.target.dataset.den]=Math.max(0,Math.floor(+e.target.value||0));updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='ccard'){ui.close.card=e.target.value;updClose();$('#cerr').textContent=''}

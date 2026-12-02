@@ -145,8 +145,13 @@ export function renderJob(job, tz) {
     d.lines(lr('TOTAL', money(p.total)), { em: true });
     d.st();
     const M = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR' };
-    d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
-    if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
+    if (p.method === 'mixto' && p.split) {
+      for (const k of ['efectivo', 'qr', 'tarjeta']) if (+p.split[k] > 0) d.lines(lr(M[k] || k, money(p.split[k])));
+      if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
+    } else {
+      d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
+      if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
+    }
     if (p.cashier_name) d.line('Cajero: ' + p.cashier_name);
     d.hr();
     d.lines(wrap('Factura pendiente de emision en SIAT' + (c.email ? ' - se enviara a ' + c.email : '')), { align: 'center' });
