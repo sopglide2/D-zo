@@ -73,7 +73,7 @@ export function renderJob(job, tz) {
     for (const i of p.items || []) {
       const ls = wrap(`${i.q} x ${i.n}`, Math.floor(W / 2));
       d.lines(ls, { em: true, dh: true });
-      if (i.note) d.lines(wrap('  >> ' + i.note), { em: true });
+      if (i.note) d.lines(wrap('  >> ' + String(i.note).toUpperCase()), { em: true });
     }
     d.hr();
     d.line(`Comanda #${p.ticket || ''} - ${p.by || ''}`, { align: 'center' });
@@ -100,7 +100,7 @@ export function renderJob(job, tz) {
       d.line('PREPARAR', { em: true, reverse: true });
       for (const i of p.items) {
         d.lines(wrap(`${i.q} x ${i.n}`, Math.floor(W / 2)), { em: true, dh: true });
-        if (i.note) d.lines(wrap('  >> ' + i.note), { em: true });
+        if (i.note) d.lines(wrap('  >> ' + String(i.note).toUpperCase()), { em: true });
       }
       d.st();
     }
