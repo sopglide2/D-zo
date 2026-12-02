@@ -7,8 +7,8 @@ let ACC = true;  // true: imprime acentos y ñ (tabla WPC1252); false: sin acent
 const ascii = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 const plain = (s) => {
   let t = String(s ?? '').replace(/[Ōō]/g, (c) => c === 'Ō' ? 'O' : 'o').replace(/[–—]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
-    .replace(/[·•]/g, '-').replace(/\r/g, '');
-  if (!ACC) t = ascii(t).replace(/[«»]/g, '"').replace(/×/g, 'x');
+    .replace(/•/g, '-').replace(/\r/g, '');
+  if (!ACC) t = ascii(t).replace(/[«»]/g, '"').replace(/×/g, 'x').replace(/·/g, '-').replace(/°/g, 'o');
   return t.replace(ACC ? /[^\x20-\x7E\n -ÿ]/g : /[^\x20-\x7E\n]/g, '');
 };
 
@@ -104,28 +104,39 @@ export function renderTicket(job, opts = {}) {
   }
 
   if (job.kind === 'factura') {
+    // Mismo diseño que el comprobante en pantalla
     const c = p.customer || p.cust || {};
-    head(d, 'NOTA DE VENTA N ' + (p.id || ''), p);
-    d.line(`${at} - Mesa ${p.table_id || p.table || ''}`, { align: 'center' });
-    if (p.waiter_name || p.waiter) d.line('Mesero: ' + (p.waiter_name || p.waiter), { align: 'center' });
+    const M = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR' };
+    if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+    d.line('D O Z O', { align: 'center', em: true, dw: true, dh: true });
+    d.line('Resto bar', { align: 'center' });
+    d.line('Nota de venta N° ' + (p.id || ''), { align: 'center' });
+    d.lines(wrap(`${at} · Mesa ${p.table_id || p.table || ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`), { align: 'center' });
     d.hr();
     d.line('Cliente: ' + (c.name || 'S/N'), { align: 'left' });
     d.line('NIT/CI: ' + (c.nit || '0') + (c.comp ? '-' + c.comp : ''));
     d.hr();
-    for (const l of p.lines || []) d.lines(lr(`${l.q} ${l.n}`, money(l.p * l.q)));
+    const QW = 6, AW = 13, DW = W - QW - AW;
+    const row = (q, det, amt) => {
+      const ls = wrap(det, DW - 1);
+      return ls.map((l, k) => (k ? ''.padEnd(QW) : String(q).padEnd(QW)) + l.padEnd(DW) + (k === ls.length - 1 ? plain(amt).padStart(AW) : ''.padStart(AW)));
+    };
+    d.lines(row('Cant.', 'Detalle', 'Importe'), { em: true });
+    d.st();
+    for (const l of p.lines || []) d.lines(row(l.q, l.n, money(l.p * l.q)));
     d.hr();
     d.lines(lr('Subtotal', money(p.sub)));
     if (+p.disc) d.lines(lr('Descuento', '-' + money(p.disc)));
     d.lines(lr('Servicio 10%', money(p.svc ?? p.tip)));
-    d.lines(lr('TOTAL', money(p.total)), { em: true });
+    d.hr('=');
+    d.lines(lr('TOTAL', money(p.total), Math.floor(W / 2)), { em: true, dw: true, dh: true });
     d.st();
-    const M = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR' };
     d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
     if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
-    if (p.cashier_name) d.line('Cajero: ' + p.cashier_name);
-    d.hr();
-    d.lines(wrap('Factura pendiente de emision en SIAT' + (c.email ? ' - se enviara a ' + c.email : '')), { align: 'center' });
-    d.line('Gracias por su visita - Sistema PayPos');
+    d.feed(1);
+    d.lines(wrap('Factura pendiente de emisión en SIAT' + (c.email ? ' · se enviará a ' + c.email : '')), { align: 'center' });
+    d.feed(1);
+    d.line('Gracias por su visita · Sistema PayPos', { align: 'center' });
     return d.xmlBody();
   }
 
