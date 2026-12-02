@@ -427,6 +427,51 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .kq{position:absolute;top:6px;left:6px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#6b2bff;color:#fff;display:grid;place-items:center;font:700 14px Outfit,sans-serif;box-shadow:0 2px 6px rgba(40,20,90,.3)}
 .ov.sheet{align-items:flex-end;padding:0}
 .ov.sheet .kdm,.ov.sheet .modal.small{width:100%;max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-height:88dvh}
+
+/* ===== Caja (sin tarjetas) ===== */
+.cx-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 48px;margin:6px 0 8px}
+.cx-sec{padding:22px 0;border-top:1px solid var(--line)}
+.cx-h{font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 14px}
+.cx-lab{font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.cx-big{display:block;font:700 clamp(44px,6vw,72px)/1 Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:10px 0 6px;color:var(--ink)}
+.cx-sub{color:var(--mut);font-size:15px}
+.cx-split{display:flex;gap:3px;height:10px;margin:22px 0 6px;border-radius:999px;overflow:hidden;background:var(--line)}
+.cx-split i{display:block;min-width:6px;border-radius:999px;transition:flex .5s cubic-bezier(.23,1,.32,1)}
+.cx-split i:only-child[style*="flex:1"]{background:var(--line)}
+.cx-meth{list-style:none;margin:0;padding:0}
+.cx-meth li{display:grid;grid-template-columns:12px 1fr auto 44px minmax(110px,auto);align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:17px}
+.cx-meth li:last-child{border-bottom:0}
+.cx-meth li>i{width:12px;height:12px;border-radius:50%}
+.cx-meth em{font-style:normal;font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums}
+.cx-meth small{color:var(--mut);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.cx-meth b{font:700 19px Outfit,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.cx-top ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cx-top li{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 0}
+.cx-rk{font:700 15px Outfit,sans-serif;color:color-mix(in srgb,var(--mut) 70%,transparent);font-variant-numeric:tabular-nums}
+.cx-top li:first-child .cx-rk{color:var(--red)}
+.cx-th{width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--line)}.cx-th svg{width:100%;height:100%}
+.cx-pn{display:grid;gap:6px;min-width:0}.cx-pn>span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-pn i{display:block;height:4px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent)}.cx-pn b{display:block;height:100%;border-radius:999px;background:var(--red)}
+.cx-q{font:700 18px Outfit,sans-serif;font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.cx-empty{color:var(--mut);font-size:22px;padding:8px 0}
+.cx-hrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cx-net{font:700 18px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.cx-form{display:grid;grid-template-columns:auto 130px minmax(0,1fr) auto;gap:10px;align-items:center}
+.cx-form .seg button{padding:10px 14px;font-weight:600}
+.cx-form input{height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;color:var(--ink);min-width:0}
+.cx-form input:focus{outline:2px solid var(--red);outline-offset:-1px;border-color:transparent}
+.cx-form .btn{grid-column:auto;width:auto;flex:none;min-height:48px;padding:0 22px}
+.cx-form .seg{flex-wrap:nowrap;height:48px}
+.cx-mvl{list-style:none;margin:14px 0 0;padding:0}
+.cx-mvl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto 36px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.cx-mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 18px Outfit,sans-serif}
+.cx-mvl .in .cx-mi{background:var(--okk);color:var(--ok)}.cx-mvl .out .cx-mi{background:color-mix(in srgb,var(--alert) 14%,transparent);color:var(--alert)}
+.cx-mvl div{display:grid;min-width:0}.cx-mvl div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cx-mvl small{color:var(--mut);font-size:12.5px}
+.cx-mvl li>b{font:700 17px Outfit,sans-serif;font-variant-numeric:tabular-nums}.cx-mvl .in>b{color:var(--ok)}.cx-mvl .out>b{color:var(--alert)}
+.cx-del{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}.cx-del:hover{background:var(--line);color:var(--ink)}
+.cx-tk td,.cx-tk th{padding:11px 8px}.cx-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+@media(max-width:1000px){.cx-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cx-meth li{grid-template-columns:12px 1fr auto auto;font-size:16px}.cx-meth small{display:none}.cx-form{grid-template-columns:1fr}.cx-form .seg{display:grid;grid-template-columns:1fr 1fr}.cx-form .btn{width:100%}}
 /* ===== Plano: terraza en L + salón adentro ===== */
 .plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
 .lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
@@ -1038,19 +1083,34 @@ function vCaja(){
     <label class="fl">Fondo inicial en efectivo (Bs)<input id="fondo" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0,00"></label><p class="err" id="ferr"></p>
     <button class="btn pri" data-act="openses">Abrir caja</button></section>${histHTML()}${footHTML()}`;
   const d=sesData(),n=d.sl.length;
-  const bm=Object.keys(METHODS).map(k=>[k,d.by[k]]),mx=Math.max(1,...bm.map(x=>x[1]));
+  const MC={efectivo:'#2f9e5b',tarjeta:'#6b2bff',qr:'#e0a826'};
+  const bm=Object.keys(METHODS).map(k=>[k,+d.by[k]||0]),gt=bm.reduce((a,x)=>a+x[1],0);
   const pr={};d.sl.forEach(x=>(x.lines||[]).forEach(l=>{pr[l.n]=(pr[l.n]||0)+(+l.q)}));
-  const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,6),tmx=top.length?top[0][1]:1;
-  return`<div class="cj-head"><div><h2>Caja abierta</h2><span>Desde ${dt(S.session.opened)} · Fondo inicial ${bs(d.fondo)}${S.session.auto?' (abierta al primer cobro)':''}</span></div><button class="btn pri cj-close" data-act="cierre">Cerrar caja y cuadrar</button></div>
-  ${openT.length?`<p class="warnb">Hay ${openT.length} mesa${openT.length>1?'s':''} con consumo sin cobrar (${bs(pend)}). Cóbralas antes de cerrar la caja.</p>`:''}
-  <div class="kpis"><div class="kpi"><span>Total cobrado</span><b>${bs(d.gross)}</b></div><div class="kpi"><span>Ventas (sin servicio)</span><b>${bs(d.net)}</b></div><div class="kpi"><span>Servicio 10%</span><b>${bs(d.svc)}</b></div><div class="kpi"><span>Tickets</span><b>${n}</b></div><div class="kpi"><span>Efectivo esperado en caja</span><b>${bs(d.expCash)}</b></div></div>
-  <div class="two"><div class="panel"><h3>Por método de pago</h3>${bm.map(([k,v])=>`<div class="bar"><span>${METHODS[k]} (${d.cnt[k]})</span><div><i style="width:${v/mx*100}%"></i></div><b>${bs(v)}</b></div>`).join('')}</div>
-  <div class="panel"><h3>Más vendidos</h3>${top.map(([id,q])=>`<div class="bar"><span>${esc(id)}</span><div><i style="width:${q/tmx*100}%"></i></div><b>${q} u</b></div>`).join('')||'<p class="empty">Sin ventas aún</p>'}</div></div>
-  <div class="panel cj-mv"><h3>Movimientos de efectivo</h3><p class="sub2">Dinero que entra o sale de la caja sin ser venta (por ejemplo, compra de hielo o cambio que trae el dueño).</p>
-    <div class="mvf"><div class="seg" role="radiogroup"><button class="${ui.mvType!=='in'?'on':''}" data-act="mvtype" data-v="out">Salida / gasto</button><button class="${ui.mvType==='in'?'on':''}" data-act="mvtype" data-v="in">Ingreso</button></div>
-    <input id="mamt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Monto Bs"><input id="mmot" placeholder="Motivo (ej. compra de hielo)" maxlength="80"><button class="btn sec" data-act="mvadd">Registrar</button></div><p class="err" id="merr"></p>
-    ${d.mv.length?`<table class="stack"><thead><tr><th>Hora</th><th>Tipo</th><th>Motivo</th><th class="n">Monto</th><th></th></tr></thead><tbody>${d.mv.slice().reverse().map(m=>`<tr><td>${hm(m.t)}</td><td>${m.type==='in'?'Ingreso':'Salida'}</td><td>${esc(m.motivo)}</td><td class="n"><b class="${m.type==='in'?'pos':'neg2'}">${m.type==='in'?'+':'−'}${bs(m.amt)}</b></td><td><button class="lnk" data-act="mvdel" data-id="${m.id}">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty" style="padding:10px">Sin movimientos</p>'}</div>
-  <div class="panel"><h3>Tickets de esta caja</h3>${n?`<div class="scroll"><table><thead><tr><th>N°</th><th>Hora</th><th>Mesa</th><th>Método</th><th class="n hide-s">Servicio</th><th class="n">Total</th></tr></thead><tbody>${d.sl.slice().reverse().map(x=>`<tr><td>${x.id}</td><td>${hm(x.t)}</td><td>${esc(x.table)}</td><td>${METHODS[x.method]}</td><td class="n hide-s">${bs(x.tip)}</td><td class="n"><b>${bs(x.total)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Todavía no hay cobros en esta caja</p>'}</div>
+  const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5),tmx=top.length?top[0][1]:1;
+  const thumb=nm=>{const m=MENU.find(y=>y.n===nm);return m?`<span class="cx-th" style="background:${CATBG[m.c]}">${foodSVG(m)}</span>`:'<span class="cx-th"></span>'};
+  const mvNet=d.mv.reduce((a,m)=>a+(m.type==='in'?1:-1)*m.amt,0);
+  return`<div class="cj-head"><div><h2>Caja abierta</h2><span>Desde ${dt(S.session.opened)} · Fondo ${bs(d.fondo)}</span></div><button class="btn pri cj-close" data-act="cierre">Cerrar caja</button></div>
+  ${openT.length?`<p class="warnb">${ICO.warn} ${openT.length} mesa${openT.length>1?'s':''} sin cobrar · ${bs(pend)}</p>`:''}
+  <div class="cx-grid">
+   <section class="cx-sec cx-tot" aria-label="Total cobrado">
+    <span class="cx-lab">Total cobrado</span>
+    <b class="cx-big">${bs(d.gross)}</b>
+    <span class="cx-sub">${n} cobro${n===1?'':'s'}</span>
+    <div class="cx-split" aria-hidden="true">${gt?bm.filter(x=>x[1]>0).map(([k,v])=>`<i style="flex:${v};background:${MC[k]}"></i>`).join(''):'<i style="flex:1"></i>'}</div>
+    <ul class="cx-meth">${bm.map(([k,v])=>`<li><i style="background:${MC[k]}"></i><span>${METHODS[k]}</span><em>${d.cnt[k]||0}</em><small>${gt?Math.round(v/gt*100):0}%</small><b>${bs(v)}</b></li>`).join('')}</ul>
+   </section>
+   <section class="cx-sec cx-top" aria-label="Más vendidos">
+    <h3 class="cx-h">Más vendidos</h3>
+    ${top.length?`<ol>${top.map(([nm,q],i)=>`<li><span class="cx-rk">${String(i+1).padStart(2,'0')}</span>${thumb(nm)}<div class="cx-pn"><span>${esc(nm)}</span><i><b style="width:${q/tmx*100}%"></b></i></div><b class="cx-q">${q}</b></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
+   </section>
+  </div>
+  <section class="cx-sec cx-mv" aria-label="Movimientos de efectivo">
+   <div class="cx-hrow"><h3 class="cx-h">Movimientos</h3>${d.mv.length?`<span class="cx-net ${mvNet>=0?'pos':'neg2'}">${mvNet>=0?'+':'−'}${bs(Math.abs(mvNet))}</span>`:''}</div>
+   <div class="cx-form"><div class="seg" role="radiogroup" aria-label="Tipo"><button class="${ui.mvType!=='in'?'on':''}" data-act="mvtype" data-v="out">− Gasto</button><button class="${ui.mvType==='in'?'on':''}" data-act="mvtype" data-v="in">+ Ingreso</button></div>
+    <input id="mamt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Bs" aria-label="Monto"><input id="mmot" placeholder="Motivo" maxlength="80" aria-label="Motivo"><button class="btn pri" data-act="mvadd">Registrar</button></div><p class="err" id="merr"></p>
+   ${d.mv.length?`<ul class="cx-mvl">${d.mv.slice().reverse().map(m=>`<li class="${m.type==='in'?'in':'out'}"><span class="cx-mi">${m.type==='in'?'+':'−'}</span><div><span>${esc(m.motivo)}</span><small>${hm(m.t)}</small></div><b>${m.type==='in'?'+':'−'}${bs(m.amt)}</b><button class="cx-del" data-act="mvdel" data-id="${m.id}" aria-label="Quitar movimiento">${ICO.x}</button></li>`).join('')}</ul>`:''}
+  </section>
+  <section class="cx-sec" aria-label="Cobros"><h3 class="cx-h">Cobros</h3>${n?`<div class="scroll"><table class="cx-tk"><thead><tr><th>N°</th><th>Hora</th><th>Mesa</th><th>Método</th><th class="n">Total</th></tr></thead><tbody>${d.sl.slice().reverse().map(x=>`<tr><td>${x.id}</td><td>${hm(x.t)}</td><td>${esc(x.table)}</td><td><i class="cx-dot" style="background:${MC[x.method]||'#999'}"></i>${METHODS[x.method]}</td><td class="n"><b>${bs(x.total)}</b></td></tr>`).join('')}</tbody></table></div>`:`<div class="cx-empty">—</div>`}</section>
   ${histHTML()}${footHTML()}`;
 }
 function histHTML(){if(!S.closings.length)return'';return`<div class="panel"><h3>Cierres anteriores</h3><div class="scroll"><table><thead><tr><th>N°</th><th>Cierre</th><th class="n">Total cobrado</th><th class="n">Diferencia</th><th></th></tr></thead><tbody>${S.closings.slice().reverse().map(c=>`<tr><td>${c.id}</td><td>${dt(c.closed)}</td><td class="n">${bs(c.gross)}</td><td class="n"><b class="${Math.abs(c.diffTotal)<.005?'pos':c.diffTotal<0?'neg2':'warn2'}">${c.diffTotal>0?'+':''}${bs(c.diffTotal)}</b></td><td><button class="lnk" data-act="chist" data-id="${c.id}">Ver</button></td></tr>`).join('')}</tbody></table></div></div>`}
