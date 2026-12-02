@@ -39,7 +39,8 @@ la comanda sale en 1 a 3 segundos.
    ```
 8. Haz doble clic en **`iniciar.bat`**. Debe decir *Conectado a Supabase*. En el sistema, Ajustes → *Puente de
    impresión* debe mostrar **Conectada** en cocina y barra.
-9. Para que arranque solo al encender la laptop: doble clic en **`inicio-automatico.bat`** (una sola vez).
+9. Para que trabaje **en segundo plano, sin ventana**, y arranque solo al encender la laptop: doble clic en **`inicio-automatico.bat`** (una sola vez).
+   Para ver si está trabajando: `type puente.log`. Para apagarlo: `taskkill /im node.exe /f`.
 
 ## Recomendaciones
 
