@@ -692,10 +692,10 @@ async function rpc(n,args){const {data,error}=await sb.rpc(n,args||{});if(error)
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 
 /* cola de operaciones remotas: en orden, y recarga al terminar */
-let RQ=Promise.resolve(),rqn=0;
-function remote(fn){rqn++;RQ=RQ.then(fn).catch(e=>{toast(errMsg(e));if(authFail(e))logout()}).finally(()=>{if(--rqn===0)reload()});return RQ}
+let RQ=Promise.resolve(),rqn=0,opGen=0;const STALE=new Error('stale');
+function remote(fn){rqn++;opGen++;RQ=RQ.then(fn).catch(e=>{toast(errMsg(e));if(authFail(e))logout()}).finally(()=>{if(--rqn===0)reload()});return RQ}
 let rlT=null;
-function reload(){clearTimeout(rlT);rlT=setTimeout(async()=>{if(rqn)return;try{await loadAll();softRender()}catch(e){netState(false)}},120)}
+function reload(){clearTimeout(rlT);rlT=setTimeout(async()=>{if(rqn)return;try{await loadAll(true);softRender()}catch(e){if(e!==STALE)netState(false)}},120)}
 
 function applyMenu(prods){
   MENU=prods.map(p=>({id:p.id,n:p.name,c:p.category,p:+p.price,st:p.station==='cocina'?'c':'b'}));
@@ -704,7 +704,8 @@ function applyMenu(prods){
 }
 const mapSale=r=>({id:r.id,table:r.table_id,t:Date.parse(r.created_at),method:r.method,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice_status});
 
-async function loadAll(){
+async function loadAll(guard){
+  const g0=opGen;
   const [prods,tbls,ords,tks,ses,cls,stf,prn]=await Promise.all([
     q(sb.from('pos_products').select('*').eq('active',true).order('sort')),
     q(sb.from('pos_tables').select('*').eq('active',true).order('sort')),
@@ -719,6 +720,7 @@ async function loadAll(){
   const [sales,moves]=s0?await Promise.all([q(sb.from('pos_sales').select('*').eq('session_id',s0.id).order('id')),q(sb.from('pos_cash_moves').select('*').eq('session_id',s0.id).order('id'))]):[[],[]];
   const day=new Date();day.setHours(0,0,0,0);
   const dn=await sb.from('pos_tickets').select('id',{count:'exact',head:true}).gte('done_at',day.toISOString());
+  if(guard&&(rqn||g0!==opGen))throw STALE;
   applyMenu(prods);
   ZONES=[...new Set(tbls.map(t=>t.zone))].map(z=>[z]);
   WAITERS=stf.filter(s=>s.active&&s.role==='mesero').map(s=>s.name);
@@ -765,7 +767,7 @@ const DB={
     return ix;
   },
   inc(t,ix){const l=t.items[ix];if(l.sent)return DB.add(t,l.mid);l.q++;if(LIVE)remote(async()=>rpc('pos_change_qty',{p_item:await itemId(t,l),p_delta:1}));else save();return ix},
-  dec(t,ix){const l=t.items[ix];l.q--;if(l.q<=0){t.items.splice(ix,1);ui.note=null}if(!t.items.length){t.bill=false;t.opened=0}
+  dec(t,ix){const l=t.items[ix];l.q--;if(l.q<=0){t.items.splice(ix,1);ui.note=null}if(!t.items.length){t.bill=false;t.opened=0;if(LIVE)t.order=null}
     if(LIVE)remote(async()=>rpc('pos_change_qty',{p_item:await itemId(t,{...l,q:l.q+1}),p_delta:-1}));else save()},
   note(t,ix,v){const l=t.items[ix];if(!l)return;const old=l.note;l.note=v;if(LIVE){if(v!==old)remote(async()=>q(sb.from('pos_order_items').update({note:v}).eq('id',await itemId(t,{...l,note:old}))))}else save()},
   waiter(t,w){t.waiter=w;if(LIVE){if(t.order)remote(()=>q(sb.from('pos_orders').update({waiter_name:w}).eq('id',t.order)))}else save()},
