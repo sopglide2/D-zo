@@ -120,7 +120,7 @@ function api(cfg) {
 }
 
 // ---------- ciclo principal ----------
-const KIND = { comanda: 'Comanda', precuenta: 'Precuenta', factura: 'Nota de venta', cierre: 'Cierre de caja', prueba: 'Prueba' };
+const KIND = { comanda: 'Comanda', precuenta: 'Precuenta', factura: 'Nota de venta', cierre: 'Cierre de caja', prueba: 'Prueba', cambio: 'Cambio' };
 const busy = new Set();     // trabajos en proceso
 const failCount = new Map(); // reintentos por trabajo
 

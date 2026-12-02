@@ -515,6 +515,22 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .mv-b.in{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}.mv-b.in span{background:var(--ok)}
 @media(hover:hover) and (pointer:fine){.mv-b.out:hover{background:color-mix(in srgb,var(--alert) 7%,var(--card))}.mv-b.in:hover{background:color-mix(in srgb,var(--ok) 7%,var(--card))}}
 .mvm{width:min(440px,100%);display:grid;gap:16px}
+.lbtns{display:flex;gap:6px;flex-wrap:wrap}.nb.chb{display:inline-flex;align-items:center;gap:5px}.nb.chb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.modal.small.chm{width:min(560px,100%);gap:14px;max-height:min(760px,92dvh);grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+.chf{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px}
+.chx{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:8px;min-width:0}
+.chx .lthumb{width:44px;height:44px;border-radius:10px;flex:none;overflow:hidden;background:var(--line)}.chx .lthumb svg{width:100%;height:100%}
+.chx s,.chx span{font-weight:600;font-size:14px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chx s{color:var(--mut);text-decoration-color:#c0392b;text-decoration-thickness:2px}
+.chn{border:1.5px dashed var(--line);background:transparent}.chn.on{border:1.5px solid #6b2bff;background:#f1ebff}
+.cha{width:22px;height:22px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;justify-self:center}
+.chc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chc::-webkit-scrollbar{display:none}.chc .chip{flex:none}
+.chg-g{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;min-height:120px;padding:2px}
+.chi{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px;transition:border-color .15s,background .15s}
+.chi .lthumb{grid-row:1/3;width:44px;height:44px;border-radius:10px;overflow:hidden}.chi .lthumb svg{width:100%;height:100%}
+.chi span{font-weight:600;font-size:14px;line-height:1.2}.chi b{font-size:13px;color:var(--mut);font-weight:600}
+.chi.on{border-color:#6b2bff;background:#f1ebff;box-shadow:0 0 0 1px #6b2bff}
+.chm .btn{min-height:52px;font-size:16px}
 .mvm .kmh>div{display:flex;align-items:center;gap:12px}
 .mv-badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 24px/1 Outfit,sans-serif}
 .mvm.out .mv-badge{background:var(--alert)}.mvm.in .mv-badge{background:var(--ok)}
@@ -770,6 +786,16 @@ const DB={
   inc(t,ix){const l=t.items[ix];if(l.sent)return DB.add(t,l.mid);l.q++;if(LIVE)remote(async()=>rpc('pos_change_qty',{p_item:await itemId(t,l),p_delta:1}));else save();return ix},
   dec(t,ix){const l=t.items[ix];l.q--;if(l.q<=0){t.items.splice(ix,1);ui.note=null}if(!t.items.length){t.bill=false;t.opened=0;if(LIVE)t.order=null}
     if(LIVE)remote(async()=>rpc('pos_change_qty',{p_item:await itemId(t,{...l,q:l.q+1}),p_delta:-1}));else save()},
+  change(t,ix,mid){const l=t.items[ix];if(!l||!l.sent||!M[mid])return;const old=M[l.mid],nw=M[mid],keep={...l};
+    l.q--;if(l.q<=0)t.items.splice(ix,1);
+    const ex=t.items.find(i=>i.mid===mid&&i.sent&&!i.note);if(ex)ex.q++;else t.items.push({mid,q:1,sent:true,note:''});
+    if(LIVE){remote(async()=>rpc('pos_change_item',{p_item:await itemId(t,keep),p_product:mid,p_by:uname()}));return}
+    const out=[{n:old.n,q:1,note:l.note||''}],inn=[{n:nw.n,q:1,note:''}],job=(x,o,i,id)=>localJob(x==='c'?'cocina':'barra','cambio',{ticket:id,station:x==='c'?'cocina':'barra',table:t.id,waiter:t.waiter,pax:t.pax,by:uname(),at:Date.now(),out:o,items:i});
+    const k=[...S.kds].reverse().find(k=>!k.done&&k.table===t.id&&k.st===old.st&&k.items.some(i=>i.n===old.n));
+    if(k){const it=k.items.find(i=>i.n===old.n);it.q--;if(it.q<=0)k.items.splice(k.items.indexOf(it),1);if(!k.items.length){k.done=true;k.doneAt=Date.now()}}
+    const kd={id:S.kseq++,table:t.id,st:nw.st,t:Date.now(),done:false,chg:true,items:inn};S.kds.push(kd);
+    if(nw.st===old.st)job(nw.st,out,inn,kd.id);else{job(old.st,out,[]);job(nw.st,[],inn,kd.id)}
+    save()},
   note(t,ix,v){const l=t.items[ix];if(!l)return;const old=l.note;l.note=v;if(LIVE){if(v!==old)remote(async()=>q(sb.from('pos_order_items').update({note:v}).eq('id',await itemId(t,{...l,note:old}))))}else save()},
   waiter(t,w){t.waiter=w;if(LIVE){if(t.order)remote(()=>q(sb.from('pos_orders').update({waiter_name:w}).eq('id',t.order)))}else save()},
   pax(t,n){t.pax=n;if(LIVE){if(t.order)remote(()=>q(sb.from('pos_orders').update({pax:n}).eq('id',t.order)))}else save()},
@@ -854,10 +880,11 @@ setInterval(()=>{if(LIVE&&ST.on)stationCatchUp()},20000);
 async function refreshPrinters(){if(!LIVE||!sb)return;try{S.printers=await rpc('pos_printers_status');if(ui.view==='ajustes')softRender()}catch(e){}}
 setInterval(refreshPrinters,60000);
 
-const KLBL={comanda:'Comanda',precuenta:'Precuenta',factura:'Factura / nota',cierre:'Cierre de caja',prueba:'Prueba'};
+const KLBL={comanda:'Comanda',precuenta:'Precuenta',factura:'Factura / nota',cierre:'Cierre de caja',prueba:'Prueba',cambio:'Cambio'};
 function jobHTML(j){
   const p=j.payload||{},hora=p.at?dt(p.at):dt(Date.now()),copy=p.copia?'<div class="tc">*** COPIA ***</div>':'';
   if(j.kind==='comanda')return`<div class="t80 cm">${copy}<div class="tst">${esc((p.station||j.target||'').toUpperCase())}</div><div class="tmesa">MESA ${esc(p.table)}</div><div class="tmeta">${hora}<br>Mesero: ${esc(p.waiter||'-')} · ${p.pax||''} pers.</div><hr>${(p.items||[]).map(i=>`<div class="ti2"><b>${i.q}</b><span>${esc(i.n)}${i.note?`<em>» ${esc(i.note)}</em>`:''}</span></div>`).join('')}<hr><div class="tf">Comanda #${p.ticket||''} · ${esc(p.by||'')}</div></div>`;
+  if(j.kind==='cambio'){const L=a=>a.map(i=>`<div class="ti2"><b>${i.q}</b><span>${esc(i.n)}${i.note?`<em>» ${esc(i.note)}</em>`:''}</span></div>`).join('');return`<div class="t80 cm">${copy}<div class="tst">${esc((p.station||j.target||'').toUpperCase())}</div><div class="tmesa">*** CAMBIO ***</div><div class="tmesa">MESA ${esc(p.table)}</div><div class="tmeta">${hora}<br>Mesero: ${esc(p.waiter||'-')}</div><hr>${(p.out||[]).length?`<div class="tst">NO PREPARAR</div>${L(p.out)}`:''}${(p.items||[]).length?`<div class="tst">PREPARAR</div>${L(p.items)}`:''}<hr><div class="tf">Cambio · ${esc(p.by||'')}</div></div>`}
   if(j.kind==='precuenta')return`<div class="t80">${copy}<div class="tb">DŌZO</div><div class="tsub">PRECUENTA · Mesa ${esc(p.table)}</div><div class="tmeta">${hora} · ${esc(p.waiter||'')} · ${p.pax||''} pers.</div><hr>${(p.items||[]).map(i=>`<div class="tr"><span>${i.q} ${esc(i.n)}</span><span>${bs(+i.t)}</span></div>`).join('')}<hr><div class="tr"><span>Subtotal</span><span>${bs(+p.sub)}</span></div><div class="tr"><span>Servicio 10%</span><span>${bs(+p.svc)}</span></div><div class="tr g"><span>TOTAL</span><span>${bs(+p.total)}</span></div><hr><div class="tfill"><p>Datos para su factura:</p><p>NIT / CI: ______________________</p><p>Nombre o razón social:</p><p>________________________________</p><p>Correo: _________________________</p></div><div class="tf">No válido como factura · Sistema PayPos</div></div>`;
   if(j.kind==='factura'){const s=p.lines?(p.table_id?mapSale(p):p):p;if(p.at)s.t=p.at;return`<div class="t80">${copy}${receiptHTML(s)}</div>`}
   if(j.kind==='cierre')return`<div class="t80">${copy}${closeReportHTML(p)}</div>`;
@@ -1090,7 +1117,7 @@ function vPedido(){
   const pend=t.items.filter(i=>!i.sent).reduce((a,i)=>a+i.q,0),tot=tTotal(t);
   const lines=t.items.map((i,ix)=>`<li><div class="ln"><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div><div class="nm">${esc(M[i.mid].n)}<small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small>${i.note?`<small class="note">${esc(i.note)}</small>`:''}</div><b class="pr">${bs(M[i.mid].p*i.q)}</b><button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'Agregar nota'}</button></div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</li>`).join('');
   const cnt=t.items.reduce((a,i)=>a+i.q,0);
-  const lines2=t.items.map((i,ix)=>`<li class="${i.sent?'':'nwl'}"><div class="lthumb" style="background:${CATBG[M[i.mid].c]}">${foodSVG(M[i.mid])}</div><div class="lmid"><div class="nm">${esc(M[i.mid].n)}</div><div class="lmeta"><small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small><span>${bs(M[i.mid].p)} c/u</span></div>${i.note?`<small class="note">${esc(i.note)}</small>`:''}<button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'＋ Nota'}</button>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</div><div class="lright"><b class="pr">${bs(M[i.mid].p*i.q)}</b><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div></div></li>`).join('');
+  const lines2=t.items.map((i,ix)=>`<li class="${i.sent?'':'nwl'}"><div class="lthumb" style="background:${CATBG[M[i.mid].c]}">${foodSVG(M[i.mid])}</div><div class="lmid"><div class="nm">${esc(M[i.mid].n)}</div><div class="lmeta"><small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small><span>${bs(M[i.mid].p)} c/u</span></div>${i.note?`<small class="note">${esc(i.note)}</small>`:''}<div class="lbtns"><button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'＋ Nota'}</button>${i.sent?`<button class="nb chb" data-act="chg" data-i="${ix}"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Cambiar</button>`:''}</div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</div><div class="lright"><b class="pr">${bs(M[i.mid].p*i.q)}</b><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div></div></li>`).join('');
   return`<div class="order ${ui.sheet?'sheet-open':''}"><section class="menu"><div class="mhead"><div class="otop"><button class="bk" data-act="pedlist">‹ Pedidos</button><div class="otn"><b>Mesa ${esc(t.id)}</b><span>${esc(t.zone)} · ${esc(t.waiter)}${t.items.length?" · "+mins(t.opened)+" min":""}</span></div></div><input class="search" id="q" type="search" placeholder="Buscar producto…" value="${esc(ui.q)}" autocomplete="off"><div class="chips" id="chips"></div></div><div class="items" id="items"></div></section>
   <div class="shade" data-act="sheet"></div>
   <aside class="tk" role="dialog" aria-modal="true" aria-label="Pedido de la mesa ${esc(t.id)}"><div class="th"><div class="mini">${tableSVG(t,status(t))}</div><div class="thn"><h2>Mesa ${esc(t.id)}</h2><span class="sub">${esc(t.zone)} · ${t.items.length?mins(t.opened)+' min abierta':'nueva'}</span></div><button class="x2" data-act="sheet" aria-label="Cerrar pedido">${ICO.x}</button>
@@ -1137,6 +1164,19 @@ function sesData(){
   const fondo=S.session?.fondo||0,expCash=r2(fondo+by.efectivo+ins-outs);
   return{sl,mv,by,cnt,net,svc,disc,gross,ins,outs,fondo,expCash};
 }
+function openChg(t,ix){const l=t.items[ix];if(!l)return;const o=M[l.mid];ui.chg={ix,mid:l.mid,sel:null,cat:o.c,q:''};ui.small='chg';
+  const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small chm';
+  m.innerHTML=`<header class="kmh"><div><h2>Cambiar</h2></div><button class="x2" data-act="pwdx" aria-label="Cerrar">${ICO.x}</button></header>
+  <div class="chf"><div class="chx"><div class="lthumb" style="background:${CATBG[o.c]}">${foodSVG(o)}</div><s>${esc(o.n)}</s></div><svg class="cha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="chx chn" id="chn"><div class="lthumb"></div><span>—</span></div></div>
+  <input id="chq" type="search" placeholder="Buscar producto…" autocomplete="off">
+  <div class="chips chc" id="chc"></div><div class="chg-g" id="chg"></div>
+  <button class="btn pri" id="chgo" data-act="chgo" disabled>Enviar cambio</button>`;
+  chBody();animSmallIn()}
+function chBody(){const c=ui.chg;if(!c)return;const q=c.q.trim().toLowerCase(),list=MENU.filter(m=>m.id!==c.mid&&(q?m.n.toLowerCase().includes(q):m.c===c.cat));
+  $('#chc').innerHTML=CATS.map(x=>`<button class="chip ${!q&&x===c.cat?'on':''}" data-act="chcat" data-c="${x}">${x}</button>`).join('');
+  $('#chg').innerHTML=list.length?list.map(m=>`<button class="chi ${c.sel===m.id?'on':''}" data-act="chpick" data-m="${m.id}"><div class="lthumb" style="background:${CATBG[m.c]}">${foodSVG(m)}</div><span>${esc(m.n)}</span><b>${bs(m.p)}</b></button>`).join(''):'<p class="empty">Sin resultados</p>';
+  const n=c.sel&&M[c.sel],e=$('#chn');if(e)e.innerHTML=n?`<div class="lthumb" style="background:${CATBG[n.c]}">${foodSVG(n)}</div><span>${esc(n.n)}</span>`:'<div class="lthumb"></div><span>—</span>';
+  e&&e.classList.toggle('on',!!n);$('#chgo').disabled=!n}
 function openMv(ty){ui.mvType=ty;ui.small='mv';const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small mvm '+ty;
   const chips=ty==='in'?['Cambio del dueño','Devolución','Otro ingreso']:['Hielo','Insumos','Delivery','Retiro del dueño'];
   m.innerHTML=`<header class="kmh"><div><span class="mv-badge">${ty==='in'?'+':'−'}</span><h2>${ty==='in'?'Nuevo ingreso':'Nuevo gasto'}</h2></div><button class="x2" data-act="pwdx" aria-label="Cerrar">${ICO.x}</button></header>
@@ -1533,6 +1573,10 @@ document.addEventListener('click',e=>{
   if(a==='sub'&&t){const mid=b.dataset.m;let ix=-1;t.items.forEach((l,k)=>{if(l.mid===mid&&(ix<0||!l.sent||t.items[ix].sent))ix=k});if(ix>=0){DB.dec(t,ix);render();const nb=$(`.stp .sm[data-m="${mid}"]`)?.nextElementSibling;if(nb&&!RM)nb.animate([{transform:'scale(.7)'},{transform:'none'}],{duration:220,easing:EASE})}return}
   if(a==='inc'&&t){ui.flash=DB.inc(t,+b.dataset.i);render();return}
   if(a==='dec'&&t){DB.dec(t,+b.dataset.i);render();return}
+  if(a==='chg'&&t){openChg(t,+b.dataset.i);return}
+  if(a==='chcat'&&ui.chg){ui.chg.cat=b.dataset.c;ui.chg.q='';$('#chq').value='';chBody();return}
+  if(a==='chpick'&&ui.chg){ui.chg.sel=b.dataset.m;chBody();const e=$('#chn');if(e&&!RM)e.animate([{opacity:.3,transform:'translateX(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:EASE});return}
+  if(a==='chgo'&&ui.chg&&t){const c=ui.chg,l=t.items[c.ix];if(!c.sel||!l||l.mid!==c.mid){closeSmall();return}const o=M[c.mid].n,n=M[c.sel].n;DB.change(t,c.ix,c.sel);ui.chg=null;closeSmall();render();toast(`Mesa ${t.id}: ${o} → ${n}`);return}
   if(a==='note'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
   if(a==='send'&&t){DB.send(t);render();return}
   if(a==='bill'&&t){DB.bill(t);render();return}
@@ -1571,6 +1615,7 @@ if(a==='mvchip'){const m=$('#mmot');if(m){m.value=b.dataset.v;$$('.mv-chips butt
 document.addEventListener('input',e=>{
   const id=e.target.id,t=ui.table&&T(ui.table);
   if(id==='q'){ui.q=e.target.value;menuBody(1)}
+  else if(id==='chq'&&ui.chg){ui.chg.q=e.target.value;chBody()}
   else if(id==='ni'&&t){}
   else if(id==='recv'){ui.pay.recv=e.target.value;updChange();$('#perr').textContent=''}
   else if(ui.close&&e.target.dataset.den){ui.close.cnt[e.target.dataset.den]=Math.max(0,Math.floor(+e.target.value||0));updClose();$('#cerr').textContent=''}
@@ -1607,7 +1652,7 @@ const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{h
 setInterval(()=>{tick();if(!ui.pay&&(ui.view==='mesas'||ui.view==='cocina'||ui.view==='pedido'&&!ui.table))softRender();lateCheck()},30000);
 window.addEventListener('hashchange',route);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&ui.small){closeSmall();if(ui.view==='cocina')render()}});
-const PRESS='.mapctl button,.btn,.chip,.meth,.tb,.ib,.x2,.qty button,.it,.stp .sm,.oc2,.obar,.lnk,.nav a,.alertb,.denom button';const pressed=new Map();
+const PRESS='.mapctl button,.btn,.chip,.meth,.tb,.ib,.x2,.qty button,.it,.stp .sm,.chi,.oc2,.obar,.lnk,.nav a,.alertb,.denom button';const pressed=new Map();
 function pressOn(el){if(RM)return;pressed.get(el)?.cancel();pressed.set(el,el.animate([{scale:'1'},{scale:'.97'}],{duration:120,easing:EASE,fill:'forwards'}))}
 function pressOff(){pressed.forEach((a,el)=>{a.cancel();el.animate([{scale:'.97'},{scale:'1'}],{duration:180,easing:EASE})});pressed.clear()}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest(PRESS);if(el&&!el.disabled)pressOn(el)},{passive:true});

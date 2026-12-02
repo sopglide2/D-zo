@@ -84,6 +84,35 @@ export function renderTicket(job, opts = {}) {
     return d.xmlBody();
   }
 
+  if (job.kind === 'cambio') {
+    if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, reverse: true });
+    d.feed(1);
+    d.line('*** CAMBIO ***', { align: 'center', em: true, dw: true, dh: true });
+    d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
+    d.feed(1);
+    d.line(at, { align: 'center' });
+    d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
+    d.hr();
+    if ((p.out || []).length) {
+      d.line('NO PREPARAR', { em: true, reverse: true });
+      for (const i of p.out) d.lines(wrap(`${i.q} x ${i.n}`, Math.floor(W / 2)), { em: true, dh: true });
+      d.st();
+    }
+    if ((p.items || []).length) {
+      if ((p.out || []).length) d.feed(1);
+      d.line('PREPARAR', { em: true, reverse: true });
+      for (const i of p.items) {
+        d.lines(wrap(`${i.q} x ${i.n}`, Math.floor(W / 2)), { em: true, dh: true });
+        if (i.note) d.lines(wrap('  >> ' + i.note), { em: true });
+      }
+      d.st();
+    }
+    d.hr();
+    d.line(`Cambio${p.ticket ? ' #' + p.ticket : ''} - ${p.by || ''}`, { align: 'center' });
+    return d.xmlBody();
+  }
+
   if (job.kind === 'precuenta') {
     head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
     d.line(`${at} - ${p.waiter || ''}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center' });
