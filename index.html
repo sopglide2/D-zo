@@ -472,6 +472,34 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .cx-tk td,.cx-tk th{padding:11px 8px}.cx-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
 @media(max-width:1000px){.cx-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.cx-meth li{grid-template-columns:12px 1fr auto auto;font-size:16px}.cx-meth small{display:none}.cx-form{grid-template-columns:1fr}.cx-form .seg{display:grid;grid-template-columns:1fr 1fr}.cx-form .btn{width:100%}}
+
+/* ===== Caja estilo banco ===== */
+.bk{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;margin:8px 0 26px;border-radius:26px;color:#fff;
+ background:radial-gradient(120% 140% at 0% 0%,#3a2f6b 0%,transparent 55%),radial-gradient(90% 120% at 100% 100%,#6b2bff 0%,transparent 60%),linear-gradient(135deg,#231d18,#4a4038);box-shadow:0 24px 50px -24px rgba(40,25,80,.55)}
+.bk::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px);pointer-events:none}
+.bk-main{padding:30px 32px;display:grid;align-content:center;gap:4px;position:relative;z-index:1}
+.bk-lab{font:600 12.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.bk-amt{font:700 clamp(42px,5.6vw,68px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.bk-sub{color:rgba(255,255,255,.7);font-size:14.5px}
+.bk-split{display:flex;gap:3px;height:6px;margin-top:22px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14)}.bk-split i{border-radius:999px;min-width:6px}
+.bk-acc{list-style:none;margin:0;padding:18px 28px;position:relative;z-index:1;border-left:1px solid rgba(255,255,255,.12);display:grid;align-content:center}
+.bk-acc li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}.bk-acc li:last-child{border-bottom:0}
+.bk-acc div{display:grid;gap:2px}.bk-acc div span{font-weight:600;font-size:16px}.bk-acc small{color:rgba(255,255,255,.62);font-size:12.5px;font-variant-numeric:tabular-nums}
+.bk-acc b{font:700 20px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.bk-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 20%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)}
+.bk-ic .i{width:22px;height:22px}
+.bk-ic.sm{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:none}.bk-ic.sm .i{width:20px;height:20px}
+.cx-cnt{font:700 13px Outfit,sans-serif;background:var(--ink);color:var(--bg);border-radius:999px;padding:2px 10px}
+.tx,.tp{list-style:none;margin:0;padding:0}
+.tx li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tx li div,.tp li div{display:grid;gap:2px;min-width:0}.tx b,.tp b{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx small,.tp small{color:var(--mut);font-size:12.5px}
+.tx strong{font:700 17px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.tp li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tp .cx-th{width:48px;height:48px;border-radius:14px}
+.tp-q{font:700 16px Outfit,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tp li.one .tp-q{background:var(--red);border-color:var(--red);color:#fff}
+.tp li.one .cx-th{box-shadow:0 0 0 2px var(--red)}
+@media(max-width:1000px){.bk{grid-template-columns:minmax(0,1fr)}.bk-acc{border-left:0;border-top:1px solid rgba(255,255,255,.12);padding:8px 24px 14px}.bk-main{padding:26px 24px 20px}}
 /* ===== Plano: terraza en L + salón adentro ===== */
 .plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
 .lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
@@ -1085,32 +1113,36 @@ function vCaja(){
   const d=sesData(),n=d.sl.length;
   const MC={efectivo:'#2f9e5b',tarjeta:'#6b2bff',qr:'#e0a826'};
   const bm=Object.keys(METHODS).map(k=>[k,+d.by[k]||0]),gt=bm.reduce((a,x)=>a+x[1],0);
-  const pr={};d.sl.forEach(x=>(x.lines||[]).forEach(l=>{pr[l.n]=(pr[l.n]||0)+(+l.q)}));
-  const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5),tmx=top.length?top[0][1]:1;
+  const pr={},rev={};d.sl.forEach(x=>(x.lines||[]).forEach(l=>{pr[l.n]=(pr[l.n]||0)+(+l.q);rev[l.n]=r2((rev[l.n]||0)+l.p*l.q)}));
+  const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const MI={efectivo:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',tarjeta:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',qr:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h6v-3"/></svg>'};
   const thumb=nm=>{const m=MENU.find(y=>y.n===nm);return m?`<span class="cx-th" style="background:${CATBG[m.c]}">${foodSVG(m)}</span>`:'<span class="cx-th"></span>'};
   const mvNet=d.mv.reduce((a,m)=>a+(m.type==='in'?1:-1)*m.amt,0);
   return`<div class="cj-head"><div><h2>Caja abierta</h2><span>Desde ${dt(S.session.opened)} · Fondo ${bs(d.fondo)}</span></div><button class="btn pri cj-close" data-act="cierre">Cerrar caja</button></div>
   ${openT.length?`<p class="warnb">${ICO.warn} ${openT.length} mesa${openT.length>1?'s':''} sin cobrar · ${bs(pend)}</p>`:''}
-  <div class="cx-grid">
-   <section class="cx-sec cx-tot" aria-label="Total cobrado">
-    <span class="cx-lab">Total cobrado</span>
-    <b class="cx-big">${bs(d.gross)}</b>
-    <span class="cx-sub">${n} cobro${n===1?'':'s'}</span>
-    <div class="cx-split" aria-hidden="true">${gt?bm.filter(x=>x[1]>0).map(([k,v])=>`<i style="flex:${v};background:${MC[k]}"></i>`).join(''):'<i style="flex:1"></i>'}</div>
-    <ul class="cx-meth">${bm.map(([k,v])=>`<li><i style="background:${MC[k]}"></i><span>${METHODS[k]}</span><em>${d.cnt[k]||0}</em><small>${gt?Math.round(v/gt*100):0}%</small><b>${bs(v)}</b></li>`).join('')}</ul>
-   </section>
-   <section class="cx-sec cx-top" aria-label="Más vendidos">
-    <h3 class="cx-h">Más vendidos</h3>
-    ${top.length?`<ol>${top.map(([nm,q],i)=>`<li><span class="cx-rk">${String(i+1).padStart(2,'0')}</span>${thumb(nm)}<div class="cx-pn"><span>${esc(nm)}</span><i><b style="width:${q/tmx*100}%"></b></i></div><b class="cx-q">${q}</b></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
-   </section>
-  </div>
+  <section class="bk" aria-label="Total del turno">
+   <div class="bk-main">
+    <span class="bk-lab">Total del turno</span>
+    <b class="bk-amt">${bs(d.gross)}</b>
+    <span class="bk-sub">${n} cobro${n===1?'':'s'} · desde ${hm(S.session.opened)}</span>
+    <div class="bk-split" aria-hidden="true">${gt?bm.filter(x=>x[1]>0).map(([k,v])=>`<i style="flex:${v};background:${MC[k]}"></i>`).join(''):''}</div>
+   </div>
+   <ul class="bk-acc">${bm.map(([k,v])=>`<li><span class="bk-ic" style="--c:${MC[k]}">${MI[k]}</span><div><span>${METHODS[k]}</span><small>${d.cnt[k]||0} cobro${(d.cnt[k]||0)===1?'':'s'} · ${gt?Math.round(v/gt*100):0}%</small></div><b>${bs(v)}</b></li>`).join('')}</ul>
+  </section>
   <section class="cx-sec cx-mv" aria-label="Movimientos de efectivo">
    <div class="cx-hrow"><h3 class="cx-h">Movimientos</h3>${d.mv.length?`<span class="cx-net ${mvNet>=0?'pos':'neg2'}">${mvNet>=0?'+':'−'}${bs(Math.abs(mvNet))}</span>`:''}</div>
    <div class="cx-form"><div class="seg" role="radiogroup" aria-label="Tipo"><button class="${ui.mvType!=='in'?'on':''}" data-act="mvtype" data-v="out">− Gasto</button><button class="${ui.mvType==='in'?'on':''}" data-act="mvtype" data-v="in">+ Ingreso</button></div>
     <input id="mamt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Bs" aria-label="Monto"><input id="mmot" placeholder="Motivo" maxlength="80" aria-label="Motivo"><button class="btn pri" data-act="mvadd">Registrar</button></div><p class="err" id="merr"></p>
    ${d.mv.length?`<ul class="cx-mvl">${d.mv.slice().reverse().map(m=>`<li class="${m.type==='in'?'in':'out'}"><span class="cx-mi">${m.type==='in'?'+':'−'}</span><div><span>${esc(m.motivo)}</span><small>${hm(m.t)}</small></div><b>${m.type==='in'?'+':'−'}${bs(m.amt)}</b><button class="cx-del" data-act="mvdel" data-id="${m.id}" aria-label="Quitar movimiento">${ICO.x}</button></li>`).join('')}</ul>`:''}
   </section>
-  <section class="cx-sec" aria-label="Cobros"><h3 class="cx-h">Cobros</h3>${n?`<div class="scroll"><table class="cx-tk"><thead><tr><th>N°</th><th>Hora</th><th>Mesa</th><th>Método</th><th class="n">Total</th></tr></thead><tbody>${d.sl.slice().reverse().map(x=>`<tr><td>${x.id}</td><td>${hm(x.t)}</td><td>${esc(x.table)}</td><td><i class="cx-dot" style="background:${MC[x.method]||'#999'}"></i>${METHODS[x.method]}</td><td class="n"><b>${bs(x.total)}</b></td></tr>`).join('')}</tbody></table></div>`:`<div class="cx-empty">—</div>`}</section>
+  <div class="cx-grid">
+   <section class="cx-sec" aria-label="Cobros"><div class="cx-hrow"><h3 class="cx-h">Cobros</h3><span class="cx-cnt">${n}</span></div>
+    ${n?`<ul class="tx">${d.sl.slice().reverse().map(x=>`<li><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${METHODS[x.method]}</small></div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
+   </section>
+   <section class="cx-sec" aria-label="Más vendidos"><div class="cx-hrow"><h3 class="cx-h">Más vendidos</h3></div>
+    ${top.length?`<ol class="tp">${top.map(([nm,q],i)=>`<li class="${i===0?'one':''}">${thumb(nm)}<div><b>${esc(nm)}</b><small>${bs(rev[nm]||0)}</small></div><span class="tp-q">×${q}</span></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
+   </section>
+  </div>
   ${histHTML()}${footHTML()}`;
 }
 function histHTML(){if(!S.closings.length)return'';return`<div class="panel"><h3>Cierres anteriores</h3><div class="scroll"><table><thead><tr><th>N°</th><th>Cierre</th><th class="n">Total cobrado</th><th class="n">Diferencia</th><th></th></tr></thead><tbody>${S.closings.slice().reverse().map(c=>`<tr><td>${c.id}</td><td>${dt(c.closed)}</td><td class="n">${bs(c.gross)}</td><td class="n"><b class="${Math.abs(c.diffTotal)<.005?'pos':c.diffTotal<0?'neg2':'warn2'}">${c.diffTotal>0?'+':''}${bs(c.diffTotal)}</b></td><td><button class="lnk" data-act="chist" data-id="${c.id}">Ver</button></td></tr>`).join('')}</tbody></table></div></div>`}
