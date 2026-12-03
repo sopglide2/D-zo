@@ -51,6 +51,19 @@ class Doc {
   xmlBody() { this.st().feed(2).raw('<cut type="feed"/>'); return this.x.join(''); }
 }
 
+function payPlan(d, v, tot) {
+  if (!v) return;
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch { v = { m: v }; } }
+  const N = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' };
+  d.lines(lr('Paga con', N[v.m] || v.m || ''), { em: true });
+  if (v.m === 'efectivo' && v.recv != null && v.recv !== '') {
+    d.lines(lr('Entrega', money(+v.recv)));
+    if (+v.recv > tot) d.lines(lr('Cambio', money(+v.recv - tot)), { em: true });
+  }
+  if (v.m === 'mixto' && v.split) for (const k of ['efectivo', 'qr', 'tarjeta']) if (+v.split[k] > 0) d.lines(lr('  ' + N[k], money(+v.split[k])));
+  d.st();
+}
+
 function head(d, title, p) {
   if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
   d.line('DOZO', { align: 'center', em: true, dw: true, dh: true });
@@ -134,7 +147,7 @@ export function renderJob(job, tz) {
         d.lines(lr('Servicio 10%', money(g.svc)));
         d.lines(lr('Total persona', money(g.total)), { em: true });
         d.st();
-        if (g.method) d.lines(lr('Paga con', ({ efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' })[g.method] || g.method), { em: true });
+        payPlan(d, g.method, +g.total);
         d.feed(1).line('NIT/CI: ____________ Nombre: ___________');
         d.hr();
       }
@@ -147,7 +160,7 @@ export function renderJob(job, tz) {
     d.lines(lr('Subtotal', money(p.sub)));
     d.lines(lr('Servicio 10%', money(p.svc)));
     d.lines(lr('TOTAL', money(p.total)), { em: true });
-    if (p.method) d.lines(lr('Paga con', ({ efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' })[p.method] || p.method));
+    payPlan(d, p.method, +p.total);
     d.st().hr();
     if (!(Array.isArray(p.seats) && p.seats.length)) {
       d.line('Datos para su factura:', { em: true }).st();
