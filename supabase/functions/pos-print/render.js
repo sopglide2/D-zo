@@ -82,6 +82,20 @@ export function renderJob(job, tz) {
 
   if (job.kind === 'cambio') {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+    if (p.moveFrom) {
+      if (d.logo) d.logo();
+      d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, reverse: true });
+      d.feed(1);
+      d.line(p.join ? '*** JUNTAR MESAS ***' : '*** CAMBIO DE MESA ***', { align: 'center', em: true, dw: true, dh: true });
+      d.feed(1);
+      d.line(`MESA ${p.moveFrom} > ${p.table}`, { align: 'center', em: true, dw: true, dh: true });
+      d.feed(1);
+      d.lines(wrap(p.join ? `Los pedidos de la mesa ${p.moveFrom} ahora son de la mesa ${p.table}.` : `Lo pendiente de la mesa ${p.moveFrom} se entrega en la mesa ${p.table}.`), { align: 'center' });
+      d.hr();
+      d.line(at, { align: 'center' });
+      d.line(`${p.waiter ? 'Mesero: ' + p.waiter + ' · ' : ''}${p.by || ''}`, { align: 'center' });
+      return d.xmlBody();
+    }
     d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, reverse: true });
     d.feed(1);
     d.line('*** CAMBIO ***', { align: 'center', em: true, dw: true, dh: true });
