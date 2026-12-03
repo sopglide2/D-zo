@@ -150,17 +150,33 @@ export function renderTicket(job, opts = {}) {
     head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
     d.line(`${at} - ${p.waiter || ''}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center' });
     d.hr();
-    for (const i of p.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
-    d.hr();
+    if (Array.isArray(p.seats) && p.seats.length) {
+      for (const g of p.seats) {
+        d.line(g.seat ? 'PERSONA ' + g.seat : 'SIN ASIGNAR', { em: true, reverse: true });
+        for (const i of g.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
+        d.lines(lr('Servicio 10%', money(g.svc)));
+        d.lines(lr('Total persona', money(g.total)), { em: true });
+        d.st();
+        d.feed(1).line('NIT/CI: ____________ Nombre: ___________');
+        d.hr();
+      }
+      d.line('TOTAL MESA', { em: true });
+      d.st();
+    } else {
+      for (const i of p.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
+      d.hr();
+    }
     d.lines(lr('Subtotal', money(p.sub)));
     d.lines(lr('Servicio 10%', money(p.svc)));
     d.lines(lr('TOTAL', money(p.total)), { em: true });
     d.st().hr();
-    d.line('Datos para su factura:', { em: true }).st();
-    d.feed(1).line('NIT / CI: ______________________________');
-    d.feed(1).line('Nombre o razon social:');
-    d.feed(1).line('________________________________________');
-    d.feed(1).line('Correo: ________________________________');
+    if (!(Array.isArray(p.seats) && p.seats.length)) {
+      d.line('Datos para su factura:', { em: true }).st();
+      d.feed(1).line('NIT / CI: ______________________________');
+      d.feed(1).line('Nombre o razon social:');
+      d.feed(1).line('________________________________________');
+      d.feed(1).line('Correo: ________________________________');
+    }
     d.feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
     return d.xmlBody();
   }

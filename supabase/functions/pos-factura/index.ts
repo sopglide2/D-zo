@@ -25,7 +25,8 @@ Deno.serve(async (req) => {
   const firstTry = !sale.invoice || sale.invoice.estado === 'ENVIANDO' && !sale.invoice.intentos;
 
   // productos de la cuenta (con su código interno)
-  const { data: items } = await db.from('pos_order_items').select('product_id,name,price,qty').eq('order_id', sale.order_id);
+  let { data: items } = await db.from('pos_order_items').select('product_id,name,price,qty').eq('paid_sale', sale.id);
+  if (!items || !items.length) ({ data: items } = await db.from('pos_order_items').select('product_id,name,price,qty').eq('order_id', sale.order_id));
   const grouped = new Map<string, { id: string; n: string; p: number; q: number }>();
   for (const i of items || []) {
     const k = `${i.product_id}|${i.price}`;
