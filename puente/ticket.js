@@ -50,6 +50,15 @@ class Doc {
   lines(arr, o) { if (o) this.st(o); arr.forEach((l) => this.text(l)); return this; }
   hr(ch = '-') { return this.line(ch.repeat(W), {}); }
   feed(n = 1) { return this.raw([ESC, 0x64, n]); }
+  qr(data, size = 6) {
+    const b = Buffer.from(String(data), 'ascii'), n = b.length + 3;
+    this.raw([ESC, 0x61, 1]);
+    this.raw([GS, 0x28, 0x6b, 4, 0, 0x31, 0x41, 0x32, 0]);
+    this.raw([GS, 0x28, 0x6b, 3, 0, 0x31, 0x43, size]);
+    this.raw([GS, 0x28, 0x6b, 3, 0, 0x31, 0x45, 0x31]);
+    this.raw([GS, 0x28, 0x6b, n & 0xff, n >> 8, 0x31, 0x50, 0x30]); this.b.push(b);
+    return this.raw([GS, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30, 0x0a]);
+  }
   // xmlBody: mismo nombre que en la Edge Function; aquí devuelve los bytes ESC/POS con corte de papel
   xmlBody() { this.st().feed(4).raw([GS, 0x56, 66, 0]); return Buffer.concat(this.b); }
 }
@@ -136,6 +145,69 @@ export function renderTicket(job, opts = {}) {
     // Mismo diseño que el comprobante en pantalla
     const c = p.customer || p.cust || {};
     const M = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR' };
+    const inv = p.invoice || {};
+    if (inv.cuf) {
+      const e = p.emisor || {}, doc = (c.nit && c.nit !== '0') ? c.nit + (c.comp ? '-' + c.comp : '') : '0';
+      if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+      d.line('D O Z O', { align: 'center', em: true, dw: true, dh: true });
+      if (e.razon && e.razon !== 'DŌZO') d.lines(wrap(e.razon), { align: 'center', em: true });
+      d.line('CASA MATRIZ', { align: 'center' });
+      d.line('No. Punto de Venta ' + (e.punto_venta ?? 0), { align: 'center' });
+      if (e.direccion) d.lines(wrap(e.direccion), { align: 'center' });
+      if (e.telefono) d.line('Telf. ' + e.telefono, { align: 'center' });
+      if (e.ciudad) d.line(e.ciudad, { align: 'center' });
+      d.hr();
+      d.line('FACTURA', { align: 'center', em: true, dw: true, dh: true });
+      d.line('CON DERECHO A CRÉDITO FISCAL', { align: 'center', em: true });
+      d.st({ align: 'center' });
+      if (e.nit) d.line('NIT: ' + e.nit);
+      d.line('FACTURA N°: ' + inv.numero, { em: true });
+      d.line('CÓD. AUTORIZACIÓN:', { align: 'center' });
+      d.lines(wrap(inv.cuf, W), { align: 'center' });
+      d.hr();
+      d.st();
+      d.lines(wrap('NOMBRE/RAZÓN SOCIAL: ' + (c.name || 'S/N')));
+      d.line('NIT/CI/CEX: ' + doc);
+      d.line('COD. CLIENTE: ' + doc);
+      d.line('FECHA DE EMISIÓN: ' + when(Date.parse(inv.fecha) || p.at));
+      d.line(`Mesa ${p.table_id || p.table || ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`);
+      d.hr();
+      d.line('DETALLE', { align: 'center', em: true });
+      d.st();
+      for (const l of p.lines || []) {
+        d.lines(wrap(l.n), { em: true }); d.st();
+        d.lines(lr(`${l.q} x ${money(l.p).replace('Bs ', '')} - 0,00`, money(l.p * l.q).replace('Bs ', '')));
+      }
+      if (+(p.svc ?? p.tip)) { d.lines(wrap('Servicio 10%'), { em: true }); d.st(); d.lines(lr(`1 x ${money(p.svc ?? p.tip).replace('Bs ', '')} - 0,00`, money(p.svc ?? p.tip).replace('Bs ', ''))); }
+      d.hr();
+      const sub = (+p.sub || 0) + (+(p.svc ?? p.tip) || 0);
+      d.lines(lr('SUBTOTAL Bs', money(sub).replace('Bs ', '')));
+      d.lines(lr('DESCUENTO Bs', money(p.disc).replace('Bs ', '')));
+      d.lines(lr('TOTAL Bs', money(p.total).replace('Bs ', '')), { em: true });
+      d.st();
+      d.lines(lr('MONTO GIFT CARD Bs', '0,00'));
+      d.lines(lr('MONTO A PAGAR Bs', money(p.total).replace('Bs ', '')), { em: true });
+      d.st();
+      d.lines(lr('IMPORTE BASE CRÉDITO FISCAL Bs', money(p.total).replace('Bs ', '')));
+      d.feed(1);
+      if (inv.literal) d.lines(wrap('Son: ' + inv.literal));
+      d.hr();
+      if (p.method === 'mixto' && p.split) {
+        for (const k of ['efectivo', 'qr', 'tarjeta']) if (+p.split[k] > 0) d.lines(lr(M[k] || k, money(p.split[k])));
+      } else d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
+      if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
+      d.hr();
+      d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY'), { align: 'center' });
+      d.feed(1);
+      d.lines(wrap('Ley N° 453: El proveedor debe brindar atención sin discriminación, con respeto, calidez y cordialidad a los usuarios y consumidores.'), { align: 'center' });
+      d.feed(1);
+      d.lines(wrap('"Este documento es la Representación Gráfica de un Documento Fiscal Digital emitido en una modalidad de facturación en línea"'), { align: 'center' });
+      const qrUrl = e.nit && p.qr_base ? `${p.qr_base}?nit=${e.nit}&cuf=${inv.cuf}&numero=${inv.numero}&t=2` : inv.url;
+      if (qrUrl && d.qr) { d.feed(1); d.qr(qrUrl); }
+      if (inv.env === 'sandbox') d.line('*** PRUEBA - SIN VALOR LEGAL ***', { align: 'center', em: true });
+      d.line('Gracias por su visita · Sistema PayPos', { align: 'center' });
+      return d.xmlBody();
+    }
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
     d.line('D O Z O', { align: 'center', em: true, dw: true, dh: true });
     d.line('Resto bar', { align: 'center' });
@@ -168,7 +240,7 @@ export function renderTicket(job, opts = {}) {
       if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
     }
     d.feed(1);
-    d.lines(wrap('Factura pendiente de emisión en SIAT' + (c.email ? ' · se enviará a ' + c.email : '')), { align: 'center' });
+    d.lines(wrap(inv.estado === 'ERROR' ? 'NOTA DE VENTA - Factura no emitida todavía. Se reintentará desde Caja.' : 'Factura pendiente de emisión en SIAT' + (c.email ? ' · se enviará a ' + c.email : '')), { align: 'center' });
     d.feed(1);
     d.line('Gracias por su visita · Sistema PayPos', { align: 'center' });
     return d.xmlBody();

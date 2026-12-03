@@ -529,6 +529,13 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .mv-b.in{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}.mv-b.in span{background:var(--ok)}
 @media(hover:hover) and (pointer:fine){.mv-b.out:hover{background:color-mix(in srgb,var(--alert) 7%,var(--card))}.mv-b.in:hover{background:color-mix(in srgb,var(--ok) 7%,var(--card))}}
 .mvm{width:min(440px,100%);display:grid;gap:16px}
+.dtp{display:flex;gap:6px}.dtp .chip{min-height:36px;padding:0 16px}
+.rinv .iv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;background:var(--bg)}
+.rinv .iv b{font-size:14px}.rinv .iv span{color:var(--mut)}.rinv .iv a{color:#6b2bff;font-weight:700;margin-left:auto}.rinv .iv em{font-style:normal;font-size:11px;font-weight:700;color:#b35a00;width:100%}
+.rinv .iv.ok{background:#eaf6ef}.rinv .iv.bad{background:#fdecea}.rinv .iv.bad .btn{margin-left:auto;min-height:36px}
+.rinv .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:#6b2bff;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.itag{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mut);border:0;vertical-align:1px}
+.itag.ok{background:#eaf6ef;color:#2f9e5b}.itag.bad{background:#fdecea;color:#c0392b;cursor:pointer}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap}.nb.chb{display:inline-flex;align-items:center;gap:5px}.nb.chb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .modal.small.ntm{width:min(480px,100%);gap:14px}
 .nt-h{display:flex;align-items:center;gap:12px}.nt-h .lthumb{width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}.nt-h .lthumb svg{width:100%;height:100%}.nt-h h2{font-size:20px!important;line-height:1.15}.nt-h span{color:var(--mut);font-size:13px;font-weight:600}
@@ -739,7 +746,7 @@ function applyMenu(prods){
   M=Object.fromEntries(MENU.map(m=>[m.id,m]));
   CATS=[...new Set(MENU.map(m=>m.c))];if(!CATS.includes(ui.cat))ui.cat=CATS[0]||'';
 }
-const mapSale=r=>({id:r.id,table:r.table_id,t:Date.parse(r.created_at),method:r.method,split:r.split||null,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice_status});
+const mapSale=r=>({id:r.id,table:r.table_id,t:Date.parse(r.created_at),method:r.method,split:r.split||null,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice||null});
 
 async function loadAll(guard){
   const g0=opGen;
@@ -1255,7 +1262,7 @@ function vCaja(){
   </section>
   <div class="cx-grid">
    <section class="cx-sec" aria-label="Cobros"><div class="cx-hrow"><h3 class="cx-h">Cobros</h3><span class="cx-cnt">${n}</span></div>
-    ${n?`<ul class="tx">${d.sl.slice().reverse().map(x=>`<li><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>METHODS[k]).join(' + '):METHODS[x.method]}</small></div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
+    ${n?`<ul class="tx">${d.sl.slice().reverse().map(x=>`<li><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>METHODS[k]).join(' + '):METHODS[x.method]}</small>${invTag(x)}</div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
    </section>
    <section class="cx-sec" aria-label="Más vendidos"><div class="cx-hrow"><h3 class="cx-h">Más vendidos</h3></div>
     ${top.length?`<ol class="tp">${top.map(([nm,q],i)=>`<li class="${i===0?'one':''}">${thumb(nm)}<div><b>${esc(nm)}</b><small>${bs(rev[nm]||0)}</small></div><span class="tp-q">×${q}</span></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
@@ -1478,7 +1485,8 @@ function renderPay(dir=0){
     m.innerHTML=payHead(t,2)+`<div class="pgrid two">
     <section class="fform"><h3>Datos para la factura</h3>
       <div class="sn"><button class="chip ${p.sn?'on':''}" data-act="psn">Sin datos (S/N)</button><span>Para clientes que no piden NIT</span></div>
-      <div class="frow"><label>NIT / CI<input id="fnit" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 1234567" ${p.sn?'disabled':''}></label><label class="sm">Compl.<input id="fcomp" autocomplete="off" value="${esc(p.comp)}" placeholder="1A" ${p.sn?'disabled':''}></label></div>
+      ${p.sn?'':`<div class="dtp"><button class="chip ${(p.dt||1)===1?'on':''}" data-act="pdt" data-v="1">CI</button><button class="chip ${p.dt===5?'on':''}" data-act="pdt" data-v="5">NIT</button></div>`}
+      <div class="frow"><label>${p.sn?'NIT / CI':(p.dt===5?'NIT':'CI')}<input id="fnit" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 1234567" ${p.sn?'disabled':''}></label><label class="sm">Compl.<input id="fcomp" autocomplete="off" value="${esc(p.comp)}" placeholder="1A" ${p.sn?'disabled':''}></label></div>
       <label>Nombre o razón social<input id="fname" autocomplete="off" value="${esc(p.name)}" placeholder="Ej. Juan Pérez" ${p.sn?'disabled':''}></label>
       <label>Correo (opcional, para enviar la factura)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label>
       ${p.method==='mixto'?mixHTML(c):p.method==='efectivo'?`<div class="cash"><label>Monto recibido (Bs)<input id="recv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(p.recv)}" placeholder="${bs(c.tot)}"></label><div class="seg">${[50,100,200].map(v=>`<button data-act="quick" data-v="${v}">Bs ${v}</button>`).join('')}<button data-act="quick" data-v="exact">Exacto</button></div><p>Cambio: <b class="chg" id="chg">—</b></p></div>`:p.method==='qr'?'<p class="hint">Muestra el QR del banco al cliente y confirma cuando veas el pago acreditado.</p>':'<p class="hint">Pasa la tarjeta por el POS bancario y confirma cuando se apruebe.</p>'}
@@ -1557,8 +1565,8 @@ function confirmPay(){
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},...(split?{p_split:split}:{})})
-      .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload()})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1)},...(split?{p_split:split}:{})})
+      .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
   }
@@ -1577,8 +1585,17 @@ function receiptHTML(s){
   <table><thead><tr><th>Cant.</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td>${l.q}</td><td>${esc(l.n)}</td><td class="n">${bs(l.p*l.q)}</td></tr>`).join('')}</tbody></table>
   <div class="rt"><div><span>Subtotal</span><span>${bs(s.sub)}</span></div>${s.disc?`<div><span>Descuento</span><span>−${bs(s.disc)}</span></div>`:''}<div><span>Servicio 10%</span><span>${bs(s.tip)}</span></div><div class="g"><span>TOTAL</span><span>${bs(s.total)}</span></div>
   ${s.method==='mixto'?MIXK.filter(k=>part(s,k)>0).map(k=>`<div><span>${METHODS[k]}</span><span>${bs(part(s,k))}</span></div>`).join('')+(s.change>0?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''):`<div><span>${METHODS[s.method]}</span><span>${bs(s.recv)}</span></div>${s.method==='efectivo'?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''}`}</div>
-  <p class="rf">Factura pendiente de emisión en SIAT${s.cust.email?' · se enviará a '+esc(s.cust.email):''}</p><p class="rf">Gracias por su visita · Sistema PayPos</p></div>`;
+  <div class="rinv" id="rinv">${invHTML(s)}</div><p class="rf">Gracias por su visita · Sistema PayPos</p></div>`;
 }
+function invHTML(s){const v=s.invoice;
+  if(!v||typeof v!=='object')return`<p class="rf">Factura pendiente de emisión en SIAT${s.cust&&s.cust.email?' · se enviará a '+esc(s.cust.email):''}</p>`;
+  if(v.cuf)return`<p class="iv ok"><b>Factura N° ${esc(v.numero)}</b><span>Cód. autorización ${esc(String(v.cuf).slice(0,12))}…</span>${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}${v.env==='sandbox'?'<em>Prueba · sin valor legal</em>':''}</p>`;
+  if(v.estado==='ERROR')return`<p class="iv bad"><b>Factura no emitida</b><span>${esc(v.error||'')}</span>${isCaja()?`<button class="btn sec" data-act="invretry" data-id="${s.id}">Reintentar</button>`:''}</p>`;
+  return'<p class="iv wait"><i class="spin"></i><b>Emitiendo factura…</b></p>'}
+function invTag(x){const v=x.invoice;if(!v||typeof v!=='object')return'';return v.cuf?`<em class="itag ok">F-${esc(v.numero)}</em>`:v.estado==='ERROR'?`<button class="itag bad" data-act="invretry" data-id="${x.id}">Sin factura · Reintentar</button>`:'<em class="itag">Facturando…</em>'}
+async function pollInv(id,n=0){if(!LIVE||n>20)return;await new Promise(r=>setTimeout(r,1500));let v=null;try{v=(await q(sb.from('pos_sales').select('invoice').eq('id',id)))[0]?.invoice}catch(e){}
+  const sl=S.sales.find(x=>x.id===id);if(sl&&v)sl.invoice=v;if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id&&v){ui.pay.sale.invoice=v;const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}
+  if(!v||v.estado==='ENVIANDO')return pollInv(id,n+1);if(ui.view==='caja')softRender()}
 function printReceipt(){
   const pr=$('#print');pr.innerHTML=$('#rcpt').outerHTML;
   try{window.print()}catch(e){}
@@ -1650,6 +1667,8 @@ document.addEventListener('click',e=>{
   if(a==='pdopen'){ui.pay.discOpen=true;ui.pay.focusDisc=true;renderPay();return}
   if(a==='pdclear'){Object.assign(ui.pay,{disc:0,discOpen:false});renderPay();return}
   if(a==='pstep'){if(b.dataset.v==='2')toStep2();else{ui.pay.step=1;renderPay(-1)}return}
+  if(a==='pdt'&&ui.pay){ui.pay.dt=+b.dataset.v;renderPay();return}
+  if(a==='invretry'){const id=+b.dataset.id;b.disabled=true;rpc('pos_invoice_retry',{p_pin:ui.user.token,p_sale:id}).then(()=>{const sl=S.sales.find(x=>x.id===id);if(sl)sl.invoice={estado:'ENVIANDO'};if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id){ui.pay.sale.invoice={estado:'ENVIANDO'};const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}if(ui.view==='caja')softRender();toast('Reintentando factura…');pollInv(id)}).catch(e=>{b.disabled=false;toast(e.message||'No se pudo reintentar')});return}
   if(a==='psn'){ui.pay.sn=!ui.pay.sn;renderPay();return}
   if(a==='pprint'){printReceipt();return}
   if(a==='pdone'){closePay();return}

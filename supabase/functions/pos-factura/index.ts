@@ -1,0 +1,103 @@
+// Edge Function "pos-factura": emite la factura SIAT de una venta a través de factura.bo
+// La llama la base de datos (pg_net) al cobrar, o desde Caja con "Reintentar".
+// La API Key vive en pos_secrets (solo servidor). Es idempotente: si la venta ya tiene CUF, no vuelve a facturar.
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
+const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  auth: { persistSession: false },
+});
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+Deno.serve(async (req) => {
+  let saleId = 0, dry = false;
+  try { const b = await req.json(); saleId = Number(b.sale) || 0; dry = b.dry === true; } catch { /* */ }
+  if (!saleId) return json({ ok: false, error: 'venta no indicada' }, 400);
+
+  const { data: sale, error: e0 } = await db.from('pos_sales').select('*').eq('id', saleId).maybeSingle();
+  if (!sale) return json({ ok: false, error: 'venta no encontrada', detalle: e0?.message || null }, 404);
+  if (sale.invoice?.cuf && !dry) return json({ ok: true, invoice: sale.invoice });
+  if (Date.now() - Date.parse(sale.created_at) > 3 * 24 * 3600e3) return json({ ok: false, error: 'venta antigua' }, 400);
+
+  const { data: cfgRow } = await db.from('pos_config').select('v').eq('k', 'factura').single();
+  const cfg = cfgRow?.v || {};
+  const { data: keyRow } = await db.from('pos_secrets').select('v').eq('k', 'facturabo_key').single();
+  const firstTry = !sale.invoice || sale.invoice.estado === 'ENVIANDO' && !sale.invoice.intentos;
+
+  // productos de la cuenta (con su código interno)
+  const { data: items } = await db.from('pos_order_items').select('product_id,name,price,qty').eq('order_id', sale.order_id);
+  const grouped = new Map<string, { id: string; n: string; p: number; q: number }>();
+  for (const i of items || []) {
+    const k = `${i.product_id}|${i.price}`;
+    const g = grouped.get(k) || { id: i.product_id, n: i.name, p: +i.price, q: 0 };
+    g.q += +i.qty; grouped.set(k, g);
+  }
+  const lines = [...grouped.values()].filter((g) => g.q > 0);
+
+  // método de pago SIAT
+  const parts = sale.method === 'mixto'
+    ? ['efectivo', 'tarjeta', 'qr'].filter((k) => +(sale.split?.[k] || 0) > 0)
+    : [sale.method];
+  const mp = cfg.mp?.[parts.join('+')] ?? 5;
+
+  const c = sale.customer || {};
+  const doc = String(c.nit || '0').trim() || '0';
+  const sn = doc === '0' || !c.name || c.name === 'S/N';
+  const body: Record<string, unknown> = {
+    emisor: { sucursal: cfg.emisor?.sucursal ?? 0, punto_venta: cfg.emisor?.punto_venta ?? 0, actividad_economica: String(cfg.actividad) },
+    cliente: {
+      tipo_documento: sn ? 1 : (+c.tipo || 1),
+      numero_documento: sn ? '0' : doc,
+      ...(c.comp ? { complemento: String(c.comp) } : {}),
+      razon_social: sn ? 'S/N' : String(c.name),
+      ...(c.email ? { correo: String(c.email) } : {}),
+    },
+    metodo_pago: mp,
+    descuento_adicional: r2(+sale.disc || 0),
+    ...(parts.includes('tarjeta') ? { numero_tarjeta: '0000****0000' } : {}),
+    ...(+c.tipo === 5 && !sn ? { codigo_excepcion: 1 } : {}),
+    items: [
+      ...lines.map((l) => ({
+        codigo_producto: l.id, codigo_sin: Number(cfg.codigo_sin), descripcion: l.n,
+        cantidad: l.q, unidad_medida: Number(cfg.unidad || 57), precio_unitario: r2(l.p),
+      })),
+      ...(+sale.svc > 0 ? [{
+        codigo_producto: 'SERVICIO', codigo_sin: Number(cfg.codigo_sin), descripcion: 'Servicio 10%',
+        cantidad: 1, unidad_medida: Number(cfg.unidad_servicio || 58), precio_unitario: r2(+sale.svc),
+      }] : []),
+    ],
+  };
+
+  let invoice: Record<string, unknown>;
+  try {
+    if (!keyRow?.v) throw new Error('Falta la API Key de factura.bo');
+    const res = await fetch(`${cfg.api || 'https://apisandbox.factura.bo'}/v1/facturas`, {
+      method: 'POST',
+      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}${dry ? '-prueba-' + Date.now() : ''}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(25000),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok || !out.datos?.cuf) {
+      const msg = out?.error?.mensaje || out?.error?.message || (typeof out?.error === 'string' ? out.error : '') || `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    const d = out.datos;
+    invoice = {
+      estado: d.estado, cuf: d.cuf, numero: d.numero_factura, fecha: d.fecha_emision, literal: d.monto_literal,
+      url: d.url_publica, total: d.monto_total, env: cfg.env || 'sandbox',
+    };
+  } catch (e) {
+    invoice = { estado: 'ERROR', error: String((e as Error).message || e).slice(0, 300), intentos: (+(sale.invoice?.intentos) || 0) + 1, at: Date.now() };
+  }
+
+  if (dry) return json({ ok: !!invoice.cuf, invoice, body });
+  await db.from('pos_sales').update({ invoice }).eq('id', sale.id);
+
+  // papel en caja: con factura si salió; si falló, la nota de venta solo la primera vez
+  if (invoice.cuf || firstTry) {
+    const payload = { ...sale, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
+    await db.from('pos_print_jobs').insert({ target: 'caja', kind: 'factura', payload });
+  }
+  return json({ ok: !!invoice.cuf, invoice });
+});
