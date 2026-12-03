@@ -157,6 +157,7 @@ export function renderTicket(job, opts = {}) {
         d.lines(lr('Servicio 10%', money(g.svc)));
         d.lines(lr('Total persona', money(g.total)), { em: true });
         d.st();
+        if (g.method) d.lines(lr('Paga con', ({ efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' })[g.method] || g.method), { em: true });
         d.feed(1).line('NIT/CI: ____________ Nombre: ___________');
         d.hr();
       }
@@ -169,6 +170,7 @@ export function renderTicket(job, opts = {}) {
     d.lines(lr('Subtotal', money(p.sub)));
     d.lines(lr('Servicio 10%', money(p.svc)));
     d.lines(lr('TOTAL', money(p.total)), { em: true });
+    if (p.method) d.lines(lr('Paga con', ({ efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' })[p.method] || p.method));
     d.st().hr();
     if (!(Array.isArray(p.seats) && p.seats.length)) {
       d.line('Datos para su factura:', { em: true }).st();
