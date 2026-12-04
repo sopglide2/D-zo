@@ -42,6 +42,16 @@ const ESC = 0x1b, GS = 0x1d;
 // Logo oficial DŌZO en mapa de bits (416 x 110 px, 1 bit)
 const LOGO_W = 416, LOGO_H = 110;
 const LOGO = Buffer.from('AAAAAAAAAAAAAAAAAAAH//////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////////gAAAAAAAAAAAAAAA//+AAAAAAAP//////////////gAAAAAAAP///gAAAAAD//////////+AAAAAAAAAAAAAH////AAAAAAD//////////////+AAAAAAA/////wAAAAA////////////AAAAAAAAAAAAf////+AAAAAA///////////////wAAAAAD//////gAAAAP///////////+AAAAAAAAAAA//////8AAAAAP//////////////+AAAAAD///n///AAAAD/////AAAB///8AAAAAAAAAA//4AB//wAAAAD/////////gAAB//wAAAAH//gAAf/8AAAA////wAAAAA///wAAAAAAAAA//gAAB//AAAAA///////+AAAAAD/8AAAAH//AAAB//wAAAP///gAAAAAB///gAAAAAAAA//gAAAH/8AAAAP//////AAAAAAAf/AAAAH/+AAAAD//AAAD///gAAAAAAH//8AAAAAAAA//AAAAAf/wAAAD/////wAAAAAAAD/4AAAD/+AAAAAf/4AAA///wAAAAAAAf//wAAAAAAA//gAAAAD/+AAAA////4AAAAAAAAA/+AAAD//AAAAAB//gAAP//4AAAAAAAB///AAAAAAAf/gAAAAAP/4AAAP//+AAAAAAAAAAP/gAAB//AAAAAAP/8AAD//8AAAAAAAAP//4AAAAAAf/wAAAAAB//AAAD//wAAAAAAAAAAD/wAAB//gAAAAAA//gAA//+AAAAAAAAA///AAAAAAP/wAAAAAAP/4AAA/+AAAAAAAAAAAA/8AAA//gAAAAAAH/+AAP//gAAAAAAAAH//8AAAAAH/4AAAAAAB//gAAPwAAAAAAAAAAAAP/AAAf/wAAAAAAA//wAD//4AAAAAAAAA///gAAAAD/8AAAAAAAP/8AACAAAAAAAAAAAAAH/wAAP/4AAAAAAAP/+AA//+AAAAAAAAAH//8AAAAB/+AAAAAAAB//gAAAAAAAAAAAAAAAD/8AAH/8AAAAAAAB//wAP//gAAAAAAAAA///gAAAA//AAAAAAAAP/8AAAAAAAAAAAAAAAA/+AAD/+AAAAAAAAP/+AD//4AAAAAAAAAH//4AAAAf/gAAAAAAAD//gAAAAAAAAAAAAAAAf/gAB//gAAAAAAAB//wA//+AAAAAAAAAA///AAAAP/4AAAAAAAAf/8AAAAAAAAAAAAAAAf/wAA//wAAAAAAAAf/8AP//gAAAAAAAAAH//4AAAH/8AAAAAAAAD//AAAAAAAAAAAAAAAP/8AAf/4AAAAAAAAD//gD//4AAAAAAAAAB///AAAD/+AAAAAAAAA//4AAAAAAAAAAAAAAH/+AAP/8AAAAAAAAAf/8A//8AAAAAAAAAAP//4AAB//gAAAAAAAAH//AAAAAAAAAAAAAAH//AAH//AAAAAAAAAH//gP//AAAAAAAAAAB//+AAA//wAAAAAAAAA//4AAAAAAAAAAAAAD//wAB//gAAAAAAAAA//4D//wAAAAAAAAAAf//wAAP/4AAAAAAAAAP/+AAAAAAAAAAAAAD//4AA//4AAAAAAAAAP//A//8AAAAAAAAAAD//8AAH/+AAAAAAAAAB//wAAAAAAAAAAAAD//8AAf/8AAAAAAAAAB//wP//AAAAAAAAAAA///gAD//AAAAAAAAAAf/8AAAAAAAAAAAAD//+AAH//AAAAAAAAAAf/+D//wAAAAAAAAAAH//4AA//wAAAAAAAAAH//gAAAAAAAAAAAD///AAD//gAAAAAAAAAH//g//8AAAAAAAAAAB///AAf/4AAAAAAAAAA//4AAAAAAAAAAAD///gAA//4AAAAAAAAAA//8P//AAAAAAAAAAAP//wAH/+AAAAAAAAAAP//AAAAAAAAAAAD///wAAf/8AAAAAAAAAAP//D//wAAAAAAAAAAD//+AD//gAAAAAAAAAD//wAAAAAAAAAAH///4AAH//AAAAAAAAAAD//4//8AAAAAAAAAAA///gA//wAAAAAAAAAAf/+AAAAAAAAAAH///4AAD//wAAAAAAAAAAf/+P//AAAAAAAAAAAH//4Af/8AAAAAAAAAAH//gAAAAAAAAAP///8AAA//4AAAAAAAAAAH//z//wAAAAAAAAAAB///AH//AAAAAAAAAAB//4AAAAAAAAAP///+AAAf/+AAAAAAAAAAB//8//8AAAAAAAAAAAf//wD//gAAAAAAAAAAP//AAAAAAAAAf///+AAAH//gAAAAAAAAAAf//P//AAAAAAAAAAAD//8A//4AAAAAAAAAAD//wAAAAAAAA////+AAAD//4AAAAAAAAAAH//z//wAAAAAAAAAAA///gf/+AAAAAAAAAAA//8AAAAAAAA/////AAAA//8AAAAAAAAAAA//+//8AAAAAAAAAAAP//4H//gAAAAAAAAAAP//gAAAAAAB/////AAAAP//AAAAAAAAAAAP//v//AAAAAAAAAAAB//+B//4AAAAAAAAAAD//4AAAAAAB/////AAAAH//wAAAAAAAAAAD//7//wAAAAAAAAAAAf//g//8AAAAAAAAAAA//+AAAAAAD/////AAAAB//8AAAAAAAAAAA//+//8AAAAAAAAAAAH//4P//AAAAAAAAAAAH//gAAAAAH/////AAAAAf//AAAAAAAAAAAP//v//AAAAAAAAAAAB///D//wAAAAAAAAAAB//4AAAAAH/////AAAAAH//wAAAAAAAAAAD/////wAAAAAAAAAAAf//w//8AAAAAAAAAAAf//AAAAAP/////AAAAAB//8AAAAAAAAAAA/////8AAAAAAAAAAAH//8f//AAAAAAAAAAAH//wAAAAP////+AAAAAA//+AAAAAAAAAAAH/////AAAAAAAAAAAB///H//wAAAAAAAAAAB//8AAAAP////+AAAAAAP//gAAAAAAAAAAB/////wAAAAAAAAAAAP//x//8AAAAAAAAAAAf//AAAAP////8AAAAAAD//4AAAAAAAAAAAf////8AAAAAAAAAAAD//8f//AAAAAAAAAAAH//wAAAP////8AAAAAAA//+AAAAAAAAAAAH/////AAAAAAAAAAAA///H//wAAAAAAAAAAB//8AAAP////4AAAAAAAP//gAAAAAAAAAAB/////wAAAAAAAAAAAP//x//8AAAAAAAAAAAf//AAAP////4AAAAAAAD//4AAAAAAAAAAAf////8AAAAAAAAAAAD//8f/+AAAAAAAAAAAH//wAAH////wAAAAAAAA//+AAAAAAAAAAAH/////AAAAAAAAAAAA///P//wAAAAAAAAAAB//8AAH////gAAAAAAAAP//gAAAAAAAAAAB/////wAAAAAAAAAAAP//z//4AAAAAAAAAAAf//AAD////gAAAAAAAAD//4AAAAAAAAAAAf////8AAAAAAAAAAAD//8//+AAAAAAAAAAAH//wAD////AAAAAAAAAA//+AAAAAAAAAAAH/////AAAAAAAAAAAA///P//wAAAAAAAAAAB//8AB///+AAAAAAAAAAP//gAAAAAAAAAAB/////wAAAAAAAAAAAP//z//8AAAAAAAAAAAf//AA///+AAAAAB/8AAD//4AAAAAAAAAAAf////8AAAAAAAAAAAD//8f//AAAAAAAAAAAH//wAf//+AAAAAD//4AA//+AAAAAAAAAAAH/////AAAAAAAAAAAA///H//wAAAAAAAAAAB//8AP//8AAAAAH///gAP//wAAAAAAAAAAD/////wAAAAAAAAAAAP//x//8AAAAAAAAAAAf//AH//8AAAAAH///+AD//8AAAAAAAAAAA//+//8AAAAAAAAAAAD//8f//AAAAAAAAAAAH//wD//8AAAAAH////wA///AAAAAAAAAAAP//v//AAAAAAAAAAAA//+H//wAAAAAAAAAAB//4B//8AAAAAD////+AP//wAAAAAAAAAAD//7//wAAAAAAAAAAAf//h//8AAAAAAAAAAAf/+Af/8AAAAAD///P/wD//8AAAAAAAAAAA//+//8AAAAAAAAAAAH//4f//AAAAAAAAAAAH//gP/+AAAAAB//4AP+Af//AAAAAAAAAAAP//v//AAAAAAAAAAAB//+H//wAAAAAAAAAAD//4D/+AAAAAB//4AA/wH//wAAAAAAAAAAD//z//wAAAAAAAAAAAf//g//+AAAAAAAAAAA//+B//AAAAAA//4AAH+B//+AAAAAAAAAAA//8//8AAAAAAAAAAAH//wP//gAAAAAAAAAAP//A//AAAAAAf/8AAAfwf//gAAAAAAAAAAf//P//AAAAAAAAAAAB//8D//4AAAAAAAAAAD//wP/gAAAAAf/+AAAD8H//4AAAAAAAAAAH//z//wAAAAAAAAAAA///A//+AAAAAAAAAAA//8H/wAAAAAP/+AAAAfg//+AAAAAAAAAAB//4//8AAAAAAAAAAAP//wH//wAAAAAAAAAAf/+B/4AAAAAH//AAAAH4P//wAAAAAAAAAAf/+P//AAAAAAAAAAAD//4B//8AAAAAAAAAAH//gf8AAAAAD//gAAAA/D//8AAAAAAAAAAH//j//wAAAAAAAAAAB//+Af//AAAAAAAAAAB//4P+AAAAAB//wAAAAHwf//AAAAAAAAAAD//w//8AAAAAAAAAAAf//AD//4AAAAAAAAAAf/8D/gAAAAA//4AAAAB+H//4AAAAAAAAAA//8P//AAAAAAAAAAAH//wA//+AAAAAAAAAAP//A/wAAAAA//8AAAAAPg//+AAAAAAAAAAP//D//wAAAAAAAAAAD//8AH//gAAAAAAAAAD//gP4AAAAAf/+AAAAAD4P//gAAAAAAAAAH//gf/8AAAAAAAAAAA//+AB//8AAAAAAAAAA//4H+AAAAAP//AAAAAA/B//8AAAAAAAAAB//4H//AAAAAAAAAAAP//gAP//AAAAAAAAAAf/8B/AAAAAH//wAAAAAPwf//AAAAAAAAAAf/8B//wAAAAAAAAAAH//wAD//4AAAAAAAAAH//AfwAAAAD//4AAAAAD8D//wAAAAAAAAAP//Af/+AAAAAAAAAAB//4AAf/+AAAAAAAAAD//gH8AAAAB//8AAAAAAfA//+AAAAAAAAAD//gH//gAAAAAAAAAA//+AAH//gAAAAAAAAA//4B+AAAAA//+AAAAAAHwH//gAAAAAAAAB//wA//4AAAAAAAAAAf//AAA//8AAAAAAAAAP/8AfgAAAAf//AAAAAAB8A//8AAAAAAAAAf/8AP/+AAAAAAAAAAH//wAAH//gAAAAAAAAH/+AH4AAAAf//gAAAAAA/gP//gAAAAAAAAP/+AD//gAAAAAAAAAD//4AAA//4AAAAAAAAD//gB+AAAAP//wAAAAAAP4B//4AAAAAAAAD//gAf/8AAAAAAAAAA//8AAAP//AAAAAAAAA//wAfgAAAH//4AAAAAAD+AP//AAAAAAAAB//wAH//AAAAAAAAAAf/+AAAB//wAAAAAAAAf/4AH4AAAD//8AAAAAAA/gB//wAAAAAAAAf/4AA//4AAAAAAAAAP//AAAAP/+AAAAAAAAH/+AB+AAAB//+AAAAAAAP4AP/+AAAAAAAAP/8AAP/+AAAAAAAAAH//wAAAB//wAAAAAAAD//AAPgAAA///AAAAAAAH+AD//wAAAAAAAH/+AAB//wAAAAAAAAD//4AAAAP/+AAAAAAAB//gAD4AAA///gAAAAAAB/gAf/+AAAAAAAB//gAAP/+AAAAAAAAB//8AAAAB//wAAAAAAA//wAA/AAAf//4AAAAAAA/4AD//wAAAAAAA//wAAB//gAAAAAAAA//+AAAAAP/8AAAAAAAf/4AAPwAAP//8AAAAAAAP8AAP/8AAAAAAAf/4AAAP/8AAAAAAAAf/+AAAAAB//wAAAAAAH/8AAB+AAP//+AAAAAAAH/AAB//gAAAAAAP/8AAAB//gAAAAAAAP//AAAAAAP/+AAAAAAD/+AAAfwAP///AAAAAAAB/wAAP/+AAAAAAH/+AAAAP/8AAAAAAAH//gAAAAAB//wAAAAAD//AAAD+AP///AAAAAAAA/8AAB//wAAAAAD/+AAAAB//wAAAAAAH//gAAAAAAH/+AAAAAB//AAAA/8f///gAAAAAAAf/AAAH/+AAAAAB//AAAAAP/+AAAAAAH//wAAAAAAA//4AAAAA//gAAAH/////wAAAAAAAP/wAAA//wAAAAA//gAAAAA//4AAAAAH//wAAAAAAAD//AAAAA//wAAAB/////4AAAAAAAH/4AAAD//AAAAA//gAAAAAH//gAAAAH//wAAAAAAAAf/8AAAAf/wAAAAP////8AAAAAAAD/+AAAAf/8AAAA//wAAAAAAf//AAAAP//wAAAAAAAAB//wAAA//wAAAAB////8AAAAAAAB//gAAAB//wAAA//wAAAAAAB//+AAAf//wAAAAAAAAAH//wAB//wAAAAAP///+AAAAAAAA//wAAAAH//wAB//wAAAAAAAH///7////wAAAAAAAAAAf//+f//wAAAAAB///+AAAAAAAAf/8AAAAAf//8f//wAAAAAAAAP///////gAAAAAAAAAAA//////wAAAAAAH///AAAAAAAAP//AAAAAA//////wAAAAAAAAAf/////+AAAAAAAAAAAAB/////gAAAAAAAf/+AAAAAAAAP//gAAAAAB/////gAAAAAAAAAAf////4AAAAAAAAAAAAAD////AAAAAAAAA/8AAAAAAAAD//4AAAAAAD////AAAAAAAAAAAAP//8AAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//4AAAAAAA=', 'base64');
+// Logo reducido a la mitad (208 x 55 px) para que no salga gigante
+const LOGO_S = (() => {
+  const w = LOGO_W / 2, h = Math.floor(LOGO_H / 2), xb = w / 8, out = Buffer.alloc(xb * h), sx = LOGO_W / 8;
+  const px = (x, y) => (LOGO[y * sx + (x >> 3)] >> (7 - (x & 7))) & 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const on = px(2 * x, 2 * y) + px(2 * x + 1, 2 * y) + px(2 * x, 2 * y + 1) + px(2 * x + 1, 2 * y + 1) >= 2;
+    if (on) out[y * xb + (x >> 3)] |= 0x80 >> (x & 7);
+  }
+  return { w, h, b: out };
+})();
 class Doc {
   constructor() { this.b = [Buffer.from([ESC, 0x40])]; if (ACC) this.raw([ESC, 0x74, 16]); }
   raw(a) { this.b.push(Buffer.from(a)); return this; }
@@ -54,8 +64,8 @@ class Doc {
   hr(ch = '-') { return this.line(ch.repeat(W), {}); }
   feed(n = 1) { return this.raw([ESC, 0x64, n]); }
   logo() {
-    const xb = LOGO_W / 8;
-    this.raw([ESC, 0x61, 1, GS, 0x76, 0x30, 0, xb & 0xff, xb >> 8, LOGO_H & 0xff, LOGO_H >> 8]); this.b.push(LOGO);
+    const L = LOGO_S, xb = L.w / 8;
+    this.raw([ESC, 0x61, 1, GS, 0x76, 0x30, 0, xb & 0xff, xb >> 8, L.h & 0xff, L.h >> 8]); this.b.push(L.b);
     return this.raw([0x0a]);
   }
   qr(data, size = 6) {
@@ -163,32 +173,26 @@ export function renderTicket(job, opts = {}) {
     const seats = Array.isArray(p.seats) ? p.seats.filter((g) => (g.items || []).length) : [];
     const who = [at, p.waiter, p.pax ? p.pax + ' pers.' : ''].filter(Boolean).join(' - ');
     if (seats.length) {
-      // Un papel por persona, cada uno con su corte
+      // Todo en un solo papel: una sección por persona y el resumen general al final
       const n = seats.filter((g) => g.seat).length;
-      seats.forEach((g) => {
-        head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
-        d.line(g.seat ? `PERSONA ${g.seat}${n > 1 ? ' DE ' + n : ''}` : 'SIN ASIGNAR', { align: 'center', em: true, reverse: true, dw: true });
-        d.st({ align: 'center' }).line(who);
-        d.hr();
+      const N = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' };
+      head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
+      d.st({ align: 'center' }).line(who);
+      d.hr('=');
+      seats.forEach((g, k) => {
+        if (k) d.st().line('- '.repeat(W / 2));
+        d.line(g.seat ? `PERSONA ${g.seat}${n > 1 ? ' DE ' + n : ''}` : 'SIN ASIGNAR', { align: 'center', em: true, reverse: true });
+        d.st();
         for (const i of g.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
-        d.hr();
-        d.lines(lr('Subtotal', money(g.sub)));
         d.lines(lr('Servicio 10%', money(g.svc)));
-        d.lines(lr('TOTAL', money(g.total)), { em: true, dh: true });
+        d.lines(lr('Total persona ' + (g.seat || ''), money(g.total)), { em: true });
         d.st();
         payPlan(d, g.method, +g.total);
-        d.hr();
-        d.line('Datos para su factura:', { em: true }).st();
-        d.feed(1).line('NIT / CI: ______________________________');
-        d.feed(1).line('Nombre: ________________________________');
-        d.feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
-        d.st().feed(4).raw([0x1d, 0x56, 66, 0]);
+        d.feed(1).line('NIT/CI: ____________ Nombre: ___________');
       });
-      // Resumen de la mesa para el mesero / caja
-      head(d, 'RESUMEN - MESA ' + (p.table || ''), p);
-      d.st({ align: 'center' }).line(who);
-      d.hr();
-      const N = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' };
+      d.hr('=');
+      d.line('RESUMEN GENERAL', { align: 'center', em: true, reverse: true });
+      d.st();
       for (const g of seats) {
         let v = g.method; if (typeof v === 'string') { try { v = JSON.parse(v); } catch { v = { m: v }; } }
         d.lines(lr(`${g.seat ? 'Persona ' + g.seat : 'Sin asignar'}${v && v.m ? ' - ' + (N[v.m] || v.m) : ''}`, money(g.total)), {});
@@ -196,8 +200,9 @@ export function renderTicket(job, opts = {}) {
       d.hr();
       d.lines(lr('Subtotal', money(p.sub)));
       d.lines(lr('Servicio 10%', money(p.svc)));
-      d.lines(lr('TOTAL MESA', money(p.total)), { em: true });
-      d.st().feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
+      d.lines(lr('TOTAL MESA', money(p.total)), { em: true, dh: true });
+      d.st().hr();
+      d.feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
       return d.xmlBody();
     }
     head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
