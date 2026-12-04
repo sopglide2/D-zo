@@ -87,7 +87,7 @@ main{padding:26px clamp(16px,2.6vw,34px) 40px;max-width:1300px;width:100%;margin
 .who{display:flex!important;align-items:center;gap:10px;margin:0!important}
 .av{width:34px;height:34px;border-radius:50%;background:#6b2bff;color:#fff;display:grid;place-items:center;font:700 15px Outfit,sans-serif;flex:none}
 .wn{display:grid;min-width:0;flex:1;line-height:1.25}.wn b{color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wn small{font-size:12px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wact{display:grid;grid-template-columns:42px 1fr;gap:8px}.ib.ik{padding:0}.ib.ik svg{width:19px;height:19px}.ib{height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 8px;font:500 12.5px Inter,sans-serif;white-space:nowrap}@media(hover:hover) and (pointer:fine){.ib:hover{background:rgba(255,255,255,.16);color:#fff}}
+.wact{display:grid;grid-template-columns:42px 42px 1fr;gap:8px}.wact .ib[data-act=reload]{padding:0}.wact .ib[data-act=reload] svg{width:18px;height:18px}.ib.ik{padding:0}.ib.ik svg{width:19px;height:19px}.ib{height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 8px;font:500 12.5px Inter,sans-serif;white-space:nowrap}@media(hover:hover) and (pointer:fine){.ib:hover{background:rgba(255,255,255,.16);color:#fff}}
 .ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .side .byline{margin:0;padding:10px 0 0;border:0;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;opacity:.85}
 .side .byline .pbrand b{font-size:14px}.side .byline .plogo{width:18px;height:18px}
@@ -581,6 +581,14 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .pm-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pm-b.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.planm .btn{min-height:52px}
 .modal.small.seatm{width:min(460px,100%);gap:14px}.seat-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
 .seat-b{display:grid;gap:2px;justify-items:center;padding:12px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);font:inherit}.seat-b b{font-family:Outfit;font-size:22px}.seat-b small{font-size:11.5px;color:var(--mut);font-weight:600}.seat-b.on{border-color:#6b2bff;background:#f1ebff;box-shadow:0 0 0 1.5px #6b2bff}
+.pcards{display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:0;padding:2px}
+.pcard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}
+.pcard.on{border-color:#6b2bff;box-shadow:0 0 0 3px rgba(107,43,255,.15)}
+.pc-h{display:flex;align-items:center;gap:8px;margin:0 0 6px}.pc-h b{font:600 16px Outfit,Inter,sans-serif}.pc-h strong{margin-left:auto;font:700 17px Outfit,Inter,sans-serif}
+.pc-tag{background:#6b2bff;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px}
+.pcard ul{list-style:none;margin:0;padding:0}.pcard li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0;border:0}.pcard li em{font-style:normal;white-space:nowrap}.pcard li.pc-s{color:var(--mut);font-size:13px;border-top:1px dashed var(--line);margin-top:4px;padding-top:5px}
+.pc-p{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;color:var(--mut)}.pc-p b{color:var(--ink)}
+.pall{margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1.5px dashed var(--line);background:none;font:600 14px Inter,sans-serif;color:var(--mut)}.pall.on{border-style:solid;border-color:#6b2bff;color:#6b2bff}
 .pseat{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}.pseat::-webkit-scrollbar{display:none}.pseat .chip{flex:none;display:grid;gap:0;line-height:1.15;padding:6px 14px;min-height:46px;text-align:left}.pseat .chip small{font-size:11.5px;opacity:.75}
 .mvt{display:inline-flex;align-items:center;gap:6px;align-self:end;min-height:48px;padding:0 14px;flex:none}.mvt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .modal.small.mvtm{width:min(520px,100%);gap:12px;max-height:min(780px,92dvh);display:flex;flex-direction:column}.mvtm>*{flex:none}.mvt-z{flex:1 1 auto;min-height:0;overflow-y:auto}
@@ -1754,7 +1762,7 @@ function renderPay(dir=0){
   const c=payCalc(),t=c.t;
   if(p.step===1){
     m.innerHTML=payHead(t,1)+`<div class="pgrid">
-    <section class="plist">${hasSeats(t)?`<div class="pseat">${[[null,tTotal(t)],...seatGroups(t)].map(([k,v])=>`<button class="chip ${(p.seat??null)===k?'on':''}" data-act="pseat" data-v="${k==null?'all':k}"><b>${k==null?'Toda la mesa':k?'Persona '+k:'Sin asignar'}</b><small>${bs(r2(v*1.1))}</small></button>`).join('')}</div>`:''}<h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(c.its.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(M[i.mid].p)} c/u</em><b>${bs(M[i.mid].p*i.q)}</b></li>`).join('')}</ul></section>
+    <section class="plist">${hasSeats(t)?seatCards(t,p):''}${hasSeats(t)?'':`<h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(c.its.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(M[i.mid].p)} c/u</em><b>${bs(M[i.mid].p*i.q)}</b></li>`).join('')}</ul>`}</section>
     <section class="pside">${totalsHTML(c)}
     <div class="disc">${p.discOpen?`<label for="pdisc">Descuento en bolivianos (Bs)</label><div class="dline"><input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="0,00"><button class="btn sec" data-act="pdclear">Quitar</button></div><p class="err" id="derr"></p>`:`<button class="dbtn" data-act="pdopen">＋ Agregar descuento en Bs</button>`}</div>
     <div class="meths" role="radiogroup" aria-label="Método de pago">${Object.keys(PM).map(k=>`<button class="meth ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${PM[k]}</b><small>${PSUB[k]}</small></button>`).join('')}</div>
@@ -1806,6 +1814,12 @@ function setSheet(open){
     setTimeout(()=>$('.tk .x2')?.focus({preventScroll:true}),350);
   }else{o.classList.add('closing');o.classList.remove('sheet-open');document.body.style.overflow='';setTimeout(()=>o.classList.remove('closing'),450)}
 }
+function seatCards(t,p){const all=p.seat==null;
+  const cards=seatGroups(t).map(([k,sub])=>{const its=seatItems(t,k),tot=r2(sub*(1+SVC)),pl=planTxt(planOf(t,planKey(k)),tot),on=!all&&p.seat===k;
+    return`<button class="pcard ${on?'on':''}" data-act="pseat" data-v="${k}"><div class="pc-h"><b>${k?'Persona '+k:'Sin asignar'}</b>${on?'<span class="pc-tag">Cobrando</span>':''}<strong>${bs(tot)}</strong></div>
+    <ul>${its.map(i=>`<li><span>${i.q}× ${esc(M[i.mid].n)}</span><em>${bs(M[i.mid].p*i.q)}</em></li>`).join('')}<li class="pc-s"><span>Servicio 10%</span><em>${bs(r2(tot-sub))}</em></li></ul>
+    ${pl.length?`<div class="pc-p">${pl.map(([a,b])=>`<span>${esc(a.trim())} <b>${esc(b)}</b></span>`).join('')}</div>`:''}</button>`}).join('');
+  return`<h3>Cuenta dividida <span>${seatGroups(t).length} por cobrar</span></h3><div class="pcards">${cards}</div><button class="pall ${all?'on':''}" data-act="pseat" data-v="all">${all?'Cobrando toda la mesa junta':'Cobrar toda la mesa junta'} · ${bs(r2(tTotal(t)*(1+SVC)))}</button>`}
 function payPre(t,seat){const v=planOf(t,planKey(seat))||{};return{method:v.m||null,recv:v.m==='efectivo'&&v.recv!=null?String(v.recv):'',split:{efectivo:'',qr:'',tarjeta:'',...(v.m==='mixto'?Object.fromEntries(Object.entries(v.split||{}).map(([a,b])=>[a,String(b)])):{})}}}
 function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,disc:0,discOpen:false,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});(ui.payFrom==='list'?$('#main'):$('.tk'))?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:420,easing:EASE_D});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:290,delay:60+i*40,easing:EASE,fill:'backwards'}))}}
 function closePay(){
