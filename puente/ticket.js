@@ -147,8 +147,6 @@ export function renderTicket(job, opts = {}) {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
     if (p.moveFrom) {
       if (d.logo) d.logo();
-      d.feed(1);
-      d.icon(CHG_ICON);
       d.line(p.join ? '*** JUNTAR MESAS ***' : '*** CAMBIO DE MESA ***', { align: 'center', em: true, dw: true, dh: true });
       d.feed(1);
       d.line(`MESA ${p.moveFrom} > ${p.table}`, { align: 'center', em: true, dw: true, dh: true });
@@ -160,13 +158,8 @@ export function renderTicket(job, opts = {}) {
       return d.xmlBody();
     }
     d.logo();
-    d.feed(1);
-    d.icon(CHG_ICON);
-    d.line('CAMBIO', { align: 'center', em: true, dw: true, dh: true });
-    d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
-    d.feed(1);
-    d.line(at, { align: 'center' });
-    d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
+    d.line('CAMBIO - MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
+    d.line(`${at} - Mesero: ${p.waiter || '-'}`, { align: 'center' });
     d.hr();
     // Izquierda: cantidad y producto. Derecha: qué hacer.
     const C = 5, row = (i, tag) => {
@@ -180,7 +173,7 @@ export function renderTicket(job, opts = {}) {
     d.st({ em: true }).line('CANT'.padEnd(C) + 'PRODUCTO');
     d.st().line('-'.repeat(W));
     for (const i of p.out || []) row(i, 'CAMBIAR');
-    if ((p.out || []).length && (p.items || []).length) { d.feed(1); d.line(' '.repeat(C) + 'POR >>>', { em: true, dh: true }); d.feed(1); }
+    if ((p.out || []).length && (p.items || []).length) d.line(' '.repeat(C) + 'POR:', { em: true });
     for (const i of p.items || []) row(i, 'NUEVO');
     d.st();
     d.hr();
