@@ -160,38 +160,61 @@ export function renderTicket(job, opts = {}) {
   }
 
   if (job.kind === 'precuenta') {
-    head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
-    d.line(`${at} - ${p.waiter || ''}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center' });
-    d.hr();
-    if (Array.isArray(p.seats) && p.seats.length) {
-      for (const g of p.seats) {
-        d.line(g.seat ? 'PERSONA ' + g.seat : 'SIN ASIGNAR', { em: true, reverse: true });
+    const seats = Array.isArray(p.seats) ? p.seats.filter((g) => (g.items || []).length) : [];
+    const who = [at, p.waiter, p.pax ? p.pax + ' pers.' : ''].filter(Boolean).join(' - ');
+    if (seats.length) {
+      // Un papel por persona, cada uno con su corte
+      const n = seats.filter((g) => g.seat).length;
+      seats.forEach((g) => {
+        head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
+        d.line(g.seat ? `PERSONA ${g.seat}${n > 1 ? ' DE ' + n : ''}` : 'SIN ASIGNAR', { align: 'center', em: true, reverse: true, dw: true });
+        d.st({ align: 'center' }).line(who);
+        d.hr();
         for (const i of g.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
+        d.hr();
+        d.lines(lr('Subtotal', money(g.sub)));
         d.lines(lr('Servicio 10%', money(g.svc)));
-        d.lines(lr('Total persona', money(g.total)), { em: true });
+        d.lines(lr('TOTAL', money(g.total)), { em: true, dh: true });
         d.st();
         payPlan(d, g.method, +g.total);
-        d.feed(1).line('NIT/CI: ____________ Nombre: ___________');
         d.hr();
-      }
-      d.line('TOTAL MESA', { em: true });
-      d.st();
-    } else {
-      for (const i of p.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
+        d.line('Datos para su factura:', { em: true }).st();
+        d.feed(1).line('NIT / CI: ______________________________');
+        d.feed(1).line('Nombre: ________________________________');
+        d.feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
+        d.st().feed(4).raw([0x1d, 0x56, 66, 0]);
+      });
+      // Resumen de la mesa para el mesero / caja
+      head(d, 'RESUMEN - MESA ' + (p.table || ''), p);
+      d.st({ align: 'center' }).line(who);
       d.hr();
+      const N = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', qr: 'QR', mixto: 'Mixto' };
+      for (const g of seats) {
+        let v = g.method; if (typeof v === 'string') { try { v = JSON.parse(v); } catch { v = { m: v }; } }
+        d.lines(lr(`${g.seat ? 'Persona ' + g.seat : 'Sin asignar'}${v && v.m ? ' - ' + (N[v.m] || v.m) : ''}`, money(g.total)), {});
+      }
+      d.hr();
+      d.lines(lr('Subtotal', money(p.sub)));
+      d.lines(lr('Servicio 10%', money(p.svc)));
+      d.lines(lr('TOTAL MESA', money(p.total)), { em: true });
+      d.st().feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
+      return d.xmlBody();
     }
+    head(d, 'PRECUENTA - MESA ' + (p.table || ''), p);
+    d.line(who, { align: 'center' });
+    d.hr();
+    for (const i of p.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
+    d.hr();
     d.lines(lr('Subtotal', money(p.sub)));
     d.lines(lr('Servicio 10%', money(p.svc)));
     d.lines(lr('TOTAL', money(p.total)), { em: true });
     payPlan(d, p.method, +p.total);
     d.st().hr();
-    if (!(Array.isArray(p.seats) && p.seats.length)) {
-      d.line('Datos para su factura:', { em: true }).st();
-      d.feed(1).line('NIT / CI: ______________________________');
-      d.feed(1).line('Nombre o razon social:');
-      d.feed(1).line('________________________________________');
-      d.feed(1).line('Correo: ________________________________');
-    }
+    d.line('Datos para su factura:', { em: true }).st();
+    d.feed(1).line('NIT / CI: ______________________________');
+    d.feed(1).line('Nombre o razon social:');
+    d.feed(1).line('________________________________________');
+    d.feed(1).line('Correo: ________________________________');
     d.feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
     return d.xmlBody();
   }
@@ -225,7 +248,7 @@ export function renderTicket(job, opts = {}) {
       d.line('NIT/CI/CEX: ' + doc);
       d.line('COD. CLIENTE: ' + doc);
       d.line('FECHA DE EMISIÓN: ' + when(Date.parse(inv.fecha) || p.at));
-      d.line(`Mesa ${p.table_id || p.table || ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`);
+      d.line(`Mesa ${p.table_id || p.table || ''}${p.seat ? ' · Persona ' + p.seat : ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`);
       d.hr();
       d.line('DETALLE', { align: 'center', em: true });
       d.st();
@@ -267,7 +290,7 @@ export function renderTicket(job, opts = {}) {
     d.logo();
     d.line('Resto bar', { align: 'center' });
     d.line('Nota de venta N° ' + (p.id || ''), { align: 'center' });
-    d.lines(wrap(`${at} · Mesa ${p.table_id || p.table || ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`), { align: 'center' });
+    d.lines(wrap(`${at} · Mesa ${p.table_id || p.table || ''}${p.seat ? ' · Persona ' + p.seat : ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`), { align: 'center' });
     d.hr();
     d.line('Cliente: ' + (c.name || 'S/N'), { align: 'left' });
     d.line('NIT/CI: ' + (c.nit || '0') + (c.comp ? '-' + c.comp : ''));
