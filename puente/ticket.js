@@ -52,6 +52,8 @@ const LOGO_S = (() => {
   }
   return { w, h, b: out };
 })();
+// Ícono de cambio (flechas ⇄), 96 x 64 px
+const CHG_ICON = { w: 96, h: 64, b: Buffer.from('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA+AAAAAAAAAAAAAAA/AAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/8AAAAAAAAAAAAAA//AAAAAAAAAAAAAA//wAAAAAAAAAAAAA//8AAAP///////////+AAAP////////////gAAP////////////4AAP////////////+AAP////////////4AAP////////////gAAP///////////+AAAAAAAAAAAAA//8AAAAAAAAAAAAA//wAAAAAAAAAAAAA//AAAAAAAAAAAAAA/8AAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/AAAAAAAAAAAAAAA+AAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAADgAAAAAAAAAAAAAAPgAAAAAAAAAAAAAAfgAAAAAAAAAAAAAB/gAAAAAAAAAAAAAH/gAAAAAAAAAAAAAf/gAAAAAAAAAAAAB//gAAAAAAAAAAAAH//gAAAAAAAAAAAAP///////////+AAA////////////+AAD////////////+AAP////////////+AAD////////////+AAA////////////+AAAP///////////+AAAH//gAAAAAAAAAAAAB//gAAAAAAAAAAAAAf/gAAAAAAAAAAAAAH/gAAAAAAAAAAAAAB/gAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAPgAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'base64') };
 class Doc {
   constructor() { this.b = [Buffer.from([ESC, 0x40])]; if (ACC) this.raw([ESC, 0x74, 16]); }
   raw(a) { this.b.push(Buffer.from(a)); return this; }
@@ -63,6 +65,11 @@ class Doc {
   lines(arr, o) { if (o) this.st(o); arr.forEach((l) => this.text(l)); return this; }
   hr(ch = '-') { return this.line(ch.repeat(W), {}); }
   feed(n = 1) { return this.raw([ESC, 0x64, n]); }
+  icon(L) {
+    const xb = L.w / 8;
+    this.raw([ESC, 0x61, 1, GS, 0x76, 0x30, 0, xb & 0xff, xb >> 8, L.h & 0xff, L.h >> 8]); this.b.push(L.b);
+    return this.raw([0x0a]);
+  }
   logo() {
     const L = LOGO_S, xb = L.w / 8;
     this.raw([ESC, 0x61, 1, GS, 0x76, 0x30, 0, xb & 0xff, xb >> 8, L.h & 0xff, L.h >> 8]); this.b.push(L.b);
@@ -140,8 +147,8 @@ export function renderTicket(job, opts = {}) {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
     if (p.moveFrom) {
       if (d.logo) d.logo();
-      d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, dh: true });
       d.feed(1);
+      d.icon(CHG_ICON);
       d.line(p.join ? '*** JUNTAR MESAS ***' : '*** CAMBIO DE MESA ***', { align: 'center', em: true, dw: true, dh: true });
       d.feed(1);
       d.line(`MESA ${p.moveFrom} > ${p.table}`, { align: 'center', em: true, dw: true, dh: true });
@@ -153,23 +160,29 @@ export function renderTicket(job, opts = {}) {
       return d.xmlBody();
     }
     d.logo();
-    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, dh: true });
     d.feed(1);
-    d.line('*** CAMBIO ***', { align: 'center', em: true, dw: true, dh: true });
+    d.icon(CHG_ICON);
+    d.line('CAMBIO', { align: 'center', em: true, dw: true, dh: true });
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
     d.feed(1);
     d.line(at, { align: 'center' });
     d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
     d.hr();
-    if ((p.out || []).length) {
-      d.line('NO PREPARAR', { em: true, dh: true });
-      itemTable(d, p.out, false);
-    }
-    if ((p.items || []).length) {
-      if ((p.out || []).length) d.feed(1);
-      d.line('PREPARAR', { em: true, dh: true });
-      itemTable(d, p.items);
-    }
+    // Izquierda: cantidad y producto. Derecha: qué hacer.
+    const C = 5, row = (i, tag) => {
+      const ls = wrap(i.n, W - C - tag.length - 1);
+      d.lines(ls.map((l, k) => {
+        const left = (k ? '' : String(i.q)).padEnd(C) + l;
+        return k ? left : left + ' '.repeat(Math.max(1, W - left.length - tag.length)) + tag;
+      }), { em: true, dh: true });
+      if (i.note) d.lines(wrap('>> ' + String(i.note).toUpperCase(), W - C).map((l) => ' '.repeat(C) + l), { em: true });
+    };
+    d.st({ em: true }).line('CANT'.padEnd(C) + 'PRODUCTO');
+    d.st().line('-'.repeat(W));
+    for (const i of p.out || []) row(i, 'CAMBIAR');
+    if ((p.out || []).length && (p.items || []).length) { d.feed(1); d.line(' '.repeat(C) + 'POR >>>', { em: true, dh: true }); d.feed(1); }
+    for (const i of p.items || []) row(i, 'NUEVO');
+    d.st();
     d.hr();
     d.line(`Cambio${p.ticket ? ' #' + p.ticket : ''} - ${p.by || ''}`, { align: 'center' });
     return d.xmlBody();
