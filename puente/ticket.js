@@ -336,8 +336,7 @@ export function renderTicket(job, opts = {}) {
       d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
       if (p.method === 'efectivo') d.lines(lr('Cambio', money(p.change)));
     }
-    d.feed(1);
-    d.lines(wrap(inv.estado === 'ERROR' ? 'NOTA DE VENTA - Factura no emitida todavía. Se reintentará desde Caja.' : 'Factura pendiente de emisión en SIAT' + (c.email ? ' · se enviará a ' + c.email : '')), { align: 'center' });
+    if (inv.estado === 'ERROR') { d.feed(1); d.lines(wrap('NOTA DE VENTA - Factura no emitida todavía. Se reintentará desde Caja.'), { align: 'center' }); }
     d.feed(1);
     d.line('Gracias por su visita · Sistema PayPos', { align: 'center' });
     return d.xmlBody();

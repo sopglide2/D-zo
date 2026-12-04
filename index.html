@@ -1882,7 +1882,7 @@ function receiptHTML(s){
   <div class="rinv" id="rinv">${invHTML(s)}</div><p class="rf">Gracias por su visita · Sistema PayPos</p></div>`;
 }
 function invHTML(s){const v=s.invoice;
-  if(!v||typeof v!=='object')return`<p class="rf">Factura pendiente de emisión en SIAT${s.cust&&s.cust.email?' · se enviará a '+esc(s.cust.email):''}</p>`;
+  if(!v||typeof v!=='object')return'';
   if(v.cuf)return`<p class="iv ok"><b>Factura N° ${esc(v.numero)}</b><span>Cód. autorización ${esc(String(v.cuf).slice(0,12))}…</span>${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}${v.env==='sandbox'?'<em>Prueba · sin valor legal</em>':''}</p>`;
   if(v.estado==='ERROR')return`<p class="iv bad"><b>Factura no emitida</b><span>${esc(v.error||'')}</span>${isCaja()?`<button class="btn sec" data-act="invretry" data-id="${s.id}">Reintentar</button>`:''}</p>`;
   return'<p class="iv wait"><i class="spin"></i><b>Emitiendo factura…</b></p>'}
