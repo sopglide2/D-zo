@@ -1775,13 +1775,12 @@ function renderPay(dir=0){
       ${p.sn?'':`<div class="dtp"><button class="chip ${(p.dt||1)===1?'on':''}" data-act="pdt" data-v="1">CI</button><button class="chip ${p.dt===5?'on':''}" data-act="pdt" data-v="5">NIT</button></div>`}
       <div class="frow"><label>${p.sn?'NIT / CI':(p.dt===5?'NIT':'CI')}<input id="fnit" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 1234567" ${p.sn?'disabled':''}></label><label class="sm">Compl.<input id="fcomp" autocomplete="off" value="${esc(p.comp)}" placeholder="1A" ${p.sn?'disabled':''}></label></div>
       <label>Nombre o razón social<input id="fname" autocomplete="off" value="${esc(p.name)}" placeholder="Ej. Juan Pérez" ${p.sn?'disabled':''}></label>
-      <label>Correo (opcional, para enviar la factura)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label>
+      <label>Correo (opcional)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label>
       ${p.method==='mixto'?mixHTML(c):p.method==='efectivo'?`<div class="cash"><label>Monto recibido (Bs)<input id="recv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(p.recv)}" placeholder="${bs(c.tot)}"></label><div class="seg">${[50,100,200].map(v=>`<button data-act="quick" data-v="${v}">Bs ${v}</button>`).join('')}<button data-act="quick" data-v="exact">Exacto</button></div><p>Cambio: <b class="chg" id="chg">—</b></p></div>`:p.method==='qr'?'<p class="hint">Muestra el QR del banco al cliente y confirma cuando veas el pago acreditado.</p>':'<p class="hint">Pasa la tarjeta por el POS bancario y confirma cuando se apruebe.</p>'}
       <p class="err" id="perr"></p>
     </section>
     <section class="pside"><div class="pm">${PICON[p.method]}<div><span>Método</span><b>${PM[p.method]}</b></div></div>${totalsHTML(c)}
-      <button class="btn pri go" data-act="pconfirm">Confirmar y generar factura</button>
-      <p class="fine">La emisión ante Impuestos Nacionales (SIAT) se activa al conectar el sistema de facturación autorizado. Mientras tanto se guarda y se imprime como nota de venta con estos datos.</p>
+      <button class="btn pri go" data-act="pconfirm">Confirmar cobro</button>
     </section></div>`;
     updChange();updMix();
   }}
