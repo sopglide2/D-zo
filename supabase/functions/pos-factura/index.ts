@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     if (!keyRow?.v) throw new Error('Falta la API Key de factura.bo');
     const res = await fetch(`${cfg.api || 'https://apisandbox.factura.bo'}/v1/facturas`, {
       method: 'POST',
-      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}${dry ? '-prueba-' + Date.now() : ''}` },
+      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}-${Date.parse(sale.created_at)}${dry ? '-prueba-' + Date.now() : ''}` },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(25000),
     });

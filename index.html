@@ -900,7 +900,7 @@ async function itemId(t,l){
 }
 const DB={
   add(t,mid){
-    if(!t.items.length)t.waiter=ui.user&&ui.user.role==='mesero'?uname():(t.waiter||WAITERS[0]||uname());
+    if(!t.items.length)t.waiter=ui.user&&ui.user.role==='mesero'?uname():'Caja';
     const ix=addItem(t,mid);
     if(LIVE)remote(()=>rpc('pos_add_item',{p_table:t.id,p_product:mid,p_by:uname(),p_waiter:t.waiter}));else save();
     return ix;
