@@ -56,7 +56,7 @@ class Doc {
   constructor() { this.b = [Buffer.from([ESC, 0x40])]; if (ACC) this.raw([ESC, 0x74, 16]); }
   raw(a) { this.b.push(Buffer.from(a)); return this; }
   st({ align = 'left', em = false, dw = false, dh = false, reverse = false } = {}) {
-    return this.raw([ESC, 0x61, { left: 0, center: 1, right: 2 }[align], ESC, 0x45, em ? 1 : 0, GS, 0x21, (dw ? 0x10 : 0) | (dh ? 0x01 : 0), GS, 0x42, reverse ? 1 : 0]);
+    return this.raw([ESC, 0x61, { left: 0, center: 1, right: 2 }[align], ESC, 0x45, em ? 1 : 0, GS, 0x21, (dw ? 0x10 : 0) | (dh ? 0x01 : 0), GS, 0x42, 0]);
   }
   text(s) { this.b.push(Buffer.from(plain(s) + '\n', ACC ? 'latin1' : 'ascii')); return this; }
   line(s = '', o) { if (o) this.st(o); return this.text(s); }
@@ -94,6 +94,19 @@ function payPlan(d, v, tot) {
   d.st();
 }
 
+// Tabla de productos para comandas: CANT | PRODUCTO, nombre al lado de la cantidad
+function itemTable(d, items, notes = true) {
+  const C = 6, NW = W - C;
+  d.st({ em: true }).line('CANT'.padEnd(C) + 'PRODUCTO');
+  d.st().line('-'.repeat(W));
+  for (const i of items || []) {
+    const ls = wrap(i.n, NW);
+    d.lines(ls.map((l, k) => (k ? '' : String(i.q)).padEnd(C) + l), { em: true, dh: true });
+    if (notes && i.note) d.lines(wrap('>> ' + String(i.note).toUpperCase(), NW).map((l) => ' '.repeat(C) + l), { em: true });
+  }
+  d.st();
+}
+
 function head(d, title, p) {
   if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
   d.logo();
@@ -108,18 +121,14 @@ export function renderTicket(job, opts = {}) {
   if (job.kind === 'comanda') {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
     d.logo();
-    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, reverse: true });
+    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, dh: true });
     d.feed(1);
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
     d.feed(1);
     d.line(at, { align: 'center' });
     d.line(`Mesero: ${p.waiter || '-'}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center' });
     d.hr();
-    for (const i of p.items || []) {
-      const ls = wrap(`${i.q} x ${i.n}`, Math.floor(W / 2));
-      d.lines(ls, { em: true, dh: true });
-      if (i.note) d.lines(wrap('  >> ' + String(i.note).toUpperCase()), { em: true });
-    }
+    itemTable(d, p.items);
     d.hr();
     d.line(`Comanda #${p.ticket || ''} - ${p.by || ''}`, { align: 'center' });
     return d.xmlBody();
@@ -129,7 +138,7 @@ export function renderTicket(job, opts = {}) {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
     if (p.moveFrom) {
       if (d.logo) d.logo();
-      d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, reverse: true });
+      d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, dh: true });
       d.feed(1);
       d.line(p.join ? '*** JUNTAR MESAS ***' : '*** CAMBIO DE MESA ***', { align: 'center', em: true, dw: true, dh: true });
       d.feed(1);
@@ -142,7 +151,7 @@ export function renderTicket(job, opts = {}) {
       return d.xmlBody();
     }
     d.logo();
-    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, reverse: true });
+    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, dh: true });
     d.feed(1);
     d.line('*** CAMBIO ***', { align: 'center', em: true, dw: true, dh: true });
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
@@ -151,18 +160,13 @@ export function renderTicket(job, opts = {}) {
     d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
     d.hr();
     if ((p.out || []).length) {
-      d.line('NO PREPARAR', { em: true, reverse: true });
-      for (const i of p.out) d.lines(wrap(`${i.q} x ${i.n}`, Math.floor(W / 2)), { em: true, dh: true });
-      d.st();
+      d.line('NO PREPARAR', { em: true, dh: true });
+      itemTable(d, p.out, false);
     }
     if ((p.items || []).length) {
       if ((p.out || []).length) d.feed(1);
-      d.line('PREPARAR', { em: true, reverse: true });
-      for (const i of p.items) {
-        d.lines(wrap(`${i.q} x ${i.n}`, Math.floor(W / 2)), { em: true, dh: true });
-        if (i.note) d.lines(wrap('  >> ' + String(i.note).toUpperCase()), { em: true });
-      }
-      d.st();
+      d.line('PREPARAR', { em: true, dh: true });
+      itemTable(d, p.items);
     }
     d.hr();
     d.line(`Cambio${p.ticket ? ' #' + p.ticket : ''} - ${p.by || ''}`, { align: 'center' });
@@ -181,17 +185,19 @@ export function renderTicket(job, opts = {}) {
       d.hr('=');
       seats.forEach((g, k) => {
         if (k) d.st().line('- '.repeat(W / 2));
-        d.line(g.seat ? `PERSONA ${g.seat}${n > 1 ? ' DE ' + n : ''}` : 'SIN ASIGNAR', { align: 'center', em: true, reverse: true });
+        d.line(g.seat ? `PERSONA ${g.seat}${n > 1 ? ' DE ' + n : ''}` : 'SIN ASIGNAR', { align: 'center', em: true, dh: true });
+        d.st();
         d.st();
         for (const i of g.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
         d.lines(lr('Servicio 10%', money(g.svc)));
         d.lines(lr('Total persona ' + (g.seat || ''), money(g.total)), { em: true });
         d.st();
         payPlan(d, g.method, +g.total);
-        d.feed(1).line('NIT/CI: ____________ Nombre: ___________');
+        d.feed(1).line('NIT / CI: ______________________________');
+        d.feed(1).line('Nombre: ________________________________');
       });
       d.hr('=');
-      d.line('RESUMEN GENERAL', { align: 'center', em: true, reverse: true });
+      d.line('RESUMEN GENERAL', { align: 'center', em: true, dh: true });
       d.st();
       for (const g of seats) {
         let v = g.method; if (typeof v === 'string') { try { v = JSON.parse(v); } catch { v = { m: v }; } }
