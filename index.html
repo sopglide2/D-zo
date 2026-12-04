@@ -1248,7 +1248,7 @@ function planHTML(tb){
   const zone=z=>{const ts=by(z);return`<section class="zone"><header><h2>${z}</h2><span>${free(ts)}</span></header><div class="floor">${ts.map(tb).join('')}</div></section>`};
   const others=ZONES.map(([z])=>z).filter(z=>!hasL||(z!=='Terraza'&&z!=='Salón')).map(zone).join('');
   if(!hasL)return others;
-  const nLeft=Math.floor(ter.length*0.4),left=ter.slice(0,nLeft),bot=ter.slice(nLeft);
+  const terR=[...ter].sort((a,b)=>(parseInt(b.id.slice(1))||0)-(parseInt(a.id.slice(1))||0)),nLeft=Math.floor(terR.length*0.4),left=terR.slice(0,nLeft),bot=terR.slice(nLeft);
   return`<div class="mapbox"><div class="mapw" id="mapw"><div class="plan" style="--nbot:${bot.length}">
    <section class="lt" aria-label="Terraza">
     <header class="zh"><h2>Terraza</h2><span>${free(ter)}</span></header>
