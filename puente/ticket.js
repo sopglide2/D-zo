@@ -78,7 +78,7 @@ class Doc {
     return this.raw([GS, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30, 0x0a]);
   }
   // xmlBody: mismo nombre que en la Edge Function; aquí devuelve los bytes ESC/POS con corte de papel
-  xmlBody() { this.st().feed(4).raw([GS, 0x56, 66, 0]); return Buffer.concat(this.b); }
+  xmlBody() { this.st().raw([GS, 0x56, 66, 0]); return Buffer.concat(this.b); }
 }
 
 function payPlan(d, v, tot) {
@@ -96,13 +96,16 @@ function payPlan(d, v, tot) {
 
 // Tabla de productos para comandas: CANT | PRODUCTO, nombre al lado de la cantidad
 function itemTable(d, items, notes = true) {
-  const C = 6, NW = W - C;
-  d.st({ em: true }).line('CANT'.padEnd(C) + 'PRODUCTO');
+  // Bloque centrado en el papel; cantidad y nombre alineados a la izquierda dentro del bloque
+  const C = 6, NW = W - C - 4;
+  const rows = (items || []).map((i) => ({ q: String(i.q), ls: wrap(i.n, NW), ns: notes && i.note ? wrap('>> ' + String(i.note).toUpperCase(), NW) : [] }));
+  const bw = C + Math.max(8, ...rows.map((r) => Math.max(...r.ls.map((l) => l.length), ...r.ns.map((l) => l.length))));
+  const L = ' '.repeat(Math.max(0, Math.floor((W - bw) / 2)));
+  d.st({ em: true }).line(L + 'CANT'.padEnd(C) + 'PRODUCTO');
   d.st().line('-'.repeat(W));
-  for (const i of items || []) {
-    const ls = wrap(i.n, NW);
-    d.lines(ls.map((l, k) => (k ? '' : String(i.q)).padEnd(C) + l), { em: true, dh: true });
-    if (notes && i.note) d.lines(wrap('>> ' + String(i.note).toUpperCase(), NW).map((l) => ' '.repeat(C) + l), { em: true });
+  for (const r of rows) {
+    d.lines(r.ls.map((l, k) => L + (k ? '' : r.q).padEnd(C) + l), { em: true, dh: true });
+    if (r.ns.length) d.lines(r.ns.map((l) => L + ' '.repeat(C) + l), { em: true });
   }
   d.st();
 }
@@ -121,7 +124,6 @@ export function renderTicket(job, opts = {}) {
   if (job.kind === 'comanda') {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
     d.logo();
-    d.line(String(p.station || job.target || '').toUpperCase(), { align: 'center', em: true, dh: true });
     d.feed(1);
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
     d.feed(1);
