@@ -21,7 +21,9 @@ Deno.serve(async (req) => {
 
   const { data: cfgRow } = await db.from('pos_config').select('v').eq('k', 'factura').single();
   const cfg = cfgRow?.v || {};
-  const { data: keyRow } = await db.from('pos_secrets').select('v').eq('k', 'facturabo_key').single();
+  const prod = cfg.env === 'prod';
+  const { data: keyRow } = await db.from('pos_secrets').select('v').eq('k', prod ? 'facturabo_key_prod' : 'facturabo_key').single();
+  const api = cfg.api || 'https://apisandbox.factura.bo';
   const firstTry = !sale.invoice || sale.invoice.estado === 'ENVIANDO' && !sale.invoice.intentos;
 
   // productos de la cuenta (con su código interno)
@@ -69,10 +71,28 @@ Deno.serve(async (req) => {
     ],
   };
 
+  // En producción nunca se hacen pruebas "dry": emitirían una factura real
+  if (dry && prod) return json({ ok: true, body, nota: 'producción: no se emite en modo prueba' });
+
   let invoice: Record<string, unknown>;
   try {
     if (!keyRow?.v) throw new Error('Falta la API Key de factura.bo');
-    const res = await fetch(`${cfg.api || 'https://apisandbox.factura.bo'}/v1/facturas`, {
+    // El CUFD del SIAT vence cada 24 h: se renueva solo si pasaron más de 20 h
+    if (prod && cfg.codigo_sistema && (!cfg.cufd_at || Date.now() - Number(cfg.cufd_at) > 20 * 3600e3)) {
+      const sy = await fetch(`${api}/v1/sincronizar`, {
+        method: 'POST',
+        headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nit: Number(cfg.emisor?.nit), codigo_sistema: cfg.codigo_sistema, sucursal: cfg.emisor?.sucursal ?? 0, punto_venta: cfg.emisor?.punto_venta ?? 0 }),
+        signal: AbortSignal.timeout(25000),
+      });
+      const so = await sy.json().catch(() => ({}));
+      if (sy.ok && so.ok) {
+        await db.from('pos_config').update({ v: { ...cfg, cufd_at: Date.now() }, updated_at: new Date().toISOString() }).eq('k', 'factura');
+      } else {
+        throw new Error('SIAT: ' + (so?.detail?.mensaje || so?.error?.mensaje || `sincronizar HTTP ${sy.status}`));
+      }
+    }
+    const res = await fetch(`${api}/v1/facturas`, {
       method: 'POST',
       headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}-${Date.parse(sale.created_at)}${dry ? '-prueba-' + Date.now() : ''}` },
       body: JSON.stringify(body),
