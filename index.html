@@ -1304,7 +1304,7 @@ function fmapHTML(tb){
   return`<div class="mapbox${ed?' fm-ed':''}"><div class="mapw" id="mapw"><div class="fmap" style="width:${MAP_W}px;height:${MAP_H}px">${html}</div></div><div class="mapctl" role="group" aria-label="Zoom del plano"><button data-act="mapz" data-v="out" aria-label="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-act="mapz" data-v="fit" aria-label="Ver todo el plano"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-act="mapz" data-v="in" aria-label="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div></div>`;
 }
 function mapTools(){const s=ui.mapSel&&ui.mapEd[ui.mapSel],rot=s&&(s.k==='door'||s.k==='barra'||s.k==='caja'),del=s&&s.k==='door';
-  return`<div class="fm-bar"><button class="btn sec" data-act="mapadd">+ Puerta</button><button class="btn sec" data-act="maprot" ${rot?'':'disabled'}>Girar</button><button class="btn sec" data-act="mapdel" ${del?'':'disabled'}>Quitar</button><span class="fm-sp"></span><button class="btn sec" data-act="mapreset">Restablecer</button><button class="btn sec" data-act="mapcancel">Cancelar</button><button class="btn pri" data-act="mapsave">Guardar mapa</button></div>`}
+  return`<div class="fm-bar"><button class="btn sec" data-act="mapadd">+ Puerta</button><button class="btn sec" data-act="maprot" ${rot?'':'disabled'}>↻ Girar${s&&rot?' '+(s.k==='door'?'puerta':s.k==='caja'?'caja':'barra'):''}</button><button class="btn sec" data-act="mapdel" ${del?'':'disabled'}>Quitar</button><span class="fm-sp"></span><button class="btn sec" data-act="mapreset">Restablecer</button><button class="btn sec" data-act="mapcancel">Cancelar</button><button class="btn pri" data-act="mapsave">Guardar mapa</button></div>`}
 function updMapTools(){const b=$('.fm-bar');if(b)b.outerHTML=mapTools()}
 function initMapEdit(){
   const c=$('.fmap');if(!c||!ui.mapEd)return;
@@ -2044,7 +2044,7 @@ document.addEventListener('click',e=>{
   if(a==='mapcancel'){ui.mapEd=null;ui.mapSel=null;ui.mapZ=null;render();return}
   if(a==='mapreset'){ui.mapEd=mapDefault();ui.mapSel=null;render();return}
   if(a==='mapadd'){let n=1;while(ui.mapEd['d'+n])n++;ui.mapEd['d'+n]={k:'door',x:470,y:240,r:0};ui.mapSel='d'+n;render();return}
-  if(a==='maprot'){const o=ui.mapSel&&ui.mapEd[ui.mapSel];if(!o)return;o.r=((o.r||0)+90)%360;if((o.k==='barra'||o.k==='caja')&&o.w&&o.h){const w=o.w;o.w=o.h;o.h=w}render();return}
+  if(a==='maprot'){const o=ui.mapSel&&ui.mapEd[ui.mapSel];if(!o)return;o.r=((o.r||0)+90)%360;if((o.k==='barra'||o.k==='caja')&&o.w&&o.h){const cx=o.x+o.w/2,cy=o.y+o.h/2,w=o.w;o.w=o.h;o.h=w;o.x=Math.round((cx-o.w/2)/10)*10;o.y=Math.round((cy-o.h/2)/10)*10;o.x=Math.max(0,Math.min(MAP_W-o.w,o.x));o.y=Math.max(0,Math.min(MAP_H-o.h,o.y))}render();return}
   if(a==='mapdel'){const o=ui.mapSel&&ui.mapEd[ui.mapSel];if(!o||o.k!=='door')return;delete ui.mapEd[ui.mapSel];ui.mapSel=null;render();return}
   if(a==='mapsave'){b.disabled=true;mapDB.save({items:ui.mapEd}).then(()=>{ui.mapEd=null;ui.mapSel=null;ui.mapZ=null;render();toast('Mapa guardado')}).catch(e=>{b.disabled=false;onErr(e)});return}
   if(a==='mapz'){const w=$('#mapw');if(!w)return;const v=b.dataset.v;if(v==='fit'){setZ(ui.mapFit);w.scrollTo({left:0,top:0,behavior:RM?'auto':'smooth'})}else zoomAt(ui.mapZ*(v==='in'?1.4:1/1.4),w.clientWidth/2,w.clientHeight/2);return}
