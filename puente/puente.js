@@ -125,11 +125,13 @@ const busy = new Set();     // trabajos en proceso
 const failCount = new Map(); // reintentos por trabajo
 
 async function printJob(cfg, db, job) {
-  const p = cfg.impresoras[job.target];
+  // "rutas" en config.json permite mandar un tipo de papel a otra impresora, ej. { "precuenta": "caja" }
+  const dest = (cfg.rutas && cfg.rutas[job.kind] && cfg.impresoras[cfg.rutas[job.kind]]) ? cfg.rutas[job.kind] : job.target;
+  const p = cfg.impresoras[dest];
   const claim = await db.rpc('pos_claim_job', { p_id: job.id, p_device: cfg.nombre });
   const row = Array.isArray(claim) ? claim[0] : claim;
   if (!row || !row.id) return; // otro equipo ya lo tomó
-  const label = `${KIND[job.kind] || job.kind} #${job.id} -> ${job.target.toUpperCase()}${job.payload?.table ? ' (Mesa ' + job.payload.table + ')' : ''}`;
+  const label = `${KIND[job.kind] || job.kind} #${job.id} -> ${dest.toUpperCase()}${job.payload?.table ? ' (Mesa ' + job.payload.table + ')' : ''}`;
   try {
     const bytes = renderTicket(row, { columnas: p.columnas || cfg.columnas, acentos: p.acentos ?? cfg.acentos });
     const copias = job.kind === 'comanda' ? Math.max(1, p.copiasComanda || 1) : 1;
