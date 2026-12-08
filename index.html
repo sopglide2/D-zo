@@ -665,6 +665,29 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .mvm .err:empty{display:none}
 /* ===== Plano: terraza en L + salón adentro ===== */
 .plan{--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10);display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,3.3fr);grid-template-areas:"left sal" "bot bot";margin-bottom:26px}
+.mapw{overflow:hidden;position:relative}
+.fmap{position:relative;--deck:color-mix(in srgb,#b89a7a 26%,var(--floor));--deckl:rgba(120,90,60,.10)}
+.fm-it{position:absolute;box-sizing:border-box}.fm-area{z-index:0}.fm-room{z-index:1}.fm-door{z-index:2}.fm-caja,.fm-barra{z-index:3}.fm-t{z-index:4}.fm-ed .fm-it.sel{z-index:6}
+@media(max-width:760px){.leg2 .fm-edb{font-size:0;gap:0;padding:6px 10px;flex:none}.leg2 .fm-edb .i{width:18px;height:18px}.fm-bar .btn{min-height:38px;padding:0 12px;font-size:13px}}
+.fm-area{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px);border-radius:26px;padding:16px 18px}
+.fm-room{border:3px solid color-mix(in srgb,var(--ink) 45%,var(--line));border-radius:22px;padding:14px 18px;background-color:var(--floor);background-image:repeating-linear-gradient(0deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(80,60,30,.06) 47px 48px)}
+.fmap .zh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.fmap .zh h2{font-size:34px;margin:0}.fmap .zh span{color:var(--mut);font-size:18px}
+.fm-area .zh{flex-direction:column;gap:0}
+.fm-door{width:60px;height:60px;pointer-events:none}.fm-ed .fm-door{pointer-events:auto}.fm-door svg{width:100%;height:100%;display:block}
+.fm-caja,.fm-barra{display:grid;grid-template-rows:auto 1fr;justify-items:center;gap:3px}
+.fm-caja span,.fm-barra span{font:600 13px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);line-height:1}
+.fm-caja i,.fm-barra i{display:block;width:100%;min-height:14px;border-radius:5px;background:linear-gradient(#8a6a4c,#5b4330);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 3px 6px rgba(40,30,20,.2)}
+.fm-barra i{background:linear-gradient(#3b3330,#1f1a18)}
+.fm-caja.vert,.fm-barra.vert{grid-template-rows:none;grid-template-columns:auto 1fr;align-items:center}.vert span{writing-mode:vertical-rl;transform:rotate(180deg)}.vert i{height:100%;min-height:0;min-width:14px}
+.fm-t{width:170px;height:150px}.fm-t .tb{width:100%;padding:0 0 4px;gap:2px}
+.fmap .tl{gap:10px}.fmap .tl b{font-size:30px}.fmap .ti{font-size:17px}.fmap .ti b{font-size:22px}.fmap .ti span,.fmap .tb.libre .ti{display:none}
+.fmap .pill{font-size:0;width:22px;height:22px;padding:0;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--card)}.fmap .tb.libre .pill{background:#2f9e5b}
+.fm-bs{width:64px;height:92px}.fm-bs .tb{width:100%;padding:0;gap:0}.fm-bs .tb svg{max-width:64px}.fm-bs .tl b{font-size:20px}.fm-bs .ti b{font-size:14px}
+.fm-ed .fm-it{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.fm-ed .fm-it:active{cursor:grabbing}
+.fm-ed .fm-it.sel{outline:3px solid #6b2bff;outline-offset:3px;border-radius:14px}.fm-ed .fm-area.sel,.fm-ed .fm-room.sel{outline-offset:-3px}
+.fm-h{position:absolute;right:-10px;bottom:-10px;width:26px;height:26px;border-radius:50%;background:#6b2bff;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:nwse-resize;z-index:3}
+.fm-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 14px}.fm-sp{flex:1}.fm-bar .btn{min-height:42px}.fm-bar .btn:disabled{opacity:.4}
+.fm-edb{margin-left:auto;cursor:pointer;border:1px solid var(--line);font:inherit;color:var(--ink);gap:6px}.fm-edb .i{width:16px;height:16px}
 .lt,.lt-bot{background-color:var(--deck);background-image:repeating-linear-gradient(90deg,transparent 0 30px,var(--deckl) 30px 31px)}
 .lt{grid-area:left;border-radius:26px 26px 0 0;padding:14px 16px 4px;position:relative}
 .lt::after{content:"";position:absolute;bottom:0;left:100%;width:26px;height:26px;background:radial-gradient(circle at 100% 0,transparent 25.5px,var(--deck) 26px)}
@@ -843,14 +866,14 @@ const mapSale=r=>({id:r.id,seat:r.seat??null,table:r.table_id,t:Date.parse(r.cre
 
 async function loadAll(guard){
   const g0=opGen;
-  const [prods,tbls,ords,tks,ses,cls,stf,prn]=await Promise.all([
+  const [prods,tbls,ords,tks,ses,cls,stf,prn,mapv]=await Promise.all([
     q(sb.from('pos_products').select('*').order('sort')),
     q(sb.from('pos_tables').select('*').eq('active',true).order('sort')),
     q(sb.from('pos_orders').select('*').eq('status','open')),
     q(sb.from('pos_tickets').select('*').is('done_at',null).order('created_at')),
     q(sb.from('pos_cash_sessions').select('*').is('closed_at',null).limit(1)),
     q(sb.from('pos_cash_sessions').select('id,report').not('closed_at','is',null).order('id',{ascending:false}).limit(30)),
-    rpc('pos_staff_list'),rpc('pos_printers_status').catch(()=>[])]);
+    rpc('pos_staff_list'),rpc('pos_printers_status').catch(()=>[]),sb.from('pos_map').select('v').eq('id',1).maybeSingle().then(r=>r.data?r.data.v:null,()=>null)]);
   const ids=ords.map(o=>o.id);
   const items=ids.length?await q(sb.from('pos_order_items').select('*').in('order_id',ids).order('created_at')):[];
   const s0=ses[0]||null;
@@ -859,7 +882,7 @@ async function loadAll(guard){
   const dn=await sb.from('pos_tickets').select('id',{count:'exact',head:true}).gte('done_at',day.toISOString());
   const invD=await stkLoad();
   if(guard&&(rqn||g0!==opGen))throw STALE;
-  applyMenu(prods);
+  applyMenu(prods);MAP=mapv;
   ZONES=[...new Set(tbls.map(t=>t.zone))].map(z=>[z]);
   WAITERS=stf.filter(s=>s.active&&s.role==='mesero').map(s=>s.name);
   const byT=Object.fromEntries(ords.map(o=>[o.table_id,o]));
@@ -879,7 +902,7 @@ async function loadAll(guard){
 let chan=null;
 function subscribe(){
   chan=sb.channel('pos-'+Math.random().toString(36).slice(2));
-  ['pos_orders','pos_order_items','pos_tickets','pos_sales','pos_cash_sessions','pos_cash_moves','pos_inv_items','pos_recipes','pos_products'].forEach(t=>chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>reload()));
+  ['pos_orders','pos_order_items','pos_tickets','pos_sales','pos_cash_sessions','pos_cash_moves','pos_inv_items','pos_recipes','pos_products','pos_map'].forEach(t=>chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>reload()));
   chan.on('postgres_changes',{event:'INSERT',schema:'public',table:'pos_print_jobs'},p=>onJob(p.new));
   chan.subscribe(st=>{if(st==='SUBSCRIBED'){netState(true);reload();stationCatchUp()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')netState(false)});
 }
@@ -1041,7 +1064,8 @@ function seed(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.tables))S=seed();
-if(S.tables.some(t=>t.zone==='Barra')||!S.tables.some(t=>t.id==='T8')){S.tables=S.tables.filter(t=>t.zone!=='Barra'||t.items.length);for(let i=1;i<=8;i++)if(!S.tables.some(t=>t.id==='T'+i))S.tables.push({id:'T'+i,zone:'Terraza',items:[],waiter:WAITERS[i%3],opened:0,bill:false,pax:2})}
+for(let i=1;i<=5;i++)if(!S.tables.some(t=>t.id==='B'+i))S.tables.push({id:'B'+i,zone:'Barra',items:[],waiter:'',opened:0,bill:false,pax:1});
+if(!S.tables.some(t=>t.id==='T8')){for(let i=1;i<=8;i++)if(!S.tables.some(t=>t.id==='T'+i))S.tables.push({id:'T'+i,zone:'Terraza',items:[],waiter:WAITERS[i%3],opened:0,bill:false,pax:2})}
 S.moves=S.moves||[];S.closings=S.closings||[];S.cseq=S.cseq||1;if(!S.staff||S.staff.some(x=>!x.username)||!S.staff.some(x=>x.username==='dozo'))S.staff=STAFF_DEMO.map(x=>({...x}));if(S.session===undefined)S.session=null;
 const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ui={view:'mesas',table:null,cat:'Piqueos',q:'',note:null,pay:null};
@@ -1225,13 +1249,84 @@ function vMesas(){
   const open=S.tables.filter(t=>t.items.length),por=open.reduce((a,t)=>a+tTotal(t),0);
   const tb=t=>{const st=status(t);return`<button class="tb ${st}" data-act="open" data-id="${t.id}" aria-label="Mesa ${t.id}: ${SLABEL[st]}">${tableSVG(t,st)}<div class="tl"><b>${t.id}</b><span class="pill">${SLABEL[st]}</span></div><div class="ti">${t.items.length?`<b>${bs(tTotal(t))}</b><span>${t.waiter}</span>`:'<span>Tocar para abrir</span>'}</div></button>`};
   const cnt=k=>S.tables.filter(t=>status(t)===k).length;
-  return`<div class="leg2" role="list" aria-label="Estado de las mesas">${[['libre','Libre','#2f9e5b'],['ocupada','Ocupada','#6b2bff'],['cuenta','Cuenta pedida','#e0a826']].map(([k,l,c])=>`<span class="lg ${k}" role="listitem"><i style="background:${c}"></i>${l}<b>${cnt(k)}</b></span>`).join('')}</div>`+
-  planHTML(tb);
+  if(ui.mapEd)return mapTools()+fmapHTML(tb);
+  return`<div class="leg2" role="list" aria-label="Estado de las mesas">${[['libre','Libre','#2f9e5b'],['ocupada','Ocupada','#6b2bff'],['cuenta','Cuenta pedida','#e0a826']].map(([k,l,c])=>`<span class="lg ${k}" role="listitem"><i style="background:${c}"></i>${l}<b>${cnt(k)}</b></span>`).join('')}${isAdmin()?'<button class="lg fm-edb" data-act="mapedit"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar mapa</button>':''}</div>`+
+  fmapHTML(tb);
 }
-const PLAN_W=820;
+const PLAN_W=1000;
+/* ===== Mapa libre: el administrador mueve mesas, puertas, caja, barra y sillas ===== */
+const MAP_W=1000,MAP_H=760;let MAP=(!LIVE&&S&&S.map)||null;
+const TW=170,TH=150,BW=64,BH=92;
+function mapDefault(){
+  const it={};
+  it['z:ter']={k:'area',n:'Terraza',x:0,y:0,w:240,h:560};
+  it['z:ter2']={k:'area',n:'',x:0,y:560,w:1000,h:200};
+  it['z:sal']={k:'room',n:'Salón',x:258,y:0,w:742,h:542};
+  it['caja']={k:'caja',x:820,y:20,w:150,h:30,r:0};
+  it['barra']={k:'barra',x:300,y:420,w:380,h:30,r:0};
+  it['d1']={k:'door',x:250,y:60,r:270};
+  it['d2']={k:'door',x:690,y:-2,r:0};
+  it['d3']={k:'door',x:944,y:300,r:90};
+  it['d4']={k:'door',x:760,y:484,r:180};
+  const ter=S.tables.filter(t=>t.zone==='Terraza').sort((a,b)=>(parseInt(b.id.slice(1))||0)-(parseInt(a.id.slice(1))||0));
+  const nl=Math.floor(ter.length*.4);
+  ter.forEach((t,i)=>{it[t.id]=i<nl?{k:'t',x:35,y:60+i*165}:{k:'t',x:20+(i-nl)*(980/Math.max(1,ter.length-nl)),y:590}});
+  S.tables.filter(t=>t.zone==='Salón').forEach((t,i)=>{it[t.id]={k:'t',x:285+(i%4)*176,y:62+Math.floor(i/4)*178}});
+  S.tables.filter(t=>t.zone==='Barra').forEach((t,i)=>{it[t.id]={k:'t',x:320+i*72,y:452}});
+  let n=0;S.tables.forEach(t=>{if(!it[t.id]){it[t.id]={k:'t',x:20+(n%5)*190,y:420+Math.floor(n/5)*160};n++}});
+  return it;
+}
+function mapLayout(){
+  const d=mapDefault(),m=(MAP&&MAP.items)||null;if(!m)return d;
+  const out={};for(const k in m)if(m[k]&&(m[k].k!=='t'||S.tables.some(t=>t.id===k)))out[k]={...m[k]};
+  S.tables.forEach(t=>{if(!out[t.id])out[t.id]=d[t.id]});return out;
+}
+const DOORSVG='<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="0" y="0" width="60" height="7" fill="var(--floor)"/><path d="M4 4L4 56A52 52 0 0 0 56 4" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M4 4V56" stroke="var(--ink)" stroke-width="2.5"/></svg>';
+function stoolSVG(st){const c=st==='libre'?'#8a6a4c':st==='cuenta'?'#e0a826':'#6b2bff';
+  return`<svg viewBox="0 0 64 70" aria-hidden="true"><ellipse cx="32" cy="66" rx="16" ry="3" fill="#000" opacity=".15"/><path d="M24 26l-6 38M40 26l6 38M32 28v36" stroke="${M1}" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="50" rx="11" ry="2.6" fill="none" stroke="${M1}" stroke-width="2"/><ellipse cx="32" cy="24" rx="19" ry="7" fill="url(#gEdge)"/><ellipse cx="32" cy="20" rx="19" ry="7" fill="${st==='libre'?'url(#gWood)':c}"/></svg>`}
+function fmapHTML(tb){
+  const ed=!!ui.mapEd,L=ed?ui.mapEd:mapLayout(),sel=ui.mapSel;
+  const free=z=>{const ts=S.tables.filter(t=>t.zone===z);return`${ts.filter(t=>!t.items.length).length} libres de ${ts.length}`};
+  const pos=o=>`left:${o.x}px;top:${o.y}px;`+(o.w?`width:${o.w}px;height:${o.h}px;`:'');
+  const hd=o=>ed&&(o.k==='area'||o.k==='room'||o.k==='barra'||o.k==='caja')?'<i class="fm-h" aria-hidden="true"></i>':'';
+  const order={area:0,room:1,door:2,caja:3,barra:3,t:4};
+  const html=Object.entries(L).sort((a,b)=>order[a[1].k]-order[b[1].k]).map(([k,o])=>{
+    const c=`fm-it fm-${o.k}${ed&&sel===k?' sel':''}`;
+    if(o.k==='area'||o.k==='room'){const z=o.n==='Terraza'?'Terraza':o.n==='Salón'?'Salón':null;return`<div class="${c}" data-k="${k}" style="${pos(o)}">${o.n?`<header class="zh"><h2>${esc(o.n)}</h2>${z?`<span>${free(z)}</span>`:''}</header>`:''}${hd(o)}</div>`}
+    if(o.k==='door')return`<div class="${c}" data-k="${k}" style="${pos(o)}transform:rotate(${o.r||0}deg)">${DOORSVG}</div>`;
+    if(o.k==='caja'||o.k==='barra')return`<div class="${c}${(o.r||0)%180?' vert':''}" data-k="${k}" style="${pos(o)}"><span>${o.k==='caja'?'Caja':'Barra'}</span><i></i>${hd(o)}</div>`;
+    const t=S.tables.find(x=>x.id===k);if(!t)return'';
+    const bar=t.zone==='Barra',st=status(t);
+    const inner=bar?`${stoolSVG(st)}<div class="tl"><b>${t.id}</b></div>`:null;
+    const btn=ed?`<div class="tb ${st}">${bar?inner:tableSVG(t,st)+`<div class="tl"><b>${t.id}</b><span class="pill">${SLABEL[st]}</span></div>`}</div>`
+      :bar?`<button class="tb ${st}" data-act="open" data-id="${t.id}" aria-label="Silla ${t.id}: ${SLABEL[st]}">${inner}${t.items.length?`<div class="ti"><b>${bs(tTotal(t))}</b></div>`:''}</button>`:tb(t);
+    return`<div class="${c}${bar?' fm-bs':''}" data-k="${k}" style="${pos(o)}">${btn}</div>`}).join('');
+  return`<div class="mapbox${ed?' fm-ed':''}"><div class="mapw" id="mapw"><div class="fmap" style="width:${MAP_W}px;height:${MAP_H}px">${html}</div></div><div class="mapctl" role="group" aria-label="Zoom del plano"><button data-act="mapz" data-v="out" aria-label="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-act="mapz" data-v="fit" aria-label="Ver todo el plano"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-act="mapz" data-v="in" aria-label="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div></div>`;
+}
+function mapTools(){const s=ui.mapSel&&ui.mapEd[ui.mapSel],rot=s&&(s.k==='door'||s.k==='barra'||s.k==='caja'),del=s&&s.k==='door';
+  return`<div class="fm-bar"><button class="btn sec" data-act="mapadd">+ Puerta</button><button class="btn sec" data-act="maprot" ${rot?'':'disabled'}>Girar</button><button class="btn sec" data-act="mapdel" ${del?'':'disabled'}>Quitar</button><span class="fm-sp"></span><button class="btn sec" data-act="mapreset">Restablecer</button><button class="btn sec" data-act="mapcancel">Cancelar</button><button class="btn pri" data-act="mapsave">Guardar mapa</button></div>`}
+function updMapTools(){const b=$('.fm-bar');if(b)b.outerHTML=mapTools()}
+function initMapEdit(){
+  const c=$('.fmap');if(!c||!ui.mapEd)return;
+  c.addEventListener('pointerdown',e=>{
+    const el=e.target.closest('.fm-it');if(!el)return;const k=el.dataset.k,o=ui.mapEd[k];if(!o)return;
+    const h=e.target.closest('.fm-h');e.preventDefault();
+    ui.mapSel=k;c.querySelectorAll('.fm-it.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');updMapTools();
+    const z=parseFloat(c.style.zoom)||1,sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,ow=o.w,oh=o.h,sn=v=>Math.round(v/10)*10;
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    const mv=ev=>{const dx=(ev.clientX-sx)/z,dy=(ev.clientY-sy)/z;
+      if(h){o.w=Math.max(40,sn(ow+dx));o.h=Math.max(20,sn(oh+dy));el.style.width=o.w+'px';el.style.height=o.h+'px'}
+      else{o.x=Math.min(MAP_W-30,Math.max(-20,sn(ox+dx)));o.y=Math.min(MAP_H-30,Math.max(-20,sn(oy+dy)));el.style.left=o.x+'px';el.style.top=o.y+'px'}};
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+}
+const mapDB={async save(v){if(LIVE){await rpc('pos_map_save',{p_pin:ui.user.token,p_v:v});MAP=v;return}S.map=v;MAP=v;save()}};
+
 let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(ui.view==='mesas'&&!ui.sheet){ui.mapZ=null;ui.mapS=null;softRender()}},250)});
 function initMap(){
-  const w=$('#mapw');if(!w||!matchMedia('(max-width:760px)').matches){ui.mapFit=null;return}
+  const w=$('#mapw');if(!w)return;
+  if(!matchMedia('(max-width:760px)').matches){ui.mapFit=w.clientWidth/PLAN_W;ui.mapZ=ui.mapFit;w.firstElementChild.style.zoom=ui.mapFit;w.style.height=Math.ceil(MAP_H*ui.mapFit)+'px';initMapEdit();return}
   const z0=ui.mapZ;ui.mapFit=w.clientWidth/PLAN_W;setZ(ui.mapFit);w.style.height=Math.ceil(w.firstElementChild.getBoundingClientRect().height)+'px';setZ(z0||ui.mapFit);
   if(ui.mapS){w.scrollLeft=ui.mapS[0];w.scrollTop=ui.mapS[1]}
   w.addEventListener('scroll',()=>{ui.mapS=[w.scrollLeft,w.scrollTop]},{passive:true});
@@ -1239,6 +1334,7 @@ function initMap(){
   w.addEventListener('touchstart',e=>{if(e.touches.length===2)pz={d:dist(e.touches[0],e.touches[1]),z:ui.mapZ}},{passive:true});
   w.addEventListener('touchmove',e=>{if(e.touches.length!==2||!pz)return;e.preventDefault();const[a,b]=e.touches,r=w.getBoundingClientRect();zoomAt(pz.z*dist(a,b)/pz.d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)},{passive:false});
   w.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null},{passive:true});
+  initMapEdit();
 }
 function setZ(z){const w=$('#mapw');if(!w||!ui.mapFit)return;z=Math.min(1.2,Math.max(ui.mapFit,z));ui.mapZ=z;w.firstElementChild.style.zoom=z}
 function zoomAt(z,mx,my){const w=$('#mapw');if(!w)return;const z0=ui.mapZ,cx=(w.scrollLeft+mx)/z0,cy=(w.scrollTop+my)/z0;setZ(z);w.scrollLeft=cx*ui.mapZ-mx;w.scrollTop=cy*ui.mapZ-my;ui.mapS=[w.scrollLeft,w.scrollTop]}
@@ -1944,6 +2040,13 @@ document.addEventListener('click',e=>{
   if(a==='qbill'){const tt=T(b.dataset.id);if(tt){DB.bill(tt);render()}return}
   if(a==='qpay'&&isCaja()){ui.table=b.dataset.id;ui.q='';ui.payFrom='list';openPay();return}
   if(a==='go'){go(b.dataset.v);return}
+  if(a==='mapedit'){if(!isAdmin())return;ui.mapEd=JSON.parse(JSON.stringify(mapLayout()));ui.mapSel=null;ui.mapZ=null;render();return}
+  if(a==='mapcancel'){ui.mapEd=null;ui.mapSel=null;ui.mapZ=null;render();return}
+  if(a==='mapreset'){ui.mapEd=mapDefault();ui.mapSel=null;render();return}
+  if(a==='mapadd'){let n=1;while(ui.mapEd['d'+n])n++;ui.mapEd['d'+n]={k:'door',x:470,y:240,r:0};ui.mapSel='d'+n;render();return}
+  if(a==='maprot'){const o=ui.mapSel&&ui.mapEd[ui.mapSel];if(!o)return;o.r=((o.r||0)+90)%360;if((o.k==='barra'||o.k==='caja')&&o.w&&o.h){const w=o.w;o.w=o.h;o.h=w}render();return}
+  if(a==='mapdel'){const o=ui.mapSel&&ui.mapEd[ui.mapSel];if(!o||o.k!=='door')return;delete ui.mapEd[ui.mapSel];ui.mapSel=null;render();return}
+  if(a==='mapsave'){b.disabled=true;mapDB.save({items:ui.mapEd}).then(()=>{ui.mapEd=null;ui.mapSel=null;ui.mapZ=null;render();toast('Mapa guardado')}).catch(e=>{b.disabled=false;onErr(e)});return}
   if(a==='mapz'){const w=$('#mapw');if(!w)return;const v=b.dataset.v;if(v==='fit'){setZ(ui.mapFit);w.scrollTo({left:0,top:0,behavior:RM?'auto':'smooth'})}else zoomAt(ui.mapZ*(v==='in'?1.4:1/1.4),w.clientWidth/2,w.clientHeight/2);return}
   if(a==='kf'){ui.kf=b.dataset.v;render();return}
   if(a==='pkeys'){loadPKeys();return}
