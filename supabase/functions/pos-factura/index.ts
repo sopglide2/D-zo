@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
   const c = sale.customer || {};
   const doc = String(c.nit || '0').trim() || '0';
   const sn = doc === '0' || !c.name || c.name === 'S/N';
+  const card = String(c.card || '').replace(/\D/g, '');
   const body: Record<string, unknown> = {
     emisor: { sucursal: cfg.emisor?.sucursal ?? 0, punto_venta: cfg.emisor?.punto_venta ?? 0, actividad_economica: String(cfg.actividad) },
     cliente: {
@@ -58,7 +59,8 @@ Deno.serve(async (req) => {
     },
     metodo_pago: mp,
     descuento_adicional: r2(+sale.disc || 0),
-    ...(parts.includes('tarjeta') ? { numero_tarjeta: '0000****0000' } : {}),
+    // con tarjeta el SIAT exige numeroTarjeta: 4 primeros + 8 ceros + 4 últimos (los da la caja desde el voucher)
+    ...(parts.includes('tarjeta') && card.length === 8 ? { numero_tarjeta: card.slice(0, 4) + '00000000' + card.slice(4) } : {}),
     ...(+c.tipo === 5 && !sn ? { codigo_excepcion: 1 } : {}),
     items: [
       ...lines.map((l) => ({
@@ -78,6 +80,7 @@ Deno.serve(async (req) => {
   let invoice: Record<string, unknown>;
   try {
     if (!keyRow?.v) throw new Error('Falta la API Key de factura.bo');
+    if (parts.includes('tarjeta') && card.length !== 8) throw new Error('Faltan los dígitos de la tarjeta (4 primeros y 4 últimos del voucher)');
     // El CUFD del SIAT vence cada 24 h: se renueva solo si pasaron más de 20 h
     if (prod && cfg.codigo_sistema && (!cfg.cufd_at || Date.now() - Number(cfg.cufd_at) > 20 * 3600e3)) {
       const sy = await fetch(`${api}/v1/sincronizar`, {

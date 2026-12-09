@@ -1917,6 +1917,7 @@ function renderPay(dir=0){
       <div class="frow"><label>${p.sn?'NIT / CI':(p.dt===5?'NIT':'CI')}<input id="fnit" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 1234567" ${p.sn?'disabled':''}></label><label class="sm">Compl.<input id="fcomp" autocomplete="off" value="${esc(p.comp)}" placeholder="1A" ${p.sn?'disabled':''}></label></div>
       <label>Nombre o razón social<input id="fname" autocomplete="off" value="${esc(p.name)}" placeholder="Ej. Juan Pérez" ${p.sn?'disabled':''}></label>
       <label>Correo (opcional)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label>
+      ${p.method==='tarjeta'||p.method==='mixto'?`<label>Tarjeta · 4 primeros y 4 últimos dígitos (del voucher)${p.method==='mixto'?' — si hubo parte con tarjeta':''}<input id="fcard" inputmode="numeric" autocomplete="off" maxlength="9" value="${esc(p.card||'')}" placeholder="Ej. 4567 1234"></label>`:''}
       ${p.method==='mixto'?mixHTML(c):p.method==='efectivo'?`<div class="cash"><label>Monto recibido (Bs)<input id="recv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(p.recv)}" placeholder="${bs(c.tot)}"></label><div class="seg">${[50,100,200].map(v=>`<button data-act="quick" data-v="${v}">Bs ${v}</button>`).join('')}<button data-act="quick" data-v="exact">Exacto</button></div><p>Cambio: <b class="chg" id="chg">—</b></p></div>`:p.method==='qr'?'<p class="hint">Muestra el QR del banco al cliente y confirma cuando veas el pago acreditado.</p>':'<p class="hint">Pasa la tarjeta por el POS bancario y confirma cuando se apruebe.</p>'}
       <p class="err" id="perr"></p>
     </section>
@@ -1961,7 +1962,7 @@ function seatCards(t,p){const all=p.seat==null;
     ${pl.length?`<div class="pc-p">${pl.map(([a,b])=>`<span>${esc(a.trim())} <b>${esc(b)}</b></span>`).join('')}</div>`:''}</button>`}).join('');
   return`<h3>Cuenta dividida <span>${seatGroups(t).length} por cobrar</span></h3><div class="pcards">${cards}</div><button class="pall ${all?'on':''}" data-act="pseat" data-v="all">${all?'Cobrando toda la mesa junta':'Cobrar toda la mesa junta'} · ${bs(r2(tTotal(t)*(1+SVC)))}</button>`}
 function payPre(t,seat){const v=planOf(t,planKey(seat))||{};return{method:v.m||null,recv:v.m==='efectivo'&&v.recv!=null?String(v.recv):'',split:{efectivo:'',qr:'',tarjeta:'',...(v.m==='mixto'?Object.fromEntries(Object.entries(v.split||{}).map(([a,b])=>[a,String(b)])):{})}}}
-function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,disc:0,discOpen:false,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});(ui.payFrom==='list'?$('#main'):$('.tk'))?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:420,easing:EASE_D});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:290,delay:60+i*40,easing:EASE,fill:'backwards'}))}}
+function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,disc:0,discOpen:false,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:false};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();if(!RM){$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});(ui.payFrom==='list'?$('#main'):$('.tk'))?.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-18%)',filter:'brightness(.85)'}],{duration:420,easing:EASE_D});[...$('#modal').children].slice(1).forEach((e,i)=>e.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:290,delay:60+i*40,easing:EASE,fill:'backwards'}))}}
 function closePay(){
   const done=ui.pay&&ui.pay.step===3,fromList=ui.payFrom==='list';ui.pay=null;ui.payFrom=null;const ov=$('#ov'),m=$('#modal');
   const hide=()=>{ov.hidden=true;ov.classList.remove('full')};
@@ -1996,10 +1997,12 @@ function confirmPay(){
     if(Math.abs(sum-c.tot)>.005){err.textContent=sum<c.tot?'Falta '+bs(r2(c.tot-sum))+' para completar el total.':'Las partes pasan el total por '+bs(r2(sum-c.tot))+'.';return}
     if(v.efectivo>0&&!isNaN(mr)&&mr<v.efectivo){err.textContent='El efectivo recibido no cubre la parte en efectivo.';$('#mrecv')?.focus();return}
     split=v;cashIn=v.efectivo>0&&!isNaN(mr)?mr:v.efectivo;recv=r2(cashIn+v.tarjeta+v.qr)}
+  const card=(p.card||'').replace(/\D/g,'');
+  if((p.method==='tarjeta'||split&&split.tarjeta>0)&&card.length!==8){err.textContent='Ingresa los 4 primeros y 4 últimos dígitos de la tarjeta (están en el voucher del POS).';$('#fcard')?.focus();return}
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1)},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
@@ -2189,7 +2192,7 @@ document.addEventListener('input',e=>{
   else if(ui.close&&id==='cqr'){ui.close.qr=e.target.value;updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='cnote'){ui.close.note=e.target.value}
   else if(id==='pdisc'){ui.pay.disc=e.target.value;const c=payCalc();$('#derr').textContent=(+e.target.value||0)>c.sub?'El descuento no puede ser mayor al subtotal.':'';updTotals()}
-  else if(ui.pay&&{fnit:'nit',fcomp:'comp',fname:'name',fmail:'email'}[id]){ui.pay[{fnit:'nit',fcomp:'comp',fname:'name',fmail:'email'}[id]]=e.target.value;$('#perr').textContent=''}
+  else if(ui.pay&&{fnit:'nit',fcomp:'comp',fname:'name',fmail:'email',fcard:'card'}[id]){ui.pay[{fnit:'nit',fcomp:'comp',fname:'name',fmail:'email',fcard:'card'}[id]]=e.target.value;$('#perr').textContent=''}
   else if(id==='pax'&&t){t.pax=Math.max(1,+e.target.value||1);const mi=$('.mini');if(mi)mi.innerHTML=tableSVG(t,status(t))}
   else if(id==='stname'){ST.name=e.target.value.trim()||'Estación';saveST()}
 });
