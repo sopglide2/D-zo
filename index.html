@@ -1207,6 +1207,10 @@ const FOOD={
  pq17:()=>PL+[[44,54,-15],[58,48,10],[72,54,-5],[52,62,20],[68,62,-25]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x-9} ${y+5}l9-12 9 12z" fill="#e8b552" stroke="#b97c25" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${x}" cy="${y+2}" r="2.4" fill="#c98a2c"/></g>`).join('')+`<ellipse cx="86" cy="56" rx="7" ry="4" fill="#c0392b"/>`,
  rf1:()=>bottle('#3a140c','#d62a2a','#c0392b'),
  c5:()=>bottle('#f2c84b','#f5f1e6','#c9a227'),
+ wh1:()=>ROCKS('#a0521c',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),wh2:()=>ROCKS('#8a4a18',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),wh3:()=>ROCKS('#b8692a',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),
+ sg1:()=>ROCKS('#efe9da',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),sg2:()=>ROCKS('#f4f1ea',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),sg3:()=>ROCKS('#eadfc8',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),
+ rn1:()=>ROCKS('#6e3510',`<rect x="50" y="44" width="9" height="9" rx="2" fill="rgba(255,255,255,.7)"/><rect x="61" y="48" width="9" height="9" rx="2" fill="rgba(255,255,255,.6)"/>`),
+ jg1:()=>ROCKS('#e8c35a',''),jg2:()=>ROCKS('#f2d24c',`<path d="M70 30l6-8 3 2-5 8z" fill="#5a9e3a"/>`),
  v1:()=>WINE('#7a1430'),
  rf2:()=>bottle('#1a1a1a','#151515','#c0392b','<rect x="46" y="44" width="28" height="3" fill="#d62a2a"/>'),
  rf3:()=>bottle('rgba(70,170,110,.85)','#1f6fb2','#2e9e5b','<rect x="46" y="44" width="28" height="3" fill="#ffd23d"/>'),
@@ -1236,7 +1240,7 @@ const FOOD={
  s3:()=>SH(14)+`<path d="M52 14h16v4c4 2 6 5 6 9v41a4 4 0 0 1-4 4H50a4 4 0 0 1-4-4V27c0-4 2-7 6-9z" fill="rgba(190,225,245,.75)" stroke="rgba(40,110,160,.35)"/><rect x="52" y="7" width="16" height="8" rx="2" fill="#1e6fb8"/><rect x="46" y="38" width="28" height="14" fill="#2b8fd6"/><path d="M50 42q10-4 20 0" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M47 32h26M47 60h26" stroke="rgba(40,110,160,.25)"/>`,
  s4:()=>glassTall('#b5733a','#d7a066',`<ellipse cx="58" cy="60" rx="6" ry="4.5" fill="#7a3e14"/><path d="M68 10l-4 34" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>`)
 };
-const CATBG={'Vinos':'#f1dde2','Piqueos':'#f3e3c9','Refrescos':'#dcebdc','Cócteles':'#e6def5','Entradas':'#f3e3c9','Platos':'#efd9c4','Cervezas':'#efe4c3','Tragos':'#e7def8','Sin alcohol':'#dcebdc'};
+const CATBG={'Vinos':'#f1dde2','Whisky':'#efe0cc','Singani':'#eef0e6','Ron':'#ecdccb','Jugos':'#f6ecc8','Piqueos':'#f3e3c9','Refrescos':'#dcebdc','Cócteles':'#e6def5','Entradas':'#f3e3c9','Platos':'#efd9c4','Cervezas':'#efe4c3','Tragos':'#e7def8','Sin alcohol':'#dcebdc'};
 const catBg=c=>CATBG[c]||'#ece7df';
 const foodSVG=m=>`<svg viewBox="0 0 120 80" aria-hidden="true">${(FOOD[m.id]||(m.c==='Refrescos'?()=>bottle('#8a8a8a','#fff','#c9c9c9'):()=>PL))()}</svg>`;
 /* --- mesas 3D: madera + metal negro --- */
