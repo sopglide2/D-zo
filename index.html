@@ -2206,7 +2206,7 @@ document.addEventListener('click',e=>{
   if(a==='ivmv'){openIvMove(b.dataset.t,b.dataset.id);return}
   if(a==='ivrec'){openIvRec(b.dataset.m);return}
   if(a==='pedit'){openPEdit(b.dataset.m);return}
-  if(a==='reload'||a==='upd'){b.classList.add('spin');setTimeout(()=>location.reload(),150);return}
+  if(a==='reload'||a==='upd'){b.classList.add('spin');hardReload();return}
   if(a==='pdst'||a==='pdon'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(a==='pdst')ui.pEdit.st=b.dataset.v;else ui.pEdit.on=b.dataset.v==='1';return}
   if(a==='pdstk'){const id=ui.pEdit.id;closeSmall();setTimeout(()=>openIvRec(id),260);return}
   if(a==='pdsave'){const err=$('#iverr'),n=$('#pdn').value.trim(),pv=$('#pdp').value,c=$('#pdc').value.trim();
@@ -2334,8 +2334,12 @@ async function boot(){
 boot();
 }
 
+/* Recarga forzada: pide la página sin caché (GitHub guarda copias ~10 min) y abre la URL con ?v= para saltarse la caché del navegador y de la app instalada */
+function hardReload(){const base=location.href.split('#')[0].split('?')[0],hash=location.hash,go=()=>location.replace(base+'?v='+Date.now()+hash);
+  const t=setTimeout(go,2500);fetch(base,{cache:'reload'}).catch(()=>{}).finally(()=>{clearTimeout(t);go()})}
+if(/[?&]v=\d+/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 /* Aviso de versión nueva (sirve sobre todo en la app instalada, que no tiene botón de recargar) */
-(()=>{if(!/^https?:$/.test(location.protocol))return;const url=location.href.split('#')[0];let h0=null,shown=false;
+(()=>{if(!/^https?:$/.test(location.protocol))return;const url=location.href.split('#')[0].split('?')[0];let h0=null,shown=false;
   const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h};
   const chk=()=>fetch(url,{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const h=hash(t);if(h0===null){h0=h;return}
     if(h!==h0&&!shown){shown=true;const b=document.createElement('button');b.className='updb';b.dataset.act='upd';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Nueva versión · Actualizar';document.body.appendChild(b)}}).catch(()=>{});
