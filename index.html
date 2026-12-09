@@ -1167,6 +1167,7 @@ const FOOD={
  pq16:()=>PL+[[50,-8],[66,6]].map(([x,r])=>`<g transform="rotate(${r} ${x} 52)"><path d="M${x-26} 52h52" stroke="#c7a27a" stroke-width="2"/>`+[-16,-5,6,17].map(d=>`<rect x="${x+d-5}" y="46" width="10" height="11" rx="3" fill="#8a3d1a"/><rect x="${x+d-5}" y="46" width="10" height="4" rx="2" fill="#b4552a"/>`).join('')+`</g>`).join('')+`<ellipse cx="42" cy="64" rx="7" ry="4" fill="#f2d16b"/><ellipse cx="80" cy="64" rx="7" ry="4" fill="#f2d16b"/>`,
  pq17:()=>PL+[[44,54,-15],[58,48,10],[72,54,-5],[52,62,20],[68,62,-25]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x-9} ${y+5}l9-12 9 12z" fill="#e8b552" stroke="#b97c25" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${x}" cy="${y+2}" r="2.4" fill="#c98a2c"/></g>`).join('')+`<ellipse cx="86" cy="56" rx="7" ry="4" fill="#c0392b"/>`,
  rf1:()=>bottle('#3a140c','#d62a2a','#c0392b'),
+ c5:()=>bottle('#f2c84b','#f5f1e6','#c9a227'),
  rf2:()=>bottle('#1a1a1a','#151515','#c0392b','<rect x="46" y="44" width="28" height="3" fill="#d62a2a"/>'),
  rf3:()=>bottle('rgba(70,170,110,.85)','#1f6fb2','#2e9e5b','<rect x="46" y="44" width="28" height="3" fill="#ffd23d"/>'),
  rf4:()=>bottle('#f08a1c','#1f4fb2','#f08a1c'),
