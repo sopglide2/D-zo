@@ -888,7 +888,7 @@ async function loadAll(guard){
   const byT=Object.fromEntries(ords.map(o=>[o.table_id,o]));
   S={live:true,staff:stf,printers:prn||[],
     tables:tbls.map(d=>{const o=byT[d.id];return{id:d.id,zone:d.zone,order:o?o.id:null,
-      items:o?items.filter(i=>i.order_id===o.id&&!i.paid_sale).map(i=>({id:i.id,mid:i.product_id,q:i.qty,sent:!!i.sent_at,note:i.note||'',seat:i.seat??null})).filter(i=>M[i.mid]):[],
+      items:o?items.filter(i=>i.order_id===o.id&&!i.paid_sale).map(i=>({id:i.id,mid:i.product_id,q:i.qty,p:i.price!=null?+i.price:undefined,sent:!!i.sent_at,note:i.note||'',seat:i.seat??null})).filter(i=>M[i.mid]):[],
       waiter:o?(o.waiter_name||''):'',plan:o?(o.pay_plan||{}):{},opened:o?Date.parse(o.opened_at):0,bill:o?o.bill_requested:false,pax:o?o.pax:2}}),
     kds:tks.map(k=>({id:k.id,table:k.table_id,st:k.station==='cocina'?'c':'b',t:Date.parse(k.created_at),done:false,items:k.items||[]})),
     kdsDone:dn.count||0,
@@ -980,7 +980,7 @@ const DB={
 };
 
 /* precuenta (modo demostración; en Supabase la arma el trigger) */
-function precuentaPayload(t){const g={};t.items.forEach(i=>{const m=M[i.mid];g[m.n]=g[m.n]||{n:m.n,p:m.p,q:0,t:0};g[m.n].q+=i.q;g[m.n].t=r2(g[m.n].q*m.p)});
+function precuentaPayload(t){const g={};t.items.forEach(i=>{const m=M[i.mid],pp=ip(i),k=m.n+'|'+pp;g[k]=g[k]||{n:m.n,p:pp,q:0,t:0};g[k].q+=i.q;g[k].t=r2(g[k].q*pp)});
   const sub=tTotal(t),svc=r2(sub*SVC);const seats=hasSeats(t)?seatGroups(t).map(([k])=>{const gi={};seatItems(t,k).forEach(i=>{const m=M[i.mid];gi[m.n]=gi[m.n]||{n:m.n,p:m.p,q:0,t:0};gi[m.n].q+=i.q;gi[m.n].t=r2(gi[m.n].q*m.p)});const sb=Object.values(gi).reduce((a,x)=>a+x.t,0),sv=r2(sb*SVC);return{seat:k,items:Object.values(gi),sub:sb,svc:sv,total:r2(sb+sv),method:planOf(t,String(k))}}):null;
   return{table:t.id,waiter:t.waiter,pax:t.pax,at:Date.now(),items:Object.values(g),sub,svc,total:r2(sub+svc),seats,method:planOf(t,'all')}}
 
@@ -1071,10 +1071,12 @@ const save=()=>{if(LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}c
 const ui={view:'mesas',table:null,cat:'Piqueos',q:'',note:null,pay:null};
 if(S.prods)setMenu(S.prods);
 const T=id=>S.tables.find(t=>t.id===id);
-const tTotal=t=>t.items.reduce((a,i)=>a+M[i.mid].p*i.q,0);
+// precio de la línea (el cobrado al pedir); si no hay, el de la carta
+const ip=i=>i&&i.p!=null&&!isNaN(i.p)?i.p:M[i.mid].p;
+const tTotal=t=>t.items.reduce((a,i)=>a+ip(i)*i.q,0);
 const hasSeats=t=>t.items.some(i=>i.seat!=null);
 const seatItems=(t,s)=>s==null?t.items:t.items.filter(i=>s===0?i.seat==null:i.seat===s);
-function seatGroups(t){const g=new Map();t.items.forEach(i=>{const k=i.seat??0;g.set(k,(g.get(k)||0)+M[i.mid].p*i.q)});return[...g].sort((a,b)=>(a[0]||999)-(b[0]||999))}
+function seatGroups(t){const g=new Map();t.items.forEach(i=>{const k=i.seat??0;g.set(k,(g.get(k)||0)+ip(i)*i.q)});return[...g].sort((a,b)=>(a[0]||999)-(b[0]||999))}
 const seatLbl=s=>s?'Persona '+s:'Sin asignar';
 const status=t=>!t.items.length?'libre':t.bill?'cuenta':'ocupada';
 const SLABEL={libre:'Libre',ocupada:'Ocupada',cuenta:'Cuenta pedida'};
@@ -1421,9 +1423,9 @@ function vPedido(){
   const t=ui.table&&T(ui.table);
   if(!t)return vPedidos();
   const pend=t.items.filter(i=>!i.sent).reduce((a,i)=>a+i.q,0),tot=tTotal(t);
-  const lines=t.items.map((i,ix)=>`<li><div class="ln"><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div><div class="nm">${esc(M[i.mid].n)}<small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small>${i.note?`<small class="note">${esc(i.note)}</small>`:''}</div><b class="pr">${bs(M[i.mid].p*i.q)}</b><button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'Agregar nota'}</button></div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</li>`).join('');
+  const lines=t.items.map((i,ix)=>`<li><div class="ln"><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div><div class="nm">${esc(M[i.mid].n)}<small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small>${i.note?`<small class="note">${esc(i.note)}</small>`:''}</div><b class="pr">${bs(ip(i)*i.q)}</b><button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'Agregar nota'}</button></div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</li>`).join('');
   const cnt=t.items.reduce((a,i)=>a+i.q,0);
-  const lines2=t.items.map((i,ix)=>`<li class="${i.sent?'':'nwl'}"><div class="lthumb" style="background:${catBg(M[i.mid].c)}">${foodSVG(M[i.mid])}</div><div class="lmid"><div class="nm">${esc(M[i.mid].n)}</div><div class="lmeta"><small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small><span>${bs(M[i.mid].p)} c/u</span></div>${i.note?`<small class="note">${esc(i.note)}</small>`:''}<div class="lbtns">${t.pax>1?`<button class="nb seatb ${i.seat?'on':''}" data-act="seat" data-i="${ix}"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>${i.seat?'P'+i.seat:'Persona'}</button>`:''}${i.sent?'':`<button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'＋ Nota'}</button>`}${i.sent?`<button class="nb chb" data-act="chg" data-i="${ix}"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Cambiar</button>`:''}</div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</div><div class="lright"><b class="pr">${bs(M[i.mid].p*i.q)}</b><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div></div></li>`).join('');
+  const lines2=t.items.map((i,ix)=>`<li class="${i.sent?'':'nwl'}"><div class="lthumb" style="background:${catBg(M[i.mid].c)}">${foodSVG(M[i.mid])}</div><div class="lmid"><div class="nm">${esc(M[i.mid].n)}</div><div class="lmeta"><small class="tag ${i.sent?'':'nw'}">${i.sent?'enviado':'nuevo'}</small><span>${bs(ip(i))} c/u</span></div>${i.note?`<small class="note">${esc(i.note)}</small>`:''}<div class="lbtns">${t.pax>1?`<button class="nb seatb ${i.seat?'on':''}" data-act="seat" data-i="${ix}"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>${i.seat?'P'+i.seat:'Persona'}</button>`:''}${i.sent?'':`<button class="nb" data-act="note" data-i="${ix}">${i.note?'Editar nota':'＋ Nota'}</button>`}${i.sent?`<button class="nb chb" data-act="chg" data-i="${ix}"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Cambiar</button>`:''}</div>${ui.note===ix?`<input class="ni" id="ni" data-i="${ix}" value="${esc(i.note)}" placeholder="Ej: sin cebolla, bien cocido">`:''}</div><div class="lright"><b class="pr">${bs(ip(i)*i.q)}</b><div class="qty"><button data-act="dec" data-i="${ix}" aria-label="Quitar uno">−</button><b>${i.q}</b><button data-act="inc" data-i="${ix}" aria-label="Agregar uno">+</button></div></div></li>`).join('');
   return`<div class="order ${ui.sheet?'sheet-open':''}"><section class="menu"><div class="mhead"><div class="otop"><button class="bk" data-act="pedlist">‹ Pedidos</button><div class="otn"><b>Mesa ${esc(t.id)}</b><span>${esc(t.zone)} · ${esc(t.waiter)}</span></div></div><input class="search" id="q" type="search" placeholder="Buscar producto…" value="${esc(ui.q)}" autocomplete="off"><div class="chips" id="chips"></div></div><div class="items" id="items"></div></section>
   <div class="shade" data-act="sheet"></div>
   <aside class="tk" role="dialog" aria-modal="true" aria-label="Pedido de la mesa ${esc(t.id)}"><div class="th"><div class="mini">${tableSVG(t,status(t))}</div><div class="thn"><h2>Mesa ${esc(t.id)}</h2><span class="sub">${esc(t.zone)} · ${t.items.length?esc(t.waiter):'nueva'}</span></div><button class="x2" data-act="sheet" aria-label="Cerrar pedido">${ICO.x}</button>
@@ -1502,7 +1504,7 @@ function openSeat(t,ix){const l=t.items[ix];if(!l)return;const m0=M[l.mid];ui.sm
   const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small seatm';
   m.innerHTML=`<header class="kmh"><div class="nt-h"><div class="lthumb" style="background:${catBg(m0.c)}">${foodSVG(m0)}</div><div><h2>${esc(m0.n)}</h2><span>¿De quién es?</span></div></div><button class="x2" data-act="pwdx" aria-label="Cerrar">${ICO.x}</button></header>
   ${l.q>1?`<div class="nt-n"><span>Cantidad</span><div class="qty"><button data-act="seatn" data-v="-1" aria-label="Menos">−</button><b id="seatn">${l.q}</b><button data-act="seatn" data-v="1" aria-label="Más">+</button></div><span>de ${l.q}</span></div>`:''}
-  <div class="seat-g">${Array.from({length:Math.max(t.pax,2)},(_,k)=>k+1).map(k=>`<button class="seat-b ${l.seat===k?'on':''}" data-act="seatpick" data-v="${k}"><b>${k}</b><small>${bs(r2(seatItems(t,k).reduce((a,i)=>a+M[i.mid].p*i.q,0)))}</small></button>`).join('')}</div>
+  <div class="seat-g">${Array.from({length:Math.max(t.pax,2)},(_,k)=>k+1).map(k=>`<button class="seat-b ${l.seat===k?'on':''}" data-act="seatpick" data-v="${k}"><b>${k}</b><small>${bs(r2(seatItems(t,k).reduce((a,i)=>a+ip(i)*i.q,0)))}</small></button>`).join('')}</div>
   ${l.seat?'<button class="btn sec" data-act="seatpick" data-v="0">Quitar persona</button>':''}`;animSmallIn()}
 function openMvTable(t){ui.small='mvt';ui.mvt={from:t.id,to:null};const ov=$('#ov');ov.classList.remove('full');ov.hidden=false;const m=$('#modal');m.className='modal small mvtm';mvtRender(true)}
 function mvtRender(first){const c=ui.mvt,tf=T(c.from),tt=c.to&&T(c.to),zs=[...new Set(S.tables.map(x=>x.zone))];
@@ -1884,7 +1886,7 @@ const PICON={
  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3M14 21h2M21 14v2"/></svg>'};
 PICON.mixto='<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="13" height="9" rx="2"/><rect x="8.5" y="4" width="13" height="9" rx="2"/><circle cx="9" cy="12.5" r="1.6"/></svg>';
 const PSUB={efectivo:'Billetes y monedas',tarjeta:'Débito o crédito (POS)',qr:'Transferencia QR',mixto:'Dividir en partes'};
-function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+M[i.mid].p*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
+function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
 function payHead(t,step){
   return `<header class="ph"><div class="pht">${step===1?`<button class="back" data-act="pback" aria-label="${ui.payFrom==='list'?'Volver a pedidos':'Volver al pedido'}">‹</button>`:step===2?'<button class="back" data-act="pstep" data-v="1" aria-label="Volver al pago">‹</button>':''}<div><h2>${step===3?'Pago registrado':'Cobrar mesa '+esc(t.id)+(ui.pay&&ui.pay.seat!=null?' · '+seatLbl(ui.pay.seat):'')}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header>
   <ol class="steps"><li class="${step>=1?'on':''}"><i>1</i>Pago</li><li class="${step>=2?'on':''}"><i>2</i>Factura</li><li class="${step>=3?'on':''}"><i>3</i>Comprobante</li></ol>`;
@@ -1903,7 +1905,7 @@ function renderPay(dir=0){
   const c=payCalc(),t=c.t;
   if(p.step===1){
     m.innerHTML=payHead(t,1)+`<div class="pgrid">
-    <section class="plist">${hasSeats(t)?seatCards(t,p):''}${hasSeats(t)?'':`<h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(c.its.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(M[i.mid].p)} c/u</em><b>${bs(M[i.mid].p*i.q)}</b></li>`).join('')}</ul>`}</section>
+    <section class="plist">${hasSeats(t)?seatCards(t,p):''}${hasSeats(t)?'':`<h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(c.its.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(ip(i))} c/u</em><b>${bs(ip(i)*i.q)}</b></li>`).join('')}</ul>`}</section>
     <section class="pside">${totalsHTML(c)}
     <div class="disc">${p.discOpen?`<label for="pdisc">Descuento en bolivianos (Bs)</label><div class="dline"><input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="0,00"><button class="btn sec" data-act="pdclear">Quitar</button></div><p class="err" id="derr"></p>`:`<button class="dbtn" data-act="pdopen">＋ Agregar descuento en Bs</button>`}</div>
     <div class="meths" role="radiogroup" aria-label="Método de pago">${Object.keys(PM).map(k=>`<button class="meth ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${PM[k]}</b><small>${PSUB[k]}</small></button>`).join('')}</div>
@@ -1958,7 +1960,7 @@ function setSheet(open){
 function seatCards(t,p){const all=p.seat==null;
   const cards=seatGroups(t).map(([k,sub])=>{const its=seatItems(t,k),tot=r2(sub*(1+SVC)),pl=planTxt(planOf(t,planKey(k)),tot),on=!all&&p.seat===k;
     return`<button class="pcard ${on?'on':''}" data-act="pseat" data-v="${k}"><div class="pc-h"><b>${k?'Persona '+k:'Sin asignar'}</b>${on?'<span class="pc-tag">Cobrando</span>':''}<strong>${bs(tot)}</strong></div>
-    <ul>${its.map(i=>`<li><span>${i.q}× ${esc(M[i.mid].n)}</span><em>${bs(M[i.mid].p*i.q)}</em></li>`).join('')}<li class="pc-s"><span>Servicio 10%</span><em>${bs(r2(tot-sub))}</em></li></ul>
+    <ul>${its.map(i=>`<li><span>${i.q}× ${esc(M[i.mid].n)}</span><em>${bs(ip(i)*i.q)}</em></li>`).join('')}<li class="pc-s"><span>Servicio 10%</span><em>${bs(r2(tot-sub))}</em></li></ul>
     ${pl.length?`<div class="pc-p">${pl.map(([a,b])=>`<span>${esc(a.trim())} <b>${esc(b)}</b></span>`).join('')}</div>`:''}</button>`}).join('');
   return`<h3>Cuenta dividida <span>${seatGroups(t).length} por cobrar</span></h3><div class="pcards">${cards}</div><button class="pall ${all?'on':''}" data-act="pseat" data-v="all">${all?'Cobrando toda la mesa junta':'Cobrar toda la mesa junta'} · ${bs(r2(tTotal(t)*(1+SVC)))}</button>`}
 function payPre(t,seat){const v=planOf(t,planKey(seat))||{};return{method:v.m||null,recv:v.m==='efectivo'&&v.recv!=null?String(v.recv):'',split:{efectivo:'',qr:'',tarjeta:'',...(v.m==='mixto'?Object.fromEntries(Object.entries(v.split||{}).map(([a,b])=>[a,String(b)])):{})}}}
@@ -2007,7 +2009,7 @@ function confirmPay(){
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
   }
-  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:p.method,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:M[i.mid].p,q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
+  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:p.method,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
   ensureSession();sale.session=S.session.id;
   S.sales.push(sale);localJob('caja','factura',{...sale,at:sale.t});
   const tableObj={...c.t};
