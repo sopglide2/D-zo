@@ -1850,9 +1850,16 @@ function render(){
   const changed=lastView!==ui.view,dir=lastView===null?1:Math.sign(ORDER.indexOf(ui.view)-ORDER.indexOf(lastView))||1;
   nav();
   const v={mesas:vMesas,pedido:vPedido,cocina:vCocina,caja:vCaja,inventario:vInv,ajustes:vAjustes}[ui.view]||vMesas;
-  const m=$('#main');m.innerHTML=v();
+  const m=$('#main');
+  // conservar la posición de scroll al re-dibujar la misma vista (agregar productos, cambios en vivo)
+  const keep=!changed&&lastView!==null,sc=[];let wy=0;
+  if(keep){wy=window.scrollY;m.querySelectorAll('*').forEach((e,i)=>{if(e.scrollTop>0||e.scrollLeft>0)sc.push([e.id?'#'+e.id:null,e.className&&typeof e.className==='string'?e.className:null,[...m.querySelectorAll(e.tagName)].indexOf(e),e.tagName,e.scrollTop,e.scrollLeft])})}
+  m.innerHTML=v();
+  const restore=()=>{if(!keep)return;sc.forEach(([id,cl,ix,tag,top,left])=>{const e=id?m.querySelector(id):[...m.querySelectorAll(tag)][ix];if(e&&(!cl||e.className===cl||id)){e.scrollTop=top;e.scrollLeft=left}});if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy)};
+  restore();
   if(ui.view==='mesas')initMap();
   if(ui.view==='pedido'&&$('#items'))menuBody(changed?0:null);
+  restore();
   if(changed&&!RM){
     m.animate([{opacity:0,transform:`translateY(${dir*46}px)`},{opacity:1,transform:'none'}],{duration:290,easing:EASE});
     stagger('.stat,.tb,.kpi,.kd,.oc2,.panel .bar,.lines li,tbody tr',0,dir*18);
