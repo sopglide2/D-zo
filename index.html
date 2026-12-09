@@ -1273,7 +1273,7 @@ function vMesas(){
 }
 const PLAN_W=1000;
 /* ===== Mapa libre: el administrador mueve mesas, puertas, caja, barra y sillas ===== */
-const MAP_W=1000,MAP_H=760;let MAP=(!LIVE&&S&&S.map)||null;
+const MAP_W=1000;let MAP_H=760;let MAP=(!LIVE&&S&&S.map)||null;
 const TW=170,TH=150,BW=64,BH=92;
 function mapDefault(){
   const it={};
@@ -1304,6 +1304,7 @@ function stoolSVG(st){const c=st==='libre'?'#8a6a4c':st==='cuenta'?'#e0a826':'#6
   return`<svg viewBox="0 0 64 70" aria-hidden="true"><ellipse cx="32" cy="66" rx="16" ry="3" fill="#000" opacity=".15"/><path d="M24 26l-6 38M40 26l6 38M32 28v36" stroke="${M1}" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="50" rx="11" ry="2.6" fill="none" stroke="${M1}" stroke-width="2"/><ellipse cx="32" cy="24" rx="19" ry="7" fill="url(#gEdge)"/><ellipse cx="32" cy="20" rx="19" ry="7" fill="${st==='libre'?'url(#gWood)':c}"/></svg>`}
 function fmapHTML(tb){
   const ed=!!ui.mapEd,L=ed?ui.mapEd:mapLayout(),sel=ui.mapSel;
+  MAP_H=Math.max(760,...Object.values(L).map(o=>o.y+(o.h||(o.k==='t'?150:60))+12))+(ed?160:0);
   const free=z=>{const ts=S.tables.filter(t=>t.zone===z);return`${ts.filter(t=>!t.items.length).length} libres de ${ts.length}`};
   const pos=o=>`left:${o.x}px;top:${o.y}px;`+(o.w?`width:${o.w}px;height:${o.h}px;`:'');
   const hd=o=>ed&&(o.k==='area'||o.k==='room'||o.k==='barra'||o.k==='caja')?'<i class="fm-h" aria-hidden="true"></i>':'';
