@@ -478,6 +478,7 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .cx-split i{display:block;min-width:6px;border-radius:999px;transition:flex .5s cubic-bezier(.23,1,.32,1)}
 .cx-split i:only-child[style*="flex:1"]{background:var(--line)}
 .cx-meth{list-style:none;margin:0;padding:0}
+.cx-tipm,.cx-tipw{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cx-tipm{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.cx-tipm li{display:grid;justify-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;text-align:center}.cx-tipm li span:not(.bk-ic){font-size:13px;color:var(--mut)}.cx-tipm b{font-size:16px}.cx-tipw li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line)}.cx-tipw small{color:var(--mut)}.cx-tipn{font-size:12px;color:var(--mut);margin:10px 0 0}
 .cx-meth li{display:grid;grid-template-columns:12px 1fr auto 44px minmax(110px,auto);align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:17px}
 .cx-meth li:last-child{border-bottom:0}
 .cx-meth li>i{width:12px;height:12px;border-radius:50%}
@@ -1563,6 +1564,12 @@ function vCaja(){
    </div>
    <ul class="bk-acc">${bm.map(([k,v])=>`<li><span class="bk-ic" style="--c:${MC[k]}">${MI[k]}</span><div><span>${METHODS[k]}</span><small>${d.cnt[k]||0} cobro${(d.cnt[k]||0)===1?'':'s'} · ${gt?Math.round(v/gt*100):0}%</small></div><b>${bs(v)}</b></li>`).join('')}</ul>
   </section>
+  ${(()=>{const tipT=r2(d.sl.reduce((a,x)=>a+(+x.tip||0),0));if(!tipT)return'';
+   const tm={},tw={};d.sl.forEach(x=>{const tp=+x.tip||0;if(!tp)return;MIXK.forEach(k=>{const v=x.total?r2(tp*part(x,k)/x.total):0;tm[k]=r2((tm[k]||0)+v)});const w=x.waiter||'—';tw[w]=tw[w]||{n:0,v:0};tw[w].n++;tw[w].v=r2(tw[w].v+tp)});
+   return`<section class="cx-sec cx-tip" aria-label="Propina"><div class="cx-hrow"><h3 class="cx-h">Propina · servicio 10%</h3><span class="cx-net pos">${bs(tipT)}</span></div>
+    <ul class="cx-tipm">${MIXK.map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(tm[k]||0)}</b></li>`).join('')}</ul>
+    <ul class="cx-tipw">${Object.entries(tw).sort((a,b)=>b[1].v-a[1].v).map(([w,o])=>`<li><span>${esc(w)}</span><small>${o.n} cobro${o.n===1?'':'s'}</small><b>${bs(o.v)}</b></li>`).join('')}</ul>
+    <p class="cx-tipn">En pagos mixtos la propina se reparte según lo pagado con cada método.</p></section>`})()}
   <section class="cx-sec cx-mv" aria-label="Movimientos de efectivo">
    <div class="cx-hrow"><h3 class="cx-h">Movimientos</h3>${d.mv.length?`<span class="cx-net ${mvNet>=0?'pos':'neg2'}">${mvNet>=0?'+':'−'}${bs(Math.abs(mvNet))}</span>`:''}</div>
    <div class="mv-acts"><button class="mv-b out" data-act="mvopen" data-v="out"><span>−</span>Gasto</button><button class="mv-b in" data-act="mvopen" data-v="in"><span>+</span>Ingreso</button></div>
