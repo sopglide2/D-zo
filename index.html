@@ -582,7 +582,7 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .nv-tbl tr.out td.num:nth-child(2){color:#c0392b}.nv-tbl tr.low td.num:nth-child(2){color:#b7791f}
 .nv-tn{display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
 .nv-add{width:100%;min-width:56px;max-width:84px;box-sizing:border-box;margin-left:auto;display:block;text-align:right;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px;font-weight:700}
-.nv-add:focus{border-color:#6b2bff;outline:none}
+.nv-add:focus{border-color:#6b2bff;outline:none}.nv-ini{background:transparent;border-style:dashed}.nv-ini.chg{border-style:solid;border-color:#e0a826;background:color-mix(in srgb,#e0a826 10%,transparent)}
 .nv-save{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:var(--bg)}.nv-save span{color:var(--mut);font-size:14px}
 .updb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#6b2bff;color:#fff;border:0;border-radius:99px;padding:10px 18px;font:600 15px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}.updb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.spin svg{animation:spn .6s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.nv-pr{font-style:normal;font-weight:700;white-space:nowrap}.nv-off{opacity:.5}.nv-o{color:#c0392b;font-weight:700}.nv-l{color:#9a6a00;font-weight:700}.nv-cn{color:var(--mut);font-size:13px;align-self:center}.it .qd.qn{background:rgba(255,255,255,.92);color:#2a2622}.nv-rec li button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;font:inherit;color:inherit}
 .nv-rn{display:grid;gap:2px;min-width:0}.nv-rn b{font-weight:600;font-size:15px}.nv-rn small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1779,21 +1779,26 @@ async function stkLoad(){try{const [it,rc,mv,ct]=await Promise.all([q(sb.from('p
     counts:ct.map(c=>({id:c.id,t:Date.parse(c.created_at),by:c.created_by,lines:c.lines,note:c.note}))}}catch(e){return S&&S.inv||{items:[],rec:{},moves:[],counts:[]}}}
 
 // nuevo stock en lote: Total = Inicio + Nuevo stock; al guardar se registra como Entrada
-const ivAddVals=()=>Object.entries(ui.ivAdd||{}).map(([id,v])=>[id,+String(v).replace(',','.')]).filter(([id,v])=>v>0&&stkI(id));
-const ivAddMsg=()=>{const n=ivAddVals().length;return n?`${n} producto${n>1?'s':''} con nuevo stock`:'Escribe el nuevo stock que llegó'};
-async function ivAddSave(){const vals=ivAddVals();if(!vals.length){toast('No escribiste ningún nuevo stock');return}
-  try{if(LIVE){for(const [id,q] of vals)await rpc('pos_inv_move',{p_pin:ui.user.token,p_item:id,p_type:'entrada',p_qty:q,p_note:'Nuevo stock'});await loadAll(true)}
-    else{vals.forEach(([id,q])=>stkDB._mv(id,'entrada',q,'Nuevo stock'));save()}
-    ui.ivAdd={};render();toast(`Stock actualizado (${vals.length})`)}catch(e){toast(errMsg(e))}}
+const num=v=>{const n=+String(v).replace(',','.');return isNaN(n)?null:n};
+// Inicio editable: si se cambia, se registra un ajuste; el nuevo stock se registra como entrada
+const ivIniOf=i=>{const v=(ui.ivIni||{})[i.id];const n=v!=null&&v!==''?num(v):null;return n!=null&&n>=0?n:i.stock};
+const ivAddVals=()=>Object.entries(ui.ivAdd||{}).map(([id,v])=>[id,num(v)]).filter(([id,v])=>v>0&&stkI(id));
+const ivIniVals=()=>Object.entries(ui.ivIni||{}).map(([id,v])=>[id,v===''?null:num(v)]).filter(([id,v])=>v!=null&&v>=0&&stkI(id)&&Math.abs(v-stkI(id).stock)>1e-9);
+const ivAddMsg=()=>{const a=ivAddVals().length,b=ivIniVals().length;return a||b?[b?`${b} inicio${b>1?'s':''} cambiado${b>1?'s':''}`:'',a?`${a} con nuevo stock`:''].filter(Boolean).join(' · '):'Escribe el nuevo stock que llegó'};
+async function ivAddSave(){const ini=ivIniVals(),add=ivAddVals();if(!ini.length&&!add.length){toast('No cambiaste nada');return}
+  try{if(LIVE){for(const [id,v] of ini)await rpc('pos_inv_move',{p_pin:ui.user.token,p_item:id,p_type:'ajuste',p_qty:Math.round((v-stkI(id).stock)*1000)/1000,p_note:'Inicio ajustado'});
+      for(const [id,q] of add)await rpc('pos_inv_move',{p_pin:ui.user.token,p_item:id,p_type:'entrada',p_qty:q,p_note:'Nuevo stock'});await loadAll(true)}
+    else{ini.forEach(([id,v])=>stkDB._mv(id,'ajuste',Math.round((v-stkI(id).stock)*1000)/1000,'Inicio ajustado'));add.forEach(([id,q])=>stkDB._mv(id,'entrada',q,'Nuevo stock'));save()}
+    ui.ivAdd={};ui.ivIni={};render();toast('Inventario actualizado')}catch(e){toast(errMsg(e))}}
 const MVT={venta:['Venta','#8b7e71'],devolucion:['Devolución','#2f9e5b'],entrada:['Entrada','#2f9e5b'],merma:['Merma','#c0392b'],ajuste:['Ajuste','#e0a826'],conteo:['Conteo','#6b2bff']};
 function vInv(){const iv=inv(),tab=ui.ivTab||'stock',out=iv.items.filter(i=>stkLvl(i)==='out').length,low=iv.items.filter(i=>stkLvl(i)==='low').length,val=iv.items.reduce((a,i)=>a+Math.max(i.stock,0)*i.cost,0);
   const tabs=[['stock','Stock'],['carta','Carta'],['rec','Recetas'],['mov','Movimientos'],['cnt','Conteos']];
   let body='';
   if(tab==='stock'){const qq=(ui.ivQ||'').toLowerCase(),list=iv.items.filter(i=>!qq||i.n.toLowerCase().includes(qq)).sort((a,b)=>a.n.localeCompare(b.n));
     body=`<div class="nv-bar"><input id="ivq" type="search" placeholder="Buscar insumo…" value="${esc(ui.ivQ||'')}" autocomplete="off"><button class="btn sec" data-act="ivitem">+ Insumo</button></div>
-    ${list.length?`<div class="nv-tw"><table class="nv-tbl"><thead><tr><th>Producto</th><th>Inicio</th><th>Nuevo stock</th><th>Total</th></tr></thead><tbody>${list.map(i=>{const l=stkLvl(i),ad=(ui.ivAdd||{})[i.id]||'',tot=i.stock+(+String(ad).replace(',','.')||0);
-      return`<tr class="${l==='ok'?'':l}"><td><button class="nv-tn" data-act="ivitem" data-id="${esc(i.id)}"><i class="nv-dot ${l}"></i>${esc(i.n)}${l!=='ok'?`<em class="nv-tag ${l}">${l==='out'?'Agotado':'Bajo'}</em>`:''}</button></td><td class="num">${fq(i.stock,i.u)}</td><td><input class="nv-add" data-id="${esc(i.id)}" inputmode="decimal" autocomplete="off" value="${esc(ad)}" aria-label="Nuevo stock de ${esc(i.n)}"></td><td class="num ntot" data-tot="${esc(i.id)}">${fq(tot,i.u)}</td></tr>`}).join('')}</tbody></table></div>
-    <div class="nv-save"><span id="ivaddn">${ivAddMsg()}</span><button class="btn pri" data-act="ivaddsave">Guardar nuevo stock</button></div>`:'<p class="nv-empty">Sin insumos</p>'}`}
+    ${list.length?`<div class="nv-tw"><table class="nv-tbl"><thead><tr><th>Producto</th><th>Inicio</th><th>Nuevo stock</th><th>Total</th></tr></thead><tbody>${list.map(i=>{const l=stkLvl(i),ad=(ui.ivAdd||{})[i.id]||'',ini=(ui.ivIni||{})[i.id],tot=ivIniOf(i)+(+String(ad).replace(',','.')||0);
+      return`<tr class="${l==='ok'?'':l}"><td><button class="nv-tn" data-act="ivitem" data-id="${esc(i.id)}"><i class="nv-dot ${l}"></i>${esc(i.n)}${l!=='ok'?`<em class="nv-tag ${l}">${l==='out'?'Agotado':'Bajo'}</em>`:''}</button></td><td><input class="nv-add nv-ini ${ini!=null&&ini!==''?'chg':''}" data-id="${esc(i.id)}" data-f="ini" inputmode="decimal" autocomplete="off" value="${esc(ini!=null?ini:String(i.stock).replace('.',','))}" aria-label="Inicio de ${esc(i.n)}"></td><td><input class="nv-add" data-id="${esc(i.id)}" inputmode="decimal" autocomplete="off" value="${esc(ad)}" aria-label="Nuevo stock de ${esc(i.n)}"></td><td class="num ntot" data-tot="${esc(i.id)}">${fq(tot,i.u)}</td></tr>`}).join('')}</tbody></table></div>
+    <div class="nv-save"><span id="ivaddn">${ivAddMsg()}</span><button class="btn pri" data-act="ivaddsave">Guardar</button></div>`:'<p class="nv-empty">Sin insumos</p>'}`}
   if(tab==='carta'){const cats=[...new Set(PRODS.map(p=>p.c))];
     body=`<div class="nv-bar"><span class="nv-cn">${MENU.length} productos en la carta</span><button class="btn sec" data-act="pedit">+ Producto</button></div>`+cats.map(c=>`<section class="nv-grp"><h3 class="cx-h">${esc(c)}</h3><ul class="nv-rec">${PRODS.filter(p=>p.c===c).map(m=>{const can=stkCan(m.id);
       return`<li class="${m.on===false?'nv-off':''}"><button data-act="pedit" data-m="${m.id}"><span class="cx-th" style="background:${catBg(m.c)}">${foodSVG(m)}</span><span class="nv-rn"><b>${esc(m.n)}</b><small>${m.st==='c'?'Cocina':'Barra'}${m.on===false?' · Oculto':''}${isFinite(can)?` · <span class="${can<=0?'nv-o':can<=5?'nv-l':''}">${can<=0?'Agotado':can+' en stock'}</span>`:''}</small></span><em class="nv-pr">${bs(m.p)}</em></button></li>`}).join('')}</ul></section>`).join('')}
@@ -2294,7 +2299,7 @@ document.addEventListener('input',e=>{
   if(id==='q'){ui.q=e.target.value;menuBody(1)}
   else if(id==='chq'&&ui.chg){ui.chg.q=e.target.value;chBody()}
   else if(e.target.classList&&e.target.classList.contains('planin')&&ui.plan){const k=e.target.dataset.k,f=e.target.dataset.f,v=ui.plan[k];if(v){if(f==='recv')v.recv=e.target.value===''?undefined:+e.target.value;else{v.split=v.split||{};if(e.target.value==='')delete v.split[f];else v.split[f]=+e.target.value}planRefresh(k)}}
-  else if(e.target.classList.contains('nv-add')){const iid=e.target.dataset.id,v=e.target.value.replace(/[^\d.,]/g,'');ui.ivAdd=ui.ivAdd||{};ui.ivAdd[iid]=v;const i=stkI(iid),c=$(`[data-tot="${CSS.escape(iid)}"]`);if(i&&c)c.textContent=fq(i.stock+(+v.replace(',','.')||0),i.u);const m=$('#ivaddn');if(m)m.textContent=ivAddMsg()}
+  else if(e.target.classList.contains('nv-add')){const iid=e.target.dataset.id,v=e.target.value.replace(/[^\d.,]/g,''),k=e.target.dataset.f==='ini'?'ivIni':'ivAdd';ui[k]=ui[k]||{};ui[k][iid]=v;if(k==='ivIni')e.target.classList.add('chg');const i=stkI(iid),c=$(`[data-tot="${CSS.escape(iid)}"]`);if(i&&c)c.textContent=fq(ivIniOf(i)+(num((ui.ivAdd||{})[iid])||0),i.u);const m=$('#ivaddn');if(m)m.textContent=ivAddMsg()}
   else if(id==='ivq'){ui.ivQ=e.target.value;const p=e.target.selectionStart;render();const x=$('#ivq');if(x){x.focus();x.setSelectionRange(p,p)}}
   else if(e.target.classList&&e.target.classList.contains('ivcq')){const x=e.target,em=$(`.nv-cd[data-id="${x.dataset.id}"]`),d=x.value===''?null:Math.round((+x.value-(+x.dataset.e))*1000)/1000,i=stkI(x.dataset.id);if(em){em.textContent=d==null?'':d===0?'✓':(d>0?'+':'−')+fq(Math.abs(d),i.u);em.className='nv-cd '+(d==null?'':d<0?'neg':d>0?'pos':'cok')}}
 
