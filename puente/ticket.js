@@ -197,7 +197,7 @@ export function renderTicket(job, opts = {}) {
         d.st();
         d.st();
         for (const i of g.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
-        d.lines(lr('Servicio 10%', money(g.svc)));
+        if (+g.svc) d.lines(lr('Servicio 10%', money(g.svc)));
         d.lines(lr('Total persona ' + (g.seat || ''), money(g.total)), { em: true });
         d.st();
         payPlan(d, g.method, +g.total);
@@ -213,7 +213,7 @@ export function renderTicket(job, opts = {}) {
       }
       d.hr();
       d.lines(lr('Subtotal', money(p.sub)));
-      d.lines(lr('Servicio 10%', money(p.svc)));
+      if (+p.svc) d.lines(lr('Servicio 10%', money(p.svc)));
       d.lines(lr('TOTAL MESA', money(p.total)), { em: true, dh: true });
       d.st().hr();
       d.feed(1).line('No valido como factura - Sistema PayPos', { align: 'center' });
@@ -225,7 +225,7 @@ export function renderTicket(job, opts = {}) {
     for (const i of p.items || []) d.lines(lr(`${i.q} ${i.n}`, money(i.t)), {});
     d.hr();
     d.lines(lr('Subtotal', money(p.sub)));
-    d.lines(lr('Servicio 10%', money(p.svc)));
+    if (+p.svc) d.lines(lr('Servicio 10%', money(p.svc)));
     d.lines(lr('TOTAL', money(p.total)), { em: true });
     payPlan(d, p.method, +p.total);
     d.st().hr();
@@ -325,7 +325,7 @@ export function renderTicket(job, opts = {}) {
     d.hr();
     d.lines(lr('Subtotal', money(p.sub)));
     if (+p.disc) d.lines(lr('Descuento', '-' + money(p.disc)));
-    d.lines(lr('Servicio 10%', money(p.svc ?? p.tip)));
+    if (+(p.svc ?? p.tip)) d.lines(lr('Servicio 10%', money(p.svc ?? p.tip)));
     d.hr('=');
     d.lines(lr('TOTAL', money(p.total), Math.floor(W / 2)), { em: true, dw: true, dh: true });
     d.st();
