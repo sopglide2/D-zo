@@ -1547,7 +1547,10 @@ function vCaja(){
     <button class="btn pri" data-act="openses">Abrir caja</button></section>${histHTML()}${footHTML()}`;
   const d=sesData(),n=d.sl.length;
   const MC={efectivo:'#2f9e5b',tarjeta:'#6b2bff',qr:'#e0a826',mixto:'#8b7e71'};
-  const bm=Object.keys(METHODS).map(k=>[k,+d.by[k]||0]),gt=bm.reduce((a,x)=>a+x[1],0);
+  // propina (servicio 10%) por método: en mixtos se reparte según lo pagado con cada método
+  const tm={},tw={};d.sl.forEach(x=>{const tp=+x.tip||0;if(!tp)return;MIXK.forEach(k=>{const v=x.total?r2(tp*part(x,k)/x.total):0;tm[k]=r2((tm[k]||0)+v)});const w=x.waiter||'—';tw[w]=tw[w]||{n:0,v:0};tw[w].n++;tw[w].v=r2(tw[w].v+tp)});
+  const tipT=r2(d.sl.reduce((a,x)=>a+(+x.tip||0),0));
+  const bm=Object.keys(METHODS).map(k=>[k,r2((+d.by[k]||0)-(tm[k]||0))]),gt=bm.reduce((a,x)=>a+x[1],0);
   const pr={},rev={};d.sl.forEach(x=>(x.lines||[]).forEach(l=>{pr[l.n]=(pr[l.n]||0)+(+l.q);rev[l.n]=r2((rev[l.n]||0)+l.p*l.q)}));
   const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const MI={mixto:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="8" width="13" height="9" rx="2"/><rect x="8.5" y="4" width="13" height="9" rx="2"/></svg>',efectivo:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',tarjeta:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',qr:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h6v-3"/></svg>'};
@@ -1557,15 +1560,14 @@ function vCaja(){
   ${openT.length?`<p class="warnb">${ICO.warn} ${openT.length} mesa${openT.length>1?'s':''} sin cobrar · ${bs(pend)}</p>`:''}
   <section class="bk" aria-label="Total del turno">
    <div class="bk-main">
-    <span class="bk-lab">Total del turno</span>
-    <b class="bk-amt">${bs(d.gross)}</b>
-    <span class="bk-sub">${n} cobro${n===1?'':'s'} · desde ${hm(S.session.opened)}</span>
+    <span class="bk-lab">Venta del turno · sin propina</span>
+    <b class="bk-amt">${bs(r2(d.gross-tipT))}</b>
+    <span class="bk-sub">${n} cobro${n===1?'':'s'} · desde ${hm(S.session.opened)}${tipT?` · con propina ${bs(d.gross)}`:''}</span>
     <div class="bk-split" aria-hidden="true">${gt?bm.filter(x=>x[1]>0).map(([k,v])=>`<i style="flex:${v};background:${MC[k]}"></i>`).join(''):''}</div>
    </div>
    <ul class="bk-acc">${bm.map(([k,v])=>`<li><span class="bk-ic" style="--c:${MC[k]}">${MI[k]}</span><div><span>${METHODS[k]}</span><small>${d.cnt[k]||0} cobro${(d.cnt[k]||0)===1?'':'s'} · ${gt?Math.round(v/gt*100):0}%</small></div><b>${bs(v)}</b></li>`).join('')}</ul>
   </section>
-  ${(()=>{const tipT=r2(d.sl.reduce((a,x)=>a+(+x.tip||0),0));if(!tipT)return'';
-   const tm={},tw={};d.sl.forEach(x=>{const tp=+x.tip||0;if(!tp)return;MIXK.forEach(k=>{const v=x.total?r2(tp*part(x,k)/x.total):0;tm[k]=r2((tm[k]||0)+v)});const w=x.waiter||'—';tw[w]=tw[w]||{n:0,v:0};tw[w].n++;tw[w].v=r2(tw[w].v+tp)});
+  ${(()=>{if(!tipT)return'';
    return`<section class="cx-sec cx-tip" aria-label="Propina"><div class="cx-hrow"><h3 class="cx-h">Propina · servicio 10%</h3><span class="cx-net pos">${bs(tipT)}</span></div>
     <ul class="cx-tipm">${MIXK.map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(tm[k]||0)}</b></li>`).join('')}</ul>
     <ul class="cx-tipw">${Object.entries(tw).sort((a,b)=>b[1].v-a[1].v).map(([w,o])=>`<li><span>${esc(w)}</span><small>${o.n} cobro${o.n===1?'':'s'}</small><b>${bs(o.v)}</b></li>`).join('')}</ul>
