@@ -49,10 +49,11 @@ Deno.serve(async (req) => {
   const body: Record<string, unknown> = {
     emisor: { sucursal: cfg.emisor?.sucursal ?? 0, punto_venta: cfg.emisor?.punto_venta ?? 0, actividad_economica: String(cfg.actividad) },
     cliente: {
+      // En línea el SIAT no acepta documento 0: sin datos se usa 99002 / CONTROL TRIBUTARIO (RND 102000000017)
       tipo_documento: sn ? 1 : (+c.tipo || 1),
-      numero_documento: sn ? '0' : doc,
+      numero_documento: sn ? '99002' : doc,
       ...(c.comp ? { complemento: String(c.comp) } : {}),
-      razon_social: sn ? 'S/N' : String(c.name),
+      razon_social: sn ? 'CONTROL TRIBUTARIO' : String(c.name),
       ...(c.email ? { correo: String(c.email) } : {}),
     },
     metodo_pago: mp,
@@ -94,13 +95,13 @@ Deno.serve(async (req) => {
     }
     const res = await fetch(`${api}/v1/facturas`, {
       method: 'POST',
-      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}-${Date.parse(sale.created_at)}${dry ? '-prueba-' + Date.now() : ''}` },
+      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}-${Date.parse(sale.created_at)}-${(body.cliente as Record<string, unknown>).numero_documento}${dry ? '-prueba-' + Date.now() : ''}` },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(25000),
     });
     const out = await res.json().catch(() => ({}));
     if (!res.ok || !out.ok || !out.datos?.cuf) {
-      const msg = out?.error?.mensaje || out?.error?.message || (typeof out?.error === 'string' ? out.error : '') || `HTTP ${res.status}`;
+      const msg = out?.detail?.mensaje || out?.error?.mensaje || out?.error?.message || (typeof out?.error === 'string' ? out.error : '') || `HTTP ${res.status}`;
       throw new Error(msg);
     }
     const d = out.datos;
