@@ -200,6 +200,8 @@ export function renderTicket(job, opts = {}) {
         if (+g.svc) d.lines(lr('Servicio 10%', money(g.svc)));
         d.lines(lr('Total persona ' + (g.seat || ''), money(g.total)), { em: true });
         d.st();
+        d.feed(1).line('Propina Bs: _______________', { em: true });
+        d.st();
         payPlan(d, g.method, +g.total);
         d.feed(1).line('NIT / CI: ______________________________');
         d.feed(1).line('Nombre: ________________________________');
@@ -227,6 +229,9 @@ export function renderTicket(job, opts = {}) {
     d.lines(lr('Subtotal', money(p.sub)));
     if (+p.svc) d.lines(lr('Servicio 10%', money(p.svc)));
     d.lines(lr('TOTAL', money(p.total)), { em: true });
+    d.st();
+    d.feed(1).line('Propina Bs: _______________', { em: true });
+    d.st();
     payPlan(d, p.method, +p.total);
     d.st().hr();
     d.line('Datos para su factura:', { em: true }).st();
