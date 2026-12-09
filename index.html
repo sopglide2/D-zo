@@ -1946,7 +1946,7 @@ function mixHTML(c){const sp=ui.pay.split;return`<div class="mix"><h3>Pago mixto
   <div class="mx-cash" id="mxcash" hidden><label>Efectivo recibido<input id="mrecv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(ui.pay.mrecv)}" placeholder="0,00"></label><p>Cambio <b id="mchg">—</b></p></div></div>`}
 function mixVals(){const sp=ui.pay.split,o={};MIXK.forEach(k=>o[k]=r2(Math.max(+sp[k]||0,0)));return o}
 function updMix(){if(!ui.pay||ui.pay.method!=='mixto'||!$('#mxleft'))return;const c=payCalc(),v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum),e=$('#mxleft');
-  e.textContent=Math.abs(left)<.005?'Completo':left>0?'Falta '+bs(left):'Sobra '+bs(-left);e.className='mx-left '+(Math.abs(left)<.005?'mx-ok':left>0?'':'mx-bad');
+  e.textContent=Math.abs(left)<.005?'Completo':left>0?'Falta '+bs(left):'Sobra '+bs(-left)+' · se devuelve de cambio';e.className='mx-left '+(Math.abs(left)<.005?'mx-ok':left>0?'':'mx-ok');
   MIXK.forEach(k=>{const i=$(`.mx-bar i[data-k="${k}"]`);if(i)i.style.flexGrow=c.tot?Math.min(v[k],c.tot):0});
   const mc=$('#mxcash');mc.hidden=!(v.efectivo>0);const r=parseFloat(ui.pay.mrecv),g=$('#mchg');$('#mrecv').placeholder=v.efectivo?bs(v.efectivo).replace('Bs ',''):'0,00';
   g.textContent=isNaN(r)?'—':r<v.efectivo?'Falta '+bs(r2(v.efectivo-r)):bs(r2(r-v.efectivo));g.style.color=!isNaN(r)&&r<v.efectivo?'var(--alert)':''}
@@ -1996,23 +1996,28 @@ function confirmPay(){
   if(!p.sn&&!name){err.textContent='Ingresa el nombre o razón social.';$('#fname')?.focus();return}
   if(p.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())){err.textContent='El correo no es válido.';$('#fmail')?.focus();return}
   if(p.method==='efectivo'&&!isNaN(r)&&r<c.tot){err.textContent='El monto recibido no cubre el total.';$('#recv')?.focus();return}
-  let split=null,recv=p.method==='efectivo'?(isNaN(r)?c.tot:r):c.tot,cashIn=null;
+  let split=null,recv=p.method==='efectivo'?(isNaN(r)?c.tot:r):c.tot,cashIn=null,meth=p.method;
   if(p.method==='mixto'){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),mr=parseFloat(p.mrecv);
     if(MIXK.filter(k=>v[k]>0).length<2){err.textContent='Ingresa al menos dos métodos.';return}
-    if(Math.abs(sum-c.tot)>.005){err.textContent=sum<c.tot?'Falta '+bs(r2(c.tot-sum))+' para completar el total.':'Las partes pasan el total por '+bs(r2(sum-c.tot))+'.';return}
+    if(c.tot-sum>.005){err.textContent='Falta '+bs(r2(c.tot-sum))+' para completar el total.';return}
     if(v.efectivo>0&&!isNaN(mr)&&mr<v.efectivo){err.textContent='El efectivo recibido no cubre la parte en efectivo.';$('#mrecv')?.focus();return}
-    split=v;cashIn=v.efectivo>0&&!isNaN(mr)?mr:v.efectivo;recv=r2(cashIn+v.tarjeta+v.qr)}
+    const given=v.efectivo>0&&!isNaN(mr)?mr:v.efectivo;
+    // si pagaron de más, lo que sobra se devuelve de cambio: se descuenta primero del efectivo, luego del QR y la tarjeta
+    let over=r2(sum-c.tot);for(const k of ['efectivo','qr','tarjeta']){if(over<=.005)break;const t=Math.min(v[k],over);v[k]=r2(v[k]-t);over=r2(over-t)}
+    const used=MIXK.filter(k=>v[k]>0);
+    if(used.length<2){meth=used[0];recv=meth==='efectivo'?r2(given):c.tot}
+    else{split=v;cashIn=v.efectivo>0?r2(given):0;recv=r2(cashIn+v.tarjeta+v.qr)}}
   const card=(p.card||'').replace(/\D/g,'');
-  if((p.method==='tarjeta'||split&&split.tarjeta>0)&&card.length!==8){err.textContent='Ingresa los 4 primeros y 4 últimos dígitos de la tarjeta (están en el voucher del POS).';$('#fcard')?.focus();return}
+  if((meth==='tarjeta'||split&&split.tarjeta>0)&&card.length!==8){err.textContent='Ingresa los 4 primeros y 4 últimos dígitos de la tarjeta (están en el voucher del POS).';$('#fcard')?.focus();return}
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:p.method,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
   }
-  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:p.method,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
+  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:meth,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
   ensureSession();sale.session=S.session.id;
   S.sales.push(sale);localJob('caja','factura',{...sale,at:sale.t});
   const tableObj={...c.t};
