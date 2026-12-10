@@ -1,0 +1,3 @@
+-- 033: pos_invoice_fix(p_pin, p_sale, p_motivo, p_redo, p_data): la caja anula una factura y opcionalmente
+-- emite otra con servicio/descuento/método/cliente corregidos. pos-factura v14 procesa estado ANULANDO.
+-- Aplicada vía MCP (factura_anular_corregir).

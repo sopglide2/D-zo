@@ -14,16 +14,49 @@ Deno.serve(async (req) => {
   try { const b = await req.json(); saleId = Number(b.sale) || 0; dry = b.dry === true; } catch { /* */ }
   if (!saleId) return json({ ok: false, error: 'venta no indicada' }, 400);
 
-  const { data: sale, error: e0 } = await db.from('pos_sales').select('*').eq('id', saleId).maybeSingle();
+  let { data: sale, error: e0 } = await db.from('pos_sales').select('*').eq('id', saleId).maybeSingle();
   if (!sale) return json({ ok: false, error: 'venta no encontrada', detalle: e0?.message || null }, 404);
-  if (sale.invoice?.cuf && !dry) return json({ ok: true, invoice: sale.invoice });
-  if (Date.now() - Date.parse(sale.created_at) > 3 * 24 * 3600e3) return json({ ok: false, error: 'venta antigua' }, 400);
 
   const { data: cfgRow } = await db.from('pos_config').select('v').eq('k', 'factura').single();
   const cfg = cfgRow?.v || {};
   const prod = cfg.env === 'prod';
   const { data: keyRow } = await db.from('pos_secrets').select('v').eq('k', prod ? 'facturabo_key_prod' : 'facturabo_key').single();
   const api = cfg.api || 'https://apisandbox.factura.bo';
+
+  // Anular (y, si se pidió, volver a emitir con los datos corregidos)
+  if (sale.invoice?.estado === 'ANULANDO') {
+    const inv = sale.invoice, prev = inv.prev || {};
+    try {
+      const r = await fetch(`${api}/v1/facturas/${encodeURIComponent(inv.anular_cuf)}/anular`, {
+        method: 'POST', headers: { 'X-API-KEY': keyRow?.v || '', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motivo: Number(inv.motivo) || 1, sucursal: cfg.emisor?.sucursal ?? 0, punto_venta: cfg.emisor?.punto_venta ?? 0 }),
+        signal: AbortSignal.timeout(40000),
+      });
+      const o = await r.json().catch(() => ({}));
+      if (!r.ok || !o.ok) throw new Error(o?.detail?.mensaje || o?.error?.mensaje || (typeof o?.error === 'string' ? o.error : '') || `HTTP ${r.status}`);
+    } catch (e) {
+      // no se pudo anular: la factura sigue vigente
+      await db.from('pos_sales').update({ invoice: { ...prev, anular_error: String((e as Error).message || e).slice(0, 200), anular_at: Date.now() } }).eq('id', sale.id);
+      return json({ ok: false, error: 'No se pudo anular: ' + (e as Error).message });
+    }
+    const anuladas = [...(inv.anuladas || []), { numero: prev.numero, cuf: prev.cuf, total: prev.total, motivo: inv.motivo, por: inv.by || '', at: Date.now() }];
+    if (!inv.redo) {
+      await db.from('pos_sales').update({ invoice: { estado: 'ANULADA', anuladas } }).eq('id', sale.id);
+      return json({ ok: true, anulada: prev.numero });
+    }
+    const dd = inv.data || {};
+    await db.from('pos_sales').update({
+      disc: dd.disc, svc: dd.svc, total: dd.total, recv: dd.total, change: 0, method: dd.method, split: dd.split ?? null,
+      customer: dd.customer || sale.customer, invoice: { estado: 'ENVIANDO', anuladas },
+    }).eq('id', sale.id);
+    ({ data: sale } = await db.from('pos_sales').select('*').eq('id', saleId).maybeSingle());
+    if (!sale) return json({ ok: false, error: 'venta no encontrada' }, 404);
+  }
+
+  if (sale.invoice?.cuf && !dry) return json({ ok: true, invoice: sale.invoice });
+  if (sale.invoice?.estado === 'ANULADA' && !dry) return json({ ok: true, invoice: sale.invoice });
+  if (Date.now() - Date.parse(sale.created_at) > 3 * 24 * 3600e3 && !(sale.invoice?.anuladas || []).length) return json({ ok: false, error: 'venta antigua' }, 400);
+  const anuladas = sale.invoice?.anuladas || [];
   const firstTry = !sale.invoice || sale.invoice.estado === 'ENVIANDO' && !sale.invoice.intentos;
 
   // productos de la cuenta (con su código interno)
@@ -68,7 +101,7 @@ Deno.serve(async (req) => {
         cantidad: l.q, unidad_medida: Number(cfg.unidad || 57), precio_unitario: r2(l.p),
       })),
       ...(+sale.svc > 0 ? [{
-        codigo_producto: 'SERVICIO', codigo_sin: Number(cfg.codigo_sin), descripcion: 'Servicio 10%',
+        codigo_producto: 'SERVICIO', codigo_sin: Number(cfg.codigo_sin), descripcion: Math.abs(+sale.svc - r2((+sale.sub - (+sale.disc || 0)) * 0.10)) < 0.01 ? 'Servicio 10%' : 'Servicio',
         cantidad: 1, unidad_medida: Number(cfg.unidad_servicio || 58), precio_unitario: r2(+sale.svc),
       }] : []),
     ],
@@ -98,7 +131,7 @@ Deno.serve(async (req) => {
     }
     const res = await fetch(`${api}/v1/facturas`, {
       method: 'POST',
-      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}-${Date.parse(sale.created_at)}-${(body.cliente as Record<string, unknown>).numero_documento}${dry ? '-prueba-' + Date.now() : ''}` },
+      headers: { 'X-API-KEY': keyRow.v, 'Content-Type': 'application/json', 'X-Idempotency-Key': `dozo-venta-${sale.id}-${Date.parse(sale.created_at)}-${(body.cliente as Record<string, unknown>).numero_documento}${anuladas.length ? '-v' + anuladas.length : ''}${dry ? '-prueba-' + Date.now() : ''}` },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(25000),
     });
@@ -110,10 +143,10 @@ Deno.serve(async (req) => {
     const d = out.datos;
     invoice = {
       estado: d.estado, cuf: d.cuf, numero: d.numero_factura, fecha: d.fecha_emision, literal: d.monto_literal,
-      url: d.url_publica, total: d.monto_total, env: cfg.env || 'sandbox',
+      url: d.url_publica, total: d.monto_total, env: cfg.env || 'sandbox', ...(anuladas.length ? { anuladas } : {}),
     };
   } catch (e) {
-    invoice = { estado: 'ERROR', error: String((e as Error).message || e).slice(0, 300), intentos: (+(sale.invoice?.intentos) || 0) + 1, at: Date.now() };
+    invoice = { estado: 'ERROR', error: String((e as Error).message || e).slice(0, 300), intentos: (+(sale.invoice?.intentos) || 0) + 1, at: Date.now(), ...(anuladas.length ? { anuladas } : {}) };
   }
 
   if (dry) return json({ ok: !!invoice.cuf, invoice, body });
