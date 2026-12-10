@@ -1,0 +1,3 @@
+-- 032: pos_inv_items.inicio/inicio_at, vista pos_inv_day (entradas/vendido desde el inicio del día),
+-- pos_inv_set_inicio, pos_inv_close_day (conteo de cierre -> Inicio del día siguiente), trigger de inicio para insumos nuevos.
+-- Aplicada vía MCP (inventario_dia_inicio_cierre, inventario_inicio_nuevos).
