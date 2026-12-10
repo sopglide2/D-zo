@@ -595,7 +595,8 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
  .fx-tbl td{border:0!important;padding:0!important;text-align:left!important}.fx-tbl td:nth-child(1){grid-area:f;font-size:16px}.fx-tbl td:nth-child(6){grid-area:t;text-align:right!important;font-size:17px}.fx-tbl td:nth-child(2){grid-area:d}.fx-tbl td:nth-child(3){grid-area:m}.fx-tbl td:nth-child(4){grid-area:c}.fx-tbl td:nth-child(5){grid-area:p}
  .fx-tbl td:nth-child(3) .fx-an,.fx-tbl td:nth-child(4) .fx-an,.fx-tbl td:nth-child(5) .fx-an{display:inline;margin-left:6px}.fx-tbl td:nth-child(3)::before{content:"Mesa ";color:var(--mut)}.fx-tbl td:nth-child(5)::before{content:"Pago: ";color:var(--mut)}
  .fx-act{grid-area:a;display:flex;gap:8px;align-items:center;margin-top:8px}.fx-act .btn{flex:1;min-height:46px;font-size:15px}.fx-act .lnk{padding:12px 6px}
- .ivfm .seg button{white-space:normal;line-height:1.15;padding:8px 6px;min-height:46px}.ivfm .nv-2{grid-template-columns:1fr 1fr}.ivfm .ivf-tot{flex-direction:column;align-items:flex-start;gap:2px}}
+ .ivfm .seg button{white-space:normal;line-height:1.15;padding:8px 6px;min-height:46px}.ivfm .nv-2{grid-template-columns:1fr 1fr}.ivfm .cq-tip{display:block;font-size:11.5px;color:var(--mut);font-weight:500}.cq-real{background:color-mix(in srgb,#2f9e5b 7%,transparent)}
+.ivf-tot{flex-direction:column;align-items:flex-start;gap:2px}}
 .ivf-tot{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#6b2bff 8%,transparent);margin:2px 0 4px}.ivf-tot span{color:var(--mut)}.nv-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.itag.an{text-decoration:line-through;opacity:.7}button.itag{cursor:pointer;font-family:inherit}
 .nv-day .nv-add{max-width:76px;min-width:52px}.nv-na{display:block;text-align:right;color:var(--mut)}.nv-tbl td.nv-sold{color:#8b7e71}
 .nv-hoy,.nv-df{display:block;text-align:right;font-size:11.5px;color:#2f9e5b;margin-top:2px;white-space:nowrap}.nv-df{color:var(--mut)}.nv-df.neg{color:#c0392b;font-weight:700}.nv-df.pos{color:#2f9e5b;font-weight:700}
@@ -1690,7 +1691,7 @@ function vCaja(){
    ${`<section class="cx-sec cx-tip" aria-label="Propina"><div class="cx-hrow"><h3 class="cx-h">Propina 10% (según sistema)</h3><span class="cx-net pos">${bs(tipT)}</span></div>
     <ul class="cx-tipm">${MIXK.map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(tm[k]||0)}</b></li>`).join('')}</ul>
     <ul class="cx-tipw">${Object.entries(tw).sort((a,b)=>b[1].v-a[1].v).map(([w,o])=>`<li><span>${esc(w)}</span><small>${o.n} cobro${o.n===1?'':'s'}</small><b>${bs(o.v)}</b></li>`).join('')}</ul>
-    <p class="cx-tipn">${tipT?'Aparte: no suma al total de caja ni al cierre.':'Todavía no hay propina: aparece desde el primer cobro con el 10%.'}</p></section>`}
+    <p class="cx-tipn">${tipT?'Aparte del total de caja. Al cerrar, cuenta todo junto (con propina): el sistema la separa solo.':'Todavía no hay propina: aparece desde el primer cobro con el 10%.'}</p></section>`}
   </div>
   ${histHTML()}${footHTML()}`;
 }
@@ -1699,10 +1700,11 @@ function footHTML(){return`<div class="foot"><span>DŌZO · Sistema PayPos</span
 /* cierre (misma superficie a pantalla completa que el cobro) */
 function closeCalc(){
   const c=ui.close,d=sesData(),cash=r2(DENOMS.reduce((a,v)=>a+v*(+c.cnt[v]||0),0)),card=+c.card||0,qr=+c.qr||0;
-  // se cuadra contra la VENTA REAL (sin propina); lo que entra de más es la propina recibida
+  // se cuadra contra lo COBRADO TAL CUAL (con propina): el cajón entero, el total del POS y el total del banco.
+  // La propina se muestra aparte (para los meseros) y la venta real = cobrado − propina.
   const tp={efectivo:0,tarjeta:0,qr:0};d.sl.forEach(x=>MIXK.forEach(k=>tp[k]=r2(tp[k]+tipPart(x,k))));
   const tipSys=r2(d.sl.reduce((a,x)=>a+(+x.tip||0),0));
-  const vC=r2(d.expCash-tp.efectivo),vK=r2(d.by.tarjeta-tp.tarjeta),vQ=r2(d.by.qr-tp.qr); // solo plata real: sin la propina
+  const vC=r2(d.expCash),vK=r2(d.by.tarjeta),vQ=r2(d.by.qr);
   const dc=r2(cash-vC),dk=r2(card-vK),dq=r2(qr-vQ),dt=r2(dc+dk+dq);
   const tipIn=tipSys,noPaid=0;
   return{d,cash,card,qr,dc,dk,dq,dt,tp,tipSys,vC,vK,vQ,tipIn,noPaid,venta:r2(vC-d.fondo-d.ins+d.outs+vK+vQ)};
@@ -1715,21 +1717,22 @@ function renderClose(dir=0){
   if(c.step===2){m.innerHTML=head+closeReportHTML(c.report)+`<div class="pact"><button class="btn sec" data-act="cprint">Imprimir</button><button class="btn pri" data-act="cdone">Listo</button></div>`}
   else{const k=closeCalc(),d=k.d;
   m.innerHTML=head+`<div class="pgrid">
-  <section class="fform ccount"><h3>Cuenta el efectivo de la caja</h3><p class="sub2">Escribe cuántos billetes y monedas hay de cada valor. El sistema suma solo.</p>
+  <section class="fform ccount"><h3>Cuenta el efectivo de la caja</h3><p class="sub2">Cuenta <b>todo el cajón, con la propina incluida</b> (no saques nada antes). Escribe cuántos billetes y monedas hay de cada valor: el sistema suma solo.</p>
    <div class="dgrid">${DENOMS.map(v=>`<label class="den"><span>${v>=10?'Billete':'Moneda'} <b>Bs ${String(v).replace('.',',')}</b></span><input type="number" inputmode="numeric" min="0" step="1" data-den="${v}" value="${c.cnt[v]||''}" placeholder="0"><em id="dsum${String(v).replace('.','_')}">${bs(v*(+c.cnt[v]||0))}</em></label>`).join('')}</div>
    <div class="ctot"><span>Efectivo contado</span><b id="ccash">${bs(k.cash)}</b></div>
    <h3 style="margin-top:8px">Pagos que no son efectivo</h3>
-   <div class="frow2"><label>Tarjeta según cierre del POS bancario (Bs)<input id="ccard" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.card)}" placeholder="${bs(d.by.tarjeta)}"></label><label>QR según la app del banco (Bs)<input id="cqr" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.qr)}" placeholder="${bs(d.by.qr)}"></label></div>
+   <div class="frow2"><label>Tarjeta: total del cierre del POS, tal cual (Bs)<input id="ccard" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.card)}" placeholder="${bs(d.by.tarjeta)}"></label><label>QR: total del banco, tal cual (Bs)<input id="cqr" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.qr)}" placeholder="${bs(d.by.qr)}"></label></div>
    <label>Observaciones (opcional)<input id="cnote" maxlength="160" value="${esc(c.note)}" placeholder="Ej. faltó un billete de 10"></label>
   </section>
   <section class="pside"><div class="cq">
    <h3>Cuadre</h3>
-   <div class="cqb"><div class="r"><span>Fondo inicial</span><b>${bs(d.fondo)}</b></div><div class="r"><span>+ Ventas en efectivo (${d.cnt.efectivo})</span><b>${bs(r2(d.by.efectivo-k.tp.efectivo))}</b></div><div class="r"><span>+ Ingresos</span><b>${bs(d.ins)}</b></div><div class="r"><span>− Salidas / gastos</span><b>${bs(d.outs)}</b></div>
+   <div class="cqb"><div class="r"><span>Fondo inicial</span><b>${bs(d.fondo)}</b></div><div class="r"><span>+ Cobrado en efectivo (${d.cnt.efectivo})${k.tp.efectivo?`<small class="cq-tip">incluye propina ${bs(k.tp.efectivo)}</small>`:''}</span><b>${bs(d.by.efectivo)}</b></div><div class="r"><span>+ Ingresos</span><b>${bs(d.ins)}</b></div><div class="r"><span>− Salidas / gastos</span><b>${bs(d.outs)}</b></div>
    <div class="r t"><span>Efectivo esperado</span><b>${bs(k.vC)}</b></div><div class="r"><span>Efectivo contado</span><b id="qcash">${bs(k.cash)}</b></div><div class="r dif" id="xdc"></div></div>
-   <div class="cqb"><div class="r"><span>Tarjeta esperada (${d.cnt.tarjeta})</span><b>${bs(k.vK)}</b></div><div class="r"><span>Tarjeta contada</span><b id="qcard">${bs(k.card)}</b></div><div class="r dif" id="xdk"></div></div>
-   <div class="cqb"><div class="r"><span>QR esperado (${d.cnt.qr})</span><b>${bs(k.vQ)}</b></div><div class="r"><span>QR contado</span><b id="qqr">${bs(k.qr)}</b></div><div class="r dif" id="xdq"></div></div>
+   <div class="cqb"><div class="r"><span>Tarjeta esperada (${d.cnt.tarjeta})${k.tp.tarjeta?`<small class="cq-tip">incluye propina ${bs(k.tp.tarjeta)}</small>`:''}</span><b>${bs(k.vK)}</b></div><div class="r"><span>Tarjeta contada</span><b id="qcard">${bs(k.card)}</b></div><div class="r dif" id="xdk"></div></div>
+   <div class="cqb"><div class="r"><span>QR esperado (${d.cnt.qr})${k.tp.qr?`<small class="cq-tip">incluye propina ${bs(k.tp.qr)}</small>`:''}</span><b>${bs(k.vQ)}</b></div><div class="r"><span>QR contado</span><b id="qqr">${bs(k.qr)}</b></div><div class="r dif" id="xdq"></div></div>
    <div class="cqt" id="xdt"></div>
    <div class="cqb tipq" id="xtip"></div>
+   <div class="cqb cq-real"><div class="r"><span>Venta real del turno</span><b>${bs(r2(d.by.efectivo+d.by.tarjeta+d.by.qr-k.tipSys))}</b></div><div class="r"><span>Propina para meseros</span><b>${bs(k.tipSys)}</b></div><small class="cq-tip">Efectivo ${bs(k.tp.efectivo)} · Tarjeta ${bs(k.tp.tarjeta)} · QR ${bs(k.tp.qr)}</small></div>
   </div>
   ${S.tables.some(t=>t.items.length)?'<p class="warnb">Hay mesas con consumo sin cobrar. Cóbralas antes de cerrar.</p>':''}
   <p class="err" id="cerr"></p>

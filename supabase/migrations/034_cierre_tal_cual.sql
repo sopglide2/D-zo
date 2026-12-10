@@ -1,0 +1,2 @@
+-- 034: pos_close_session cuadra contra lo cobrado tal cual (con propina) y agrega tipBy (propina por método) al reporte.
+-- Aplicada vía MCP (execute_sql sobre la definición).
