@@ -67,7 +67,10 @@ Deno.serve(async (req) => {
         codigo_producto: l.id, codigo_sin: Number(cfg.codigo_sin), descripcion: l.n,
         cantidad: l.q, unidad_medida: Number(cfg.unidad || 57), precio_unitario: r2(l.p),
       })),
-      // la propina (sale.svc) es voluntaria y no se factura
+      ...(+sale.svc > 0 ? [{
+        codigo_producto: 'SERVICIO', codigo_sin: Number(cfg.codigo_sin), descripcion: 'Servicio 10%',
+        cantidad: 1, unidad_medida: Number(cfg.unidad_servicio || 58), precio_unitario: r2(+sale.svc),
+      }] : []),
     ],
   };
 

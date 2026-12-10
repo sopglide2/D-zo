@@ -1,0 +1,2 @@
+-- 028: vuelve el servicio/propina del 10% (precuenta y cobro); el cierre de caja cuenta solo la plata real (sin propina).
+-- Aplicada en producción vía MCP (servicio_10_y_cierre_venta_real). Ver pos_pay_order, pos_tg_bill_print, pos_close_session.
