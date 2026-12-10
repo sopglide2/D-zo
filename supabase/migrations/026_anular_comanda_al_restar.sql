@@ -1,0 +1,2 @@
+-- Al restar un producto ya enviado, se imprime en su estación (barra/cocina) un aviso "YA NO PREPARAR".
+-- (aplicada en Supabase el 2026-12-09; ver pos_change_qty)
