@@ -1650,10 +1650,10 @@ function vCaja(){
    <section class="cx-sec" aria-label="Más vendidos"><div class="cx-hrow"><h3 class="cx-h">Más vendidos</h3></div>
     ${top.length?`<ol class="tp">${top.map(([nm,q],i)=>`<li class="${i===0?'one':''}">${thumb(nm)}<div><b>${esc(nm)}</b><small>${bs(rev[nm]||0)}</small></div><span class="tp-q">×${q}</span></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
    </section>
-   ${tipT?`<section class="cx-sec cx-tip" aria-label="Propina"><div class="cx-hrow"><h3 class="cx-h">Propina 10% (según sistema)</h3><span class="cx-net pos">${bs(tipT)}</span></div>
+   ${`<section class="cx-sec cx-tip" aria-label="Propina"><div class="cx-hrow"><h3 class="cx-h">Propina 10% (según sistema)</h3><span class="cx-net pos">${bs(tipT)}</span></div>
     <ul class="cx-tipm">${MIXK.map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(tm[k]||0)}</b></li>`).join('')}</ul>
     <ul class="cx-tipw">${Object.entries(tw).sort((a,b)=>b[1].v-a[1].v).map(([w,o])=>`<li><span>${esc(w)}</span><small>${o.n} cobro${o.n===1?'':'s'}</small><b>${bs(o.v)}</b></li>`).join('')}</ul>
-    <p class="cx-tipn">Aparte: no suma al total de caja ni al cierre.</p></section>`:''}
+    <p class="cx-tipn">${tipT?'Aparte: no suma al total de caja ni al cierre.':'Todavía no hay propina: aparece desde el primer cobro con el 10%.'}</p></section>`}
   </div>
   ${histHTML()}${footHTML()}`;
 }
