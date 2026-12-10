@@ -158,6 +158,22 @@ export function renderTicket(job, opts = {}) {
 
   if (job.kind === 'cambio') {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+    if (p.moveFrom && p.moveItem) {
+      if (d.logo) d.logo();
+      d.line('*** MOVER PRODUCTO ***', { align: 'center', em: true, dw: true, dh: true });
+      d.feed(1);
+      d.line(`MESA ${p.moveFrom} > ${p.table}`, { align: 'center', em: true, dw: true, dh: true });
+      d.hr();
+      for (const i of p.items || []) {
+        d.lines(wrap(`${i.q} ${i.n}`), { em: true, dh: true });
+        if (i.note) d.lines(wrap('>> ' + String(i.note).toUpperCase()), { em: true });
+      }
+      d.hr();
+      d.lines(wrap(`Entregar en la mesa ${p.table} (no preparar de nuevo).`), { align: 'center' });
+      d.line(at, { align: 'center' });
+      d.line(`${p.waiter ? 'Mesero: ' + p.waiter + ' · ' : ''}${p.by || ''}`, { align: 'center' });
+      return d.xmlBody();
+    }
     if (p.moveFrom) {
       if (d.logo) d.logo();
       d.line(p.join ? '*** JUNTAR MESAS ***' : '*** CAMBIO DE MESA ***', { align: 'center', em: true, dw: true, dh: true });

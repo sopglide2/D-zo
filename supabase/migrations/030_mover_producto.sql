@@ -1,0 +1,2 @@
+-- 030: pos_move_item(p_item, p_n, p_to, p_by): mueve N unidades de un producto a otra mesa (sin tocar inventario)
+-- e imprime "MOVER PRODUCTO" en barra/cocina si ya estaba enviado. Aplicada vía MCP (mover_producto_entre_mesas).
