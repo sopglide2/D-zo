@@ -1,0 +1,2 @@
+-- Propina voluntaria: pos_pay_order(p_tip) suma lo que deja el cliente al total y lo guarda en svc.
+-- La factura (pos-factura) no incluye la propina. (aplicada en Supabase el 2026-12-09)

@@ -293,6 +293,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .meth b{font-size:16px}.meth small{font-size:12px;color:var(--mut);line-height:1.25}
 .meth.on{border-color:#6b2bff;background:var(--redk);color:#5b34c4}.meth.on small{color:inherit}
 .go{min-height:56px;font-size:17px}
+.tipbox{display:grid;gap:6px;margin:10px 0}.tipbox label{display:grid;gap:2px;font-size:14px;font-weight:700;color:var(--ink)}.tipbox small{font-weight:500;color:var(--mut);font-size:12.5px}.tipbox input{padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:20px;font-weight:700;min-height:52px}.tipbox input:focus{border-color:#2f9e5b;outline:none}
 .fform{display:grid;gap:12px;align-content:start}
 .fform label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
 .fform input{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;color:var(--ink);min-height:48px}
@@ -491,6 +492,8 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .cdec-b{display:grid;gap:4px;padding:6px 2px 14px}.cdec-b b{font-size:18px}.cdec-b span{color:var(--mut)}.cdec-w{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#b3261e 10%,transparent);color:#b3261e;font-size:13px}.cdec-a{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cdec-a .btn{width:100%;margin:0}.btn.dang{background:#b3261e;border-color:#b3261e;color:#fff}
 .tb.lock{opacity:.55;filter:grayscale(.6)}.tb.lock .ti span{font-weight:600}
 
+.bk-vt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bk-vt div{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.bk-vt span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.bk-vt b{font-size:18px}.bk-vt .tipc{color:#2f9e5b}
+.bk-r{display:grid;justify-items:end;gap:2px}.bk-r small{font-size:11.5px;color:var(--mut);white-space:nowrap}
 .cx-tipm,.cx-tipw{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cx-tipm{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.cx-tipm li{display:grid;justify-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;text-align:center}.cx-tipm li span:not(.bk-ic){font-size:13px;color:var(--mut)}.cx-tipm b{font-size:16px}.cx-tipw li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line)}.cx-tipw small{color:var(--mut)}.cx-tipn{font-size:12px;color:var(--mut);margin:10px 0 0}
 .cx-meth li{display:grid;grid-template-columns:12px 1fr auto 44px minmax(110px,auto);align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:17px}
 .cx-meth li:last-child{border-bottom:0}
@@ -1631,10 +1634,14 @@ function vCaja(){
     <span class="bk-lab">Total del turno</span>
     <b class="bk-amt">${bs(d.gross)}</b>
     <span class="bk-sub">${n} cobro${n===1?'':'s'} · desde ${hm(S.session.opened)}</span>
+    <div class="bk-vt"><div><span>Venta real</span><b>${bs(r2(d.gross-tipT))}</b></div><div><span>Propina</span><b class="tipc">${bs(tipT)}</b></div></div>
     <div class="bk-split" aria-hidden="true">${gt?bm.filter(x=>x[1]>0).map(([k,v])=>`<i style="flex:${v};background:${MC[k]}"></i>`).join(''):''}</div>
    </div>
-   <ul class="bk-acc">${bm.map(([k,v])=>`<li><span class="bk-ic" style="--c:${MC[k]}">${MI[k]}</span><div><span>${METHODS[k]}</span><small>${d.cnt[k]||0} cobro${(d.cnt[k]||0)===1?'':'s'} · ${gt?Math.round(v/gt*100):0}%</small></div><b>${bs(v)}</b></li>`).join('')}</ul>
+   <ul class="bk-acc">${bm.map(([k,v])=>`<li><span class="bk-ic" style="--c:${MC[k]}">${MI[k]}</span><div><span>${METHODS[k]}</span><small>${d.cnt[k]||0} cobro${(d.cnt[k]||0)===1?'':'s'} · ${gt?Math.round(v/gt*100):0}%</small></div><div class="bk-r"><b>${bs(v)}</b>${tm[k]?`<small>venta ${bs(r2(v-tm[k]))} · propina ${bs(tm[k])}</small>`:''}</div></li>`).join('')}</ul>
   </section>
+  ${tipT?`<section class="cx-sec cx-tip" aria-label="Propina"><div class="cx-hrow"><h3 class="cx-h">Propina</h3><span class="cx-net pos">${bs(tipT)}</span></div>
+    <ul class="cx-tipm">${MIXK.map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(tm[k]||0)}</b></li>`).join('')}</ul>
+    <ul class="cx-tipw">${Object.entries(tw).sort((a,b)=>b[1].v-a[1].v).map(([w,o])=>`<li><span>${esc(w)}</span><small>${o.n} cobro${o.n===1?'':'s'}</small><b>${bs(o.v)}</b></li>`).join('')}</ul></section>`:''}
   <section class="cx-sec cx-mv" aria-label="Movimientos de efectivo">
    <div class="cx-hrow"><h3 class="cx-h">Movimientos</h3>${d.mv.length?`<span class="cx-net ${mvNet>=0?'pos':'neg2'}">${mvNet>=0?'+':'−'}${bs(Math.abs(mvNet))}</span>`:''}</div>
    <div class="mv-acts"><button class="mv-b out" data-act="mvopen" data-v="out"><span>−</span>Gasto</button><button class="mv-b in" data-act="mvopen" data-v="in"><span>+</span>Ingreso</button></div>
@@ -1658,9 +1665,9 @@ function closeCalc(){
   // se cuadra contra la VENTA REAL (sin propina); lo que entra de más es la propina recibida
   const tp={efectivo:0,tarjeta:0,qr:0};d.sl.forEach(x=>{const t=+x.tip||0;if(t&&x.total)MIXK.forEach(k=>tp[k]=r2(tp[k]+t*part(x,k)/x.total))});
   const tipSys=r2(d.sl.reduce((a,x)=>a+(+x.tip||0),0));
-  const vC=r2(d.expCash-tp.efectivo),vK=r2(d.by.tarjeta-tp.tarjeta),vQ=r2(d.by.qr-tp.qr);
+  const vC=r2(d.expCash),vK=r2(d.by.tarjeta),vQ=r2(d.by.qr); // lo esperado incluye la propina registrada al cobrar
   const dc=r2(cash-vC),dk=r2(card-vK),dq=r2(qr-vQ),dt=r2(dc+dk+dq);
-  const tipIn=Math.max(dt,0),noPaid=dt<0?tipSys:Math.max(r2(tipSys-dt),0);
+  const tipIn=tipSys,noPaid=0;
   return{d,cash,card,qr,dc,dk,dq,dt,tp,tipSys,vC,vK,vQ,tipIn,noPaid,venta:r2(vC-d.fondo-d.ins+d.outs+vK+vQ)};
 }
 const dLblV=v=>Math.abs(v)<.005?['dok','Cuadrado']:v<0?['dbad','Faltante '+bs(-v)]:['dover',SVC?'+ '+bs(v)+' (propina)':'Sobrante '+bs(v)];
@@ -1681,7 +1688,6 @@ function renderClose(dir=0){
   <section class="pside"><div class="cq">
    <h3>Cuadre</h3>
    <div class="cqb"><div class="r"><span>Fondo inicial</span><b>${bs(d.fondo)}</b></div><div class="r"><span>+ Ventas en efectivo (${d.cnt.efectivo})</span><b>${bs(d.by.efectivo)}</b></div><div class="r"><span>+ Ingresos</span><b>${bs(d.ins)}</b></div><div class="r"><span>− Salidas / gastos</span><b>${bs(d.outs)}</b></div>
-   ${k.tp.efectivo?`<div class="r"><span>− Propina en efectivo</span><b>${bs(k.tp.efectivo)}</b></div>`:''}
    <div class="r t"><span>Efectivo esperado</span><b>${bs(k.vC)}</b></div><div class="r"><span>Efectivo contado</span><b id="qcash">${bs(k.cash)}</b></div><div class="r dif" id="xdc"></div></div>
    <div class="cqb"><div class="r"><span>Tarjeta esperada (${d.cnt.tarjeta})</span><b>${bs(k.vK)}</b></div><div class="r"><span>Tarjeta contada</span><b id="qcard">${bs(k.card)}</b></div><div class="r dif" id="xdk"></div></div>
    <div class="cqb"><div class="r"><span>QR esperado (${d.cnt.qr})</span><b>${bs(k.vQ)}</b></div><div class="r"><span>QR contado</span><b id="qqr">${bs(k.qr)}</b></div><div class="r dif" id="xdq"></div></div>
@@ -1701,7 +1707,7 @@ function updClose(){
   $('#ccash').textContent=bs(k.cash);$('#qcash').textContent=bs(k.cash);$('#qcard').textContent=bs(k.card);$('#qqr').textContent=bs(k.qr);
   [['xdc',k.dc],['xdk',k.dk],['xdq',k.dq]].forEach(([id,v])=>{const[c,l]=dLblV(v);$('#'+id).innerHTML=`<span>Diferencia</span><b class="${c}">${l}</b>`});
   $('#xdt').className='cqt '+(k.dt<-.005?'dbad':'dok');$('#xdt').innerHTML=`<span>Resultado del cierre</span><b>${k.dt<-.005?'Faltante '+bs(-k.dt):'Cuadrada ✓'}</b>`;
-  const t=$('#xtip');if(t&&!k.tipSys){t.hidden=!(k.dt>.005);t.innerHTML=`<div class="r"><span>Sobrante</span><b class="dover">${bs(k.dt)}</b></div>`}else if(t)t.innerHTML=`<div class="r"><span>Propina según sistema (10%)</span><b>${bs(k.tipSys)}</b></div><div class="r"><span>Propina recibida</span><b>${bs(k.tipIn)}</b></div><div class="r t"><span>Servicio no pagado</span><b class="${k.noPaid>.005?'dbad':'dok'}">${bs(k.noPaid)}</b></div>${k.tipIn>k.tipSys+.005?`<div class="r"><span>Sobrante extra</span><b class="dover">${bs(r2(k.tipIn-k.tipSys))}</b></div>`:''}`;
+  const t=$('#xtip');if(t){t.hidden=!(k.tipSys||k.dt>.005);t.innerHTML=`${k.tipSys?`<div class="r"><span>Venta real</span><b>${bs(r2(k.vC+k.vK+k.vQ-k.d.fondo-k.d.ins+k.d.outs-k.tipSys))}</b></div><div class="r"><span>Propina (incluida)</span><b class="dover">${bs(k.tipSys)}</b></div><div class="r"><span>Propina en efectivo · tarjeta · QR</span><b>${bs(k.tp.efectivo)} · ${bs(k.tp.tarjeta)} · ${bs(k.tp.qr)}</b></div>`:''}${k.dt>.005?`<div class="r"><span>Sobrante</span><b class="dover">${bs(k.dt)}</b></div>`:''}`}
 }
 function openClose(){
   if(!S.session)return;ui.close={step:1,cnt:{},card:'',qr:'',note:''};
@@ -1718,7 +1724,7 @@ function confirmClose(){
   if(c.card===''&&d.by.tarjeta>0){$('#cerr').textContent='Escribe el monto de tarjeta según el cierre del POS (aunque sea 0).';$('#ccard').focus();return}
   if(c.qr===''&&d.by.qr>0){$('#cerr').textContent='Escribe el monto de QR según la app del banco (aunque sea 0).';$('#cqr').focus();return}
   if(LIVE){const btn=$('[data-act="cconfirm"]');btn.disabled=true;btn.textContent='Cerrando…';
-    rpc('pos_close_session',{p_pin:ui.user.token,p_denoms:Object.fromEntries(DENOMS.map(v=>[String(v),+c.cnt[v]||0])),p_card:k.card,p_qr:k.qr,p_note:[c.note.trim(),k.tipSys?`Venta real ${k.dt<-.005?'faltante '+bs(-k.dt):'cuadrada'} · propina recibida ${bs(k.tipIn)} de ${bs(k.tipSys)} · servicio no pagado ${bs(k.noPaid)}`:`Venta ${k.dt<-.005?'faltante '+bs(-k.dt):k.dt>.005?'cuadrada · sobrante '+bs(k.dt):'cuadrada'}`].filter(Boolean).join(' · ').slice(0,300)})
+    rpc('pos_close_session',{p_pin:ui.user.token,p_denoms:Object.fromEntries(DENOMS.map(v=>[String(v),+c.cnt[v]||0])),p_card:k.card,p_qr:k.qr,p_note:[c.note.trim(),`Caja ${k.dt<-.005?'faltante '+bs(-k.dt):k.dt>.005?'cuadrada · sobrante '+bs(k.dt):'cuadrada'}${k.tipSys?` · propina ${bs(k.tipSys)} (efectivo ${bs(k.tp.efectivo)}, tarjeta ${bs(k.tp.tarjeta)}, QR ${bs(k.tp.qr)})`:''}`].filter(Boolean).join(' · ').slice(0,300)})
       .then(r=>{c.report=r;c.step=2;renderClose(1);toast('Caja cerrada');reload()})
       .catch(e=>{onErr(e,$('#cerr'));btn.disabled=false;btn.textContent='Confirmar cierre de caja'});
     return;
@@ -1996,7 +2002,7 @@ function custLookup(){const p=ui.pay;if(!p)return;const nit=(p.nit||'').replace(
     if(c&&c.name){p.found=c.name;if(!p.name||p.autoName){p.name=c.name;p.autoName=true;const f=$('#fname');if(f)f.value=c.name}if(c.comp&&!p.comp){p.comp=c.comp;const f=$('#fcomp');if(f)f.value=c.comp}if(c.tipo===5&&p.dt!==5)p.dt=5}
     else if(p.autoName){p.name='';p.autoName=false;const f=$('#fname');if(f)f.value=''}
     paint()},320)}
-function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?0:r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
+function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=Math.max(0,r2(+String(p.tip||'').replace(',','.')||0)),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
 function payHead(t,step){
   return `<header class="ph"><div class="pht">${step===1?`<button class="back" data-act="pback" aria-label="${ui.payFrom==='list'?'Volver a pedidos':'Volver al pedido'}">‹</button>`:step===2?'<button class="back" data-act="pstep" data-v="1" aria-label="Volver al pago">‹</button>':''}<div><h2>${step===3?'Pago registrado':'Cobrar mesa '+esc(t.id)+(ui.pay&&ui.pay.seat!=null?' · '+seatLbl(ui.pay.seat):'')}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header>
   <ol class="steps"><li class="${step>=1?'on':''}"><i>1</i>Pago</li><li class="${step>=2?'on':''}"><i>2</i>Factura</li><li class="${step>=3?'on':''}"><i>3</i>Comprobante</li></ol>`;
@@ -2004,7 +2010,7 @@ function payHead(t,step){
 function totalsHTML(c){
   return `<div class="ptot"><div><span>Subtotal</span><b id="psub">${bs(c.sub)}</b></div>
   <div id="pdrow" ${c.d?'':'hidden'}><span>Descuento</span><b id="pdis" class="neg">−${bs(c.d)}</b></div>
-  ${SVC?`<div><span>Servicio 10%</span><b id="psvc">${bs(c.svc)}</b></div>`:''}
+  <div id="ptiprow" ${c.svc?'':'hidden'}><span>Propina</span><b id="psvc">${bs(c.svc)}</b></div>
   <div class="grand"><span>Total a cobrar</span><b id="ptot">${bs(c.tot)}</b></div></div>`;
 }
 function renderPay(dir=0){
@@ -2018,6 +2024,7 @@ function renderPay(dir=0){
     <section class="plist">${hasSeats(t)?seatCards(t,p):''}${hasSeats(t)?'':`<h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(c.its.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(ip(i))} c/u</em><b>${bs(ip(i)*i.q)}</b></li>`).join('')}</ul>`}</section>
     <section class="pside">${totalsHTML(c)}
     <div class="disc">${p.discOpen?`<label for="pdisc">Descuento en bolivianos (Bs)</label><div class="dline"><input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="0,00"><button class="btn sec" data-act="pdclear">Quitar</button></div><p class="err" id="derr"></p>`:`<button class="dbtn" data-act="pdopen">＋ Agregar descuento en Bs</button>`}</div>
+    <div class="tipbox"><label for="ptip">Propina del cliente (Bs)<small>Lo que escribió en la precuenta. Si no deja, déjalo vacío.</small></label><input id="ptip" type="text" inputmode="decimal" autocomplete="off" value="${esc(p.tip||'')}" placeholder="0"></div>
 
     <div class="meths" role="radiogroup" aria-label="Método de pago">${Object.keys(PM).map(k=>`<button class="meth ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${PM[k]}</b><small>${PSUB[k]}</small></button>`).join('')}</div>
     <button class="btn pri go" data-act="pstep" data-v="2" ${p.method?'':'disabled'}>${p.method?`Continuar con ${PM[p.method]} · <span id="pgo">${bs(c.tot)}</span>`:'Elige un método de pago'}</button>
@@ -2044,7 +2051,7 @@ function renderPay(dir=0){
   if(p.step===1&&p.discOpen&&p.focusDisc){$('#pdisc')?.focus();p.focusDisc=false}
 }
 function updTotals(){
-  const c=payCalc();$('#pdrow').hidden=!c.d;$('#pdis').textContent='−'+bs(c.d);$('#psvc').textContent=bs(c.svc);$('#ptot').textContent=bs(c.tot);const g=$('#pgo');if(g)g.textContent=bs(c.tot);
+  const c=payCalc();$('#pdrow').hidden=!c.d;$('#pdis').textContent='−'+bs(c.d);const tr=$('#ptiprow');if(tr){tr.hidden=!c.svc;$('#psvc').textContent=bs(c.svc)}const mt=$('.mx-tot');if(mt)mt.textContent=bs(c.tot);$('#ptot').textContent=bs(c.tot);const g=$('#pgo');if(g)g.textContent=bs(c.tot);
   if(!RM)$('#ptot').animate([{transform:'scale(1.08)'},{transform:'none'}],{duration:260,easing:EASE});
 }
 const MIXK=['efectivo','qr','tarjeta'];
@@ -2121,7 +2128,7 @@ function confirmPay(){
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_svc:false}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(c.svc>0?{p_tip:c.svc}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
@@ -2315,6 +2322,7 @@ document.addEventListener('input',e=>{
   else if(ui.close&&id==='ccard'){ui.close.card=e.target.value;updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='cqr'){ui.close.qr=e.target.value;updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='cnote'){ui.close.note=e.target.value}
+  else if(id==='ptip'){ui.pay.tip=e.target.value.replace(/[^\d.,]/g,'');updTotals()}
   else if(id==='pdisc'){ui.pay.disc=e.target.value;const c=payCalc();$('#derr').textContent=(+e.target.value||0)>c.sub?'El descuento no puede ser mayor al subtotal.':'';updTotals()}
   else if(ui.pay&&(id==='fcard1'||id==='fcard2')){const a=($('#fcard1')?.value||'').replace(/\D/g,'').slice(0,4),b2=($('#fcard2')?.value||'').replace(/\D/g,'').slice(0,4);ui.pay.card=a+b2;$('#perr').textContent='';if(id==='fcard1'&&a.length===4)$('#fcard2')?.focus()}
   else if(ui.pay&&{fnit:'nit',fcomp:'comp',fname:'name',fmail:'email'}[id]){ui.pay[{fnit:'nit',fcomp:'comp',fname:'name',fmail:'email'}[id]]=e.target.value;$('#perr').textContent='';if(id==='fname')ui.pay.autoName=false;if(id==='fnit')custLookup()}

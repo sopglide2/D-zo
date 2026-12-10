@@ -293,17 +293,18 @@ export function renderTicket(job, opts = {}) {
         d.lines(wrap(l.n), { em: true }); d.st();
         d.lines(lr(`${l.q} x ${money(l.p).replace('Bs ', '')} - 0,00`, money(l.p * l.q).replace('Bs ', '')));
       }
-      if (+(p.svc ?? p.tip)) { d.lines(wrap('Servicio 10%'), { em: true }); d.st(); d.lines(lr(`1 x ${money(p.svc ?? p.tip).replace('Bs ', '')} - 0,00`, money(p.svc ?? p.tip).replace('Bs ', ''))); }
+      // la propina es voluntaria: no forma parte de la factura
+      const tip = +(p.svc ?? p.tip) || 0, ftot = Math.round(((+p.total || 0) - tip) * 100) / 100;
       d.hr();
-      const sub = (+p.sub || 0) + (+(p.svc ?? p.tip) || 0);
+      const sub = +p.sub || 0;
       d.lines(lr('SUBTOTAL Bs', money(sub).replace('Bs ', '')));
       d.lines(lr('DESCUENTO Bs', money(p.disc).replace('Bs ', '')));
-      d.lines(lr('TOTAL Bs', money(p.total).replace('Bs ', '')), { em: true });
+      d.lines(lr('TOTAL Bs', money(ftot).replace('Bs ', '')), { em: true });
       d.st();
       d.lines(lr('MONTO GIFT CARD Bs', '0,00'));
-      d.lines(lr('MONTO A PAGAR Bs', money(p.total).replace('Bs ', '')), { em: true });
+      d.lines(lr('MONTO A PAGAR Bs', money(ftot).replace('Bs ', '')), { em: true });
       d.st();
-      d.lines(lr('IMPORTE BASE CRÉDITO FISCAL Bs', money(p.total).replace('Bs ', '')));
+      d.lines(lr('IMPORTE BASE CRÉDITO FISCAL Bs', money(ftot).replace('Bs ', '')));
       d.feed(1);
       if (inv.literal) d.lines(wrap('Son: ' + inv.literal));
       d.hr();
@@ -311,6 +312,7 @@ export function renderTicket(job, opts = {}) {
         for (const k of ['efectivo', 'qr', 'tarjeta']) if (+p.split[k] > 0) d.lines(lr(M[k] || k, money(p.split[k])));
       } else d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
       if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
+      if (tip) d.lines(lr('Propina (no facturada)', money(tip)));
       d.hr();
       d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY'), { align: 'center' });
       d.feed(1);
@@ -343,7 +345,7 @@ export function renderTicket(job, opts = {}) {
     d.hr();
     d.lines(lr('Subtotal', money(p.sub)));
     if (+p.disc) d.lines(lr('Descuento', '-' + money(p.disc)));
-    if (+(p.svc ?? p.tip)) d.lines(lr('Servicio 10%', money(p.svc ?? p.tip)));
+    if (+(p.svc ?? p.tip)) d.lines(lr('Propina', money(p.svc ?? p.tip)));
     d.hr('=');
     d.lines(lr('TOTAL', money(p.total), Math.floor(W / 2)), { em: true, dw: true, dh: true });
     d.st();
@@ -367,8 +369,8 @@ export function renderTicket(job, opts = {}) {
     d.line('Apertura: ' + when(r.opened, tz), { align: 'center' });
     d.line('Cierre:   ' + when(r.closed, tz), { align: 'center' });
     d.st().hr();
-    [['Tickets', String(r.tickets ?? 0)], ['Ventas (sin servicio)', money(r.net)], ...(+r.disc ? [['Descuentos', '-' + money(r.disc)]] : []),
-     ['Servicio 10%', money(r.svc)]].forEach(([a, b]) => d.lines(lr(a, b)));
+    [['Tickets', String(r.tickets ?? 0)], ['Venta real', money(r.net)], ...(+r.disc ? [['Descuentos', '-' + money(r.disc)]] : []),
+     ['Propina', money(r.svc)]].forEach(([a, b]) => d.lines(lr(a, b)));
     d.lines(lr('TOTAL COBRADO', money(r.gross)), { em: true }).st();
     d.hr();
     [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta'], ['qr', 'QR']].forEach(([k, l]) => d.lines(lr(`${l} (${cnt[k] || 0})`, money(by[k]))));
