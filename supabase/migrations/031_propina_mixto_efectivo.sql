@@ -1,0 +1,2 @@
+-- 031: pos_sale_tip_part(x,k): en pago mixto la propina sale primero del efectivo; resto proporcional tarjeta/QR.
+-- pos_close_session usa pos_sale_part - pos_sale_tip_part por método. Aplicada vía MCP (propina_mixto_desde_efectivo).
