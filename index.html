@@ -587,6 +587,10 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .nv-tn{display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
 .nv-add{width:100%;min-width:56px;max-width:84px;box-sizing:border-box;margin-left:auto;display:block;text-align:right;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px;font-weight:700}
 .nv-add:focus{border-color:#6b2bff;outline:none}.nv-ini{background:transparent;border-style:dashed}.nv-ini.chg{border-style:solid;border-color:#e0a826;background:color-mix(in srgb,#e0a826 10%,transparent)}
+.fx-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px}.fx-kpi>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}.fx-kpi span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.fx-kpi b{font-size:20px}.fx-kpi small{color:var(--mut);font-size:12px}.fx-kpi .warn{border-color:#e0a826;background:color-mix(in srgb,#e0a826 10%,transparent)}
+.fx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}.fx-bar .nv-f{margin:0}.fx-d{display:grid;font-size:12px;color:var(--mut);gap:2px}.fx-d input,#fxq{padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}#fxq{flex:1;min-width:200px}
+.fx-tbl td{padding-top:9px;padding-bottom:9px}.fx-tbl th:nth-child(-n+5){text-align:left}.fx-an{display:block;color:var(--mut);font-size:11.5px}.fx-an.bad{color:#c0392b}.fx-dt{white-space:nowrap;color:var(--mut)}.fx-act{text-align:right;white-space:nowrap}.fx-act .lnk{margin-left:8px}.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+@media(max-width:760px){.fx-kpi{grid-template-columns:1fr 1fr}}
 .ivf-tot{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#6b2bff 8%,transparent);margin:2px 0 4px}.ivf-tot span{color:var(--mut)}.nv-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.itag.an{text-decoration:line-through;opacity:.7}button.itag{cursor:pointer;font-family:inherit}
 .nv-day .nv-add{max-width:76px;min-width:52px}.nv-na{display:block;text-align:right;color:var(--mut)}.nv-tbl td.nv-sold{color:#8b7e71}
 .nv-hoy,.nv-df{display:block;text-align:right;font-size:11.5px;color:#2f9e5b;margin-top:2px;white-space:nowrap}.nv-df{color:var(--mut)}.nv-df.neg{color:#c0392b;font-weight:700}.nv-df.pos{color:#2f9e5b;font-weight:700}
@@ -1056,7 +1060,7 @@ async function tryLogin(){
     ui.user={id:u.id,name:u.name,role:u.role,username:u.username,token:u.token};storeUser(ui.user,remember);
     const L=$('#login');
     if(!RM)L.animate([{opacity:1},{opacity:0,transform:'scale(1.03)'}],{duration:260}).onfinish=()=>{L.hidden=true};else L.hidden=true;
-    if(!isCaja()&&(ui.view==='caja'||ui.view==='ajustes'||ui.view==='inventario')){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}
+    if((!isCaja()&&(ui.view==='caja'||ui.view==='ajustes'||ui.view==='inventario'))||(!isAdmin()&&ui.view==='facturas')){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}
     render();toast(`Hola, ${u.name}`);
   }catch(e){err.textContent=errMsg(e);$('#lpass').value='';$('#lpass').focus();if(!RM)$('.lcard').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:320})}
   finally{btn.disabled=false;btn.textContent='Ingresar'}
@@ -1147,10 +1151,11 @@ const ICON={
  cocina:'<svg viewBox="0 0 24 24"><path d="M12 3c.6 3 5 5.3 5 10.2A5 5 0 0 1 7 13.4c0-2.4 1.4-3.9 2.5-4.9.2 1.6.9 2.6 2 3.1.6-2.9-.1-5.8.5-8.6z"/></svg>',
  caja:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.7"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg>',
  inventario:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
+ facturas:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>',
  ajustes:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/><circle cx="12" cy="12" r="7"/></svg>'};
 let navPrev=null;
 function nav(){
-  const v=[['mesas','Mesas'],['pedido','Pedido'],...(isCaja()?[['caja','Caja'],['inventario','Inventario'],['ajustes','Ajustes']]:[])];
+  const v=[['mesas','Mesas'],['pedido','Pedido'],...(isCaja()?[['caja','Caja'],['inventario','Inventario'],...(isAdmin()?[['facturas','Facturas']]:[]),['ajustes','Ajustes']]:[])];
   const w=$('#whon');if(w)w.textContent=ui.user?ui.user.name:'';const wr=$('#whor');if(wr)wr.textContent=ui.user?ROLE[ui.user.role]:'';const wa=$('#wav');if(wa)wa.textContent=ui.user?(ui.user.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()[0]||'').toUpperCase():'';const mw=$('#mwho');if(mw)mw.textContent=ui.user?ui.user.name:'';
   $('#nav').innerHTML=v.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${(navPrev??ui.view)===k?'on':''}"${ui.view===k?' aria-current="page"':''}>${ICON[k]}<span>${l}</span>${k==='cocina'&&pendK()?`<span class="badge ${lateK().length?'late':''}">${pendK()}</span>`:''}${k==='pedido'&&openOrders().length?`<span class="badge">${openOrders().length}</span>`:''}${k==='inventario'&&stkAlerts()?`<span class="badge late">${stkAlerts()}</span>`:''}</a>`).join('');
   const a=$(`#nav a[data-v="${ui.view}"]`),ind=$('#ind');
@@ -2015,11 +2020,11 @@ async function savePwd(){
   else{const x=S.staff.find(y=>y.id===ui.user.id);if(!x||x.password!==a){err.textContent='La contraseña actual no es correcta.';return}x.password=b1;save()}
   closeSmall();toast('Contraseña cambiada');
 }
-const ORDER=['mesas','pedido','cocina','caja','inventario','ajustes'];let lastView=null;
+const ORDER=['mesas','pedido','cocina','caja','inventario','facturas','ajustes'];let lastView=null;
 function render(){
   const changed=lastView!==ui.view,dir=lastView===null?1:Math.sign(ORDER.indexOf(ui.view)-ORDER.indexOf(lastView))||1;
   nav();
-  const v={mesas:vMesas,pedido:vPedido,cocina:vCocina,caja:vCaja,inventario:vInv,ajustes:vAjustes}[ui.view]||vMesas;
+  const v={mesas:vMesas,pedido:vPedido,cocina:vCocina,caja:vCaja,inventario:vInv,facturas:vFact,ajustes:vAjustes}[ui.view]||vMesas;
   const m=$('#main');
   // conservar la posición de scroll al re-dibujar la misma vista (agregar productos, cambios en vivo)
   const keep=!changed&&lastView!==null,sc=[];let wy=0;
@@ -2042,7 +2047,7 @@ function render(){
   const ni=$('#ni');if(ni){ni.focus();ni.setSelectionRange(ni.value.length,ni.value.length)}
 }
 function go(v){if(location.hash==='#'+v)render();else location.hash=v}
-function route(){ui.sheet=false;if(!ui.keepTable)ui.table=null;ui.keepTable=false;ui.newo=false;document.body.style.overflow='';const h=location.hash.slice(1);ui.view=['mesas','pedido','caja','inventario','ajustes'].includes(h)?h:'mesas';if(!isCaja()&&(ui.view==='caja'||ui.view==='ajustes'||ui.view==='inventario')){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}ui.note=null;render()}
+function route(){ui.sheet=false;if(!ui.keepTable)ui.table=null;ui.keepTable=false;ui.newo=false;document.body.style.overflow='';const h=location.hash.slice(1);ui.view=['mesas','pedido','caja','inventario','facturas','ajustes'].includes(h)?h:'mesas';if((!isCaja()&&(ui.view==='caja'||ui.view==='ajustes'||ui.view==='inventario'))||(!isAdmin()&&ui.view==='facturas')){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}ui.note=null;if(ui.view==='facturas')fxLoad();render()}
 
 /* --- cobro: 1 pago · 2 factura · 3 comprobante --- */
 const SVC=0.10; // servicio/propina 10% que se cobra en cada cuenta (no cuenta como venta en caja)
@@ -2221,10 +2226,43 @@ function invTag(x){const v=x.invoice;if(!v||typeof v!=='object')return'';const a
   if(v.estado==='ANULANDO')return an+'<em class="itag">Anulando…</em>';if(v.estado==='ANULADA')return an+(isCaja()?`<button class="itag bad" data-act="invretry" data-id="${x.id}">Sin factura · Emitir</button>`:'');
   return an+(v.cuf?(isAdmin()&&LIVE?`<button class="itag ok" data-act="invfix" data-id="${x.id}" title="Anular o corregir">F-${esc(v.numero)} ✎</button>`:`<em class="itag ok">F-${esc(v.numero)}</em>`)+(v.anular_error?`<em class="itag bad" title="${esc(v.anular_error)}">No se anuló</em>`:''):v.estado==='ERROR'?`<button class="itag bad" data-act="invretry" data-id="${x.id}">Sin factura · Reintentar</button>`:'<em class="itag">Facturando…</em>')}
 // Anular / corregir una factura emitida (caja). Si se corrige, se emite otra con los datos nuevos.
-function openInvFix(id){const x=S.sales.find(y=>y.id===id);if(!x||!x.invoice||!x.invoice.cuf)return;const c=x.cust||{},cd=String(c.card||'');
+// --- Facturas (solo administración): todas las cuentas cobradas, con su factura, para ver, corregir o anular
+// "Día de trabajo": de 06:00 a 06:00 del día siguiente (la noche que pasa de medianoche cuenta como el mismo día).
+const fxDay=(d=new Date())=>{const x=new Date(d.getTime()-6*3600e3);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const fxAdd=(ymd,n)=>{const d=new Date(ymd+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fxStart=ymd=>new Date(ymd+'T06:00:00').getTime();
+function fxF(){if(!ui.fx){const t=fxDay();ui.fx={from:fxAdd(t,-6),to:t,st:'all',q:''}}return ui.fx}
+async function fxLoad(){const f=fxF(),a=fxStart(f.from),b=fxStart(fxAdd(f.to,1));ui.fxBusy=true;
+  try{if(LIVE){const r=await q(sb.from('pos_sales').select('*').gte('created_at',new Date(a).toISOString()).lt('created_at',new Date(b).toISOString()).order('id',{ascending:false}).limit(1000));ui.fxRows=r.map(mapSale)}
+    else ui.fxRows=(S.sales||[]).filter(x=>x.t>=a&&x.t<b).slice().sort((x,y)=>y.id-x.id)}catch(e){toast(errMsg(e))}
+  ui.fxBusy=false;if(ui.view==='facturas')render()}
+const fxSt=x=>{const v=x.invoice||{};return v.cuf?'ok':v.estado==='ANULADA'?'anul':v.estado==='ERROR'?'err':v.estado==='ANULANDO'||v.estado==='ENVIANDO'?'wait':'none'};
+function vFact(){const f=fxF(),all=ui.fxRows,qq=(f.q||'').trim().toLowerCase();
+  if(!all)return`<div class="cj-head"><div><h2>Facturas</h2><span>Cargando…</span></div></div>`;
+  const rows=all.filter(x=>(f.st==='all'||fxSt(x)===f.st||(f.st==='anul'&&(x.invoice?.anuladas||[]).length))&&(!qq||[x.table,x.invoice?.numero,x.cust?.name,x.cust?.nit,x.waiter].some(v=>String(v??'').toLowerCase().includes(qq))));
+  const em=all.filter(x=>fxSt(x)==='ok'),nAn=all.reduce((a,x)=>a+(x.invoice?.anuladas||[]).length,0),sin=all.filter(x=>['err','none','anul'].includes(fxSt(x))).length;
+  const tF=em.reduce((a,x)=>a+(+x.invoice.total||+x.total),0),tC=all.reduce((a,x)=>a+x.total,0),t=fxDay();
+  const quick=[['Hoy',t,t],['Ayer',fxAdd(t,-1),fxAdd(t,-1)],['7 días',fxAdd(t,-6),t],['30 días',fxAdd(t,-29),t]];
+  return`<div class="cj-head"><div><h2>Facturas</h2><span>${f.from===f.to?dLong(f.from):`${dLong(f.from)} → ${dLong(f.to)}`} · día de trabajo de 06:00 a 06:00</span></div><div class="nv-acts"><button class="btn sec" data-act="fxreload">${ui.fxBusy?'Cargando…':'Actualizar'}</button></div></div>
+  <div class="fx-kpi"><div><span>Cobrado</span><b>${bs(tC)}</b><small>${all.length} cuenta${all.length===1?'':'s'}</small></div><div><span>Facturado</span><b>${bs(tF)}</b><small>${em.length} factura${em.length===1?'':'s'} vigente${em.length===1?'':'s'}</small></div><div><span>Anuladas</span><b>${nAn}</b><small>reemplazadas o anuladas</small></div><div class="${sin?'warn':''}"><span>Sin factura</span><b>${sin}</b><small>${sin?'revisar':'todo facturado'}</small></div></div>
+  <div class="fx-bar"><div class="seg nv-f">${quick.map(([l,a,b])=>`<button class="chip ${f.from===a&&f.to===b?'on':''}" data-act="fxq" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
+   <label class="fx-d">Desde<input type="date" id="fxfrom" value="${f.from}" max="${t}"></label><label class="fx-d">Hasta<input type="date" id="fxto" value="${f.to}" max="${t}"></label>
+   <input id="fxq" type="search" placeholder="Buscar N°, mesa, cliente, NIT…" value="${esc(f.q||'')}" autocomplete="off"></div>
+  <div class="seg nv-f">${[['all','Todas'],['ok','Emitidas'],['anul','Anuladas'],['err','Con error'],['none','Sin factura']].map(([k,l])=>`<button class="chip ${f.st===k?'on':''}" data-act="fxst" data-v="${k}">${l}</button>`).join('')}</div>
+  ${rows.length?`<div class="nv-tw"><table class="nv-tbl fx-tbl"><thead><tr><th>Factura</th><th>Fecha</th><th>Mesa</th><th>Cliente</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody>${rows.map(x=>{const v=x.invoice||{},st=fxSt(x),an=(v.anuladas||[]);
+    const lbl=st==='ok'?`<b>N° ${esc(v.numero)}</b>`:st==='anul'?'<em class="itag bad">Anulada · sin factura</em>':st==='err'?`<em class="itag bad" title="${esc(v.error||'')}">Error</em>`:st==='wait'?'<em class="itag">En proceso…</em>':'<em class="itag">Sin factura</em>';
+    const act=st==='ok'?`<button class="btn sec sm" data-act="invfix" data-id="${x.id}">Corregir / anular</button>${v.url?`<a class="lnk" href="${esc(v.url)}" target="_blank" rel="noopener">Ver</a>`:''}`:(st==='err'||st==='anul'||st==='none')?`<button class="btn sec sm" data-act="invretry" data-id="${x.id}">Emitir factura</button>`:'';
+    return`<tr><td>${lbl}${an.length?`<small class="fx-an">${an.map(a=>'N° '+esc(a.numero)).join(', ')} anulada${an.length>1?'s':''}</small>`:''}${v.anular_error?`<small class="fx-an bad">No se anuló: ${esc(v.anular_error)}</small>`:''}</td>
+    <td class="fx-dt">${new Date(x.t).toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit'})} ${hm(x.t)}</td><td>${esc(x.table)}<small class="fx-an">${esc(x.waiter||'')}</small></td>
+    <td>${x.cust&&x.cust.nit&&x.cust.nit!=='0'?`${esc(x.cust.name)}<small class="fx-an">${esc(x.cust.nit)}</small>`:'<span class="nv-na" style="text-align:left">Sin datos</span>'}</td>
+    <td>${x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>METHODS[k]).join(' + '):METHODS[x.method]||x.method}${+x.tip?`<small class="fx-an">servicio ${bs(x.tip)}</small>`:''}</td>
+    <td class="num"><b>${bs(x.total)}</b></td><td class="fx-act">${act}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="nv-empty">${ui.fxBusy?'Cargando…':'No hay cuentas en esas fechas'}</p>`}`}
+const dLong=ymd=>new Date(ymd+'T12:00:00').toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});
+const fxSale=id=>S.sales.find(y=>y.id===id)||(ui.fxRows||[]).find(y=>y.id===id);
+function openInvFix(id){const x=fxSale(id);if(!x||!x.invoice||!x.invoice.cuf)return;const c=x.cust||{},cd=String(c.card||'');
   ui.small='iv';ui.ivf={id,motivo:1,redo:true,disc:String(x.disc||0),svc:String(x.tip||0),method:x.method,split:{efectivo:String(part(x,'efectivo')||''),tarjeta:String(part(x,'tarjeta')||''),qr:String(part(x,'qr')||'')},nit:c.nit&&c.nit!=='0'?String(c.nit):'',name:c.name&&c.name!=='S/N'?c.name:'',c1:cd.slice(0,4),c2:cd.slice(4,8)};ivfRender(true)}
-const ivfTot=()=>{const f=ui.ivf,x=S.sales.find(y=>y.id===f.id);return r2(x.sub-(num(f.disc)||0)+(num(f.svc)||0))};
-function ivfRender(first){const f=ui.ivf,x=S.sales.find(y=>y.id===f.id),v=x.invoice,tot=ivfTot(),card=f.method==='tarjeta'||(f.method==='mixto'&&(num(f.split.tarjeta)||0)>0);
+const ivfTot=()=>{const f=ui.ivf,x=fxSale(f.id);return r2(x.sub-(num(f.disc)||0)+(num(f.svc)||0))};
+function ivfRender(first){const f=ui.ivf,x=fxSale(f.id),v=x.invoice,tot=ivfTot(),card=f.method==='tarjeta'||(f.method==='mixto'&&(num(f.split.tarjeta)||0)>0);
   const html=`<header class="kmh"><div><h2>Factura N° ${esc(v.numero)}</h2><span>Mesa ${esc(x.table)} · ${bs(x.total)} · ${hm(x.t)}</span></div>${xBtn()}</header>
   <div class="fl">Motivo<div class="seg">${[[1,'Mal emitida'],[3,'Datos del cliente'],[4,'Devuelta']].map(([k,l])=>`<button data-act="ivfm" data-v="${k}" class="${f.motivo===k?'on':''}">${l}</button>`).join('')}</div></div>
   <div class="fl">Qué hacer<div class="seg"><button data-act="ivfr" data-v="1" class="${f.redo?'on':''}">Anular y emitir otra</button><button data-act="ivfr" data-v="0" class="${f.redo?'':'on'}">Solo anular</button></div></div>
@@ -2237,7 +2275,7 @@ function ivfRender(first){const f=ui.ivf,x=S.sales.find(y=>y.id===f.id),v=x.invo
   :`<p class="nv-cx">La factura N° ${esc(v.numero)} se anula en Impuestos y el cobro queda <b>sin factura</b>. Después puedes emitirla de nuevo desde Caja.</p>`}
   <p class="err" id="iverr"></p><div class="nv-act"><button class="btn sec" data-act="pwdx">Cancelar</button><button class="btn pri" data-act="ivfgo">${f.redo?'Anular y emitir':'Anular factura'}</button></div>`;
   if(first)smallOpen('nv-item ivfm',html);else{const m=$('#modal');m.innerHTML=html}}
-async function ivfGo(b){const f=ui.ivf,err=$('#iverr'),x=S.sales.find(y=>y.id===f.id);let data=null;
+async function ivfGo(b){const f=ui.ivf,err=$('#iverr'),x=fxSale(f.id);let data=null;
   if(f.redo){const tot=ivfTot(),disc=num(f.disc),svc=num(f.svc);if(disc==null||disc<0||svc==null||svc<0){err.textContent='Revisa el servicio y el descuento.';return}
     if(tot<=0){err.textContent='El total no puede ser 0.';return}
     const sp={efectivo:num(f.split.efectivo)||0,tarjeta:num(f.split.tarjeta)||0,qr:num(f.split.qr)||0};
@@ -2246,9 +2284,9 @@ async function ivfGo(b){const f=ui.ivf,err=$('#iverr'),x=S.sales.find(y=>y.id===
     const nit=f.nit.trim(),nm=f.name.trim();if(nit&&!nm){err.textContent='Escribe el nombre para ese NIT/CI.';return}
     data={disc,svc,method:f.method,split:f.method==='mixto'?sp:null,customer:{nit:nit||'0',name:nit?nm:'S/N',tipo:1,...(card?{card:f.c1+f.c2}:{})}}}
   b.disabled=true;try{await rpc('pos_invoice_fix',{p_pin:ui.user.token,p_sale:f.id,p_motivo:f.motivo,p_redo:f.redo,p_data:data});
-    x.invoice={...x.invoice,estado:'ANULANDO'};closeSmall();if(ui.view==='caja')softRender();toast('Anulando factura…');ivfPoll(f.id)}catch(e){b.disabled=false;onErr(e,err)}}
+    x.invoice={...x.invoice,estado:'ANULANDO'};closeSmall();if(ui.view==='caja'||ui.view==='facturas')softRender();toast('Anulando factura…');ivfPoll(f.id)}catch(e){b.disabled=false;onErr(e,err)}}
 async function ivfPoll(id,n=0){if(n>40)return;await new Promise(r=>setTimeout(r,1500));let v=null;try{v=(await q(sb.from('pos_sales').select('invoice').eq('id',id)))[0]?.invoice}catch(e){}
-  if(!v||v.estado==='ANULANDO'||v.estado==='ENVIANDO')return ivfPoll(id,n+1);await loadAll(true);
+  if(!v||v.estado==='ANULANDO'||v.estado==='ENVIANDO')return ivfPoll(id,n+1);await loadAll(true);if(ui.view==='facturas')await fxLoad();
   toast(v.anular_error?'No se pudo anular: '+v.anular_error:v.estado==='ANULADA'?'Factura anulada':v.cuf?`Factura anulada · nueva N° ${v.numero}`:'Anulada, pero la nueva factura dio error: '+(v.error||''))}
 async function pollInv(id,n=0){if(!LIVE||n>20)return;await new Promise(r=>setTimeout(r,1500));let v=null;try{v=(await q(sb.from('pos_sales').select('invoice').eq('id',id)))[0]?.invoice}catch(e){}
   const sl=S.sales.find(x=>x.id===id);if(sl&&v)sl.invoice=v;if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id&&v){ui.pay.sale.invoice=v;const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}
@@ -2385,12 +2423,15 @@ document.addEventListener('click',e=>{
   if(a==='ivcgo'){const lines=$$('.ivcq').filter(x=>x.value!=='').map(x=>({item:x.dataset.id,counted:+x.value}));if(!lines.length){$('#iverr').textContent='Escribe lo contado en al menos un insumo.';return}b.disabled=true;
     stkDB.count(lines,$('#ivcn').value.trim()).then(r=>{closeSmall();ui.ivTab='cnt';render();setTimeout(()=>openIvRep(r),280)}).catch(e=>{b.disabled=false;onErr(e,$('#iverr'))});return}
   if(a==='pdt'&&ui.pay){ui.pay.dt=+b.dataset.v;renderPay();return}
+  if(a==='fxreload'){fxLoad();return}
+  if(a==='fxq'){const f=fxF();f.from=b.dataset.a;f.to=b.dataset.b;ui.fxRows=null;render();fxLoad();return}
+  if(a==='fxst'){fxF().st=b.dataset.v;render();return}
   if(a==='invfix'){if(!isAdmin()){toast('Solo administración puede anular facturas');return}openInvFix(+b.dataset.id);return}
   if(a==='ivfm'&&ui.ivf){ui.ivf.motivo=+b.dataset.v;ivfRender();return}
   if(a==='ivfr'&&ui.ivf){ui.ivf.redo=b.dataset.v==='1';ivfRender();return}
   if(a==='ivfp'&&ui.ivf){ui.ivf.method=b.dataset.v;ivfRender();return}
   if(a==='ivfgo'&&ui.ivf){ivfGo(b);return}
-  if(a==='invretry'){const id=+b.dataset.id;b.disabled=true;rpc('pos_invoice_retry',{p_pin:ui.user.token,p_sale:id}).then(()=>{const sl=S.sales.find(x=>x.id===id);if(sl)sl.invoice={estado:'ENVIANDO'};if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id){ui.pay.sale.invoice={estado:'ENVIANDO'};const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}if(ui.view==='caja')softRender();toast('Reintentando factura…');pollInv(id)}).catch(e=>{b.disabled=false;toast(e.message||'No se pudo reintentar')});return}
+  if(a==='invretry'){const id=+b.dataset.id;b.disabled=true;rpc('pos_invoice_retry',{p_pin:ui.user.token,p_sale:id}).then(()=>{const sl=S.sales.find(x=>x.id===id);if(sl)sl.invoice={estado:'ENVIANDO'};if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id){ui.pay.sale.invoice={estado:'ENVIANDO'};const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}if(ui.view==='caja')softRender();toast('Emitiendo factura…');pollInv(id).then(()=>{if(ui.view==='facturas')fxLoad()})}).catch(e=>{b.disabled=false;toast(e.message||'No se pudo reintentar')});return}
   if(a==='psn'){ui.pay.sn=!ui.pay.sn;renderPay();return}
   if(a==='pprint'){printReceipt();return}
   if(a==='pseat'&&ui.pay){ui.pay.seat=b.dataset.v==='all'?null:+b.dataset.v;ui.pay.disc=0;const tt=T(ui.table),pp=payPre(tt,ui.pay.seat);Object.assign(ui.pay,{method:pp.method,recv:pp.recv,split:pp.split});renderPay();return}
@@ -2419,6 +2460,8 @@ document.addEventListener('input',e=>{
   if(id==='q'){ui.q=e.target.value;menuBody(1)}
   else if(id==='chq'&&ui.chg){ui.chg.q=e.target.value;chBody()}
   else if(e.target.classList&&e.target.classList.contains('planin')&&ui.plan){const k=e.target.dataset.k,f=e.target.dataset.f,v=ui.plan[k];if(v){if(f==='recv')v.recv=e.target.value===''?undefined:+e.target.value;else{v.split=v.split||{};if(e.target.value==='')delete v.split[f];else v.split[f]=+e.target.value}planRefresh(k)}}
+  else if(id==='fxq'){fxF().q=e.target.value;const p=e.target.selectionStart;render();const x=$('#fxq');if(x){x.focus();x.setSelectionRange(p,p)}}
+  else if((id==='fxfrom'||id==='fxto')&&e.target.value){const f=fxF();f[id==='fxfrom'?'from':'to']=e.target.value;if(f.from>f.to){if(id==='fxfrom')f.to=f.from;else f.from=f.to}ui.fxRows=null;render();fxLoad()}
   else if(e.target.classList.contains('ivf')&&ui.ivf){const k=e.target.dataset.k,v=e.target.value;if(k.startsWith('s_'))ui.ivf.split[k.slice(2)]=v;else ui.ivf[k]=v;
     if(k==='svc'||k==='disc'){const t=$('#ivftot');if(t)t.textContent='Nueva factura: '+bs(ivfTot())}}
   else if(e.target.classList.contains('nv-add')){const iid=e.target.dataset.id,f=e.target.dataset.f,v=e.target.value.replace(/[^\d.,]/g,''),k=f==='ini'?'ivIni':f==='pr'?'ivPr':f==='cnt'?'ivCnt':'ivAdd';ui[k]=ui[k]||{};ui[k][iid]=v;
