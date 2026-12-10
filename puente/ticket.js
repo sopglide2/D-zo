@@ -130,6 +130,19 @@ export function renderTicket(job, opts = {}) {
 
   if (job.kind === 'comanda') {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+    if (p.anula) {
+      // aviso de producto restado: no se prepara
+      d.line('*** YA NO PREPARAR ***', { align: 'center', em: true, dw: true, dh: true });
+      d.feed(1);
+      d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
+      d.line(at, { align: 'center' });
+      d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
+      d.hr('=');
+      for (const i of p.items || []) d.lines(wrap(`${i.q} x ${String(i.n || '').replace(/^YA NO PREPARAR: /, '')}`, Math.floor(W / 2)), { em: true, dw: true, dh: true });
+      d.hr('=');
+      d.line('ANULADO - no preparar', { align: 'center', em: true });
+      return d.xmlBody();
+    }
     d.logo();
     d.feed(1);
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
