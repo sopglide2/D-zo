@@ -1982,10 +1982,11 @@ function staffHTML(){
   ${f?`<div class="sff"><h4>${f.id?'Editar usuario':'Nuevo usuario'}</h4><div class="frow4"><label class="fl">Nombre<input id="sfn" value="${esc(f.name)}" maxlength="40" placeholder="Ej. Pedro Rojas"></label><label class="fl">Usuario<input id="sfu" value="${esc(f.username||'')}" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Ej. pedro"></label><label class="fl">Rol<select id="sfr">${['mesero','caja','admin'].map(r=>`<option value="${r}" ${f.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="fl">${f.id?'Contraseña nueva (vacío = no cambiar)':'Contraseña (mínimo 6)'}<input id="sfp" type="password" maxlength="64" autocomplete="new-password"></label></div><label class="chk"><input type="checkbox" id="sfa" ${f.active?'checked':''}> Activo (puede ingresar al sistema)</label><p class="err" id="sferr"></p><div class="rowb"><button class="btn sec" data-act="sf_cancel">Cancelar</button><button class="btn pri" data-act="sf_save">Guardar</button></div></div>`:`<button class="btn sec" data-act="sf_new">＋ Agregar usuario</button>`}</section>`;
 }
 async function saveStaff(){
-  const f=ui.sf,err=$('#sferr'),name=$('#sfn').value.trim(),username=$('#sfu').value.trim().toLowerCase(),role=$('#sfr').value,pass=$('#sfp').value,active=$('#sfa').checked;
+  const f=ui.sf,err=$('#sferr'),name=$('#sfn').value.trim(),username=$('#sfu').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._-]/g,''),role=$('#sfr').value,pass=$('#sfp').value,active=$('#sfa').checked;
   if(!name){err.textContent='Escribe el nombre.';return}
-  if(!/^[a-z0-9._-]{3,30}$/.test(username)){err.textContent='El usuario debe tener de 3 a 30 letras o números, sin espacios.';return}
-  if(pass&&pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';return}
+  if(!/^[a-z0-9._-]{3,30}$/.test(username)){err.textContent='El usuario debe tener al menos 3 letras o números (sin espacios ni tildes).';$('#sfu').focus();return}
+  $('#sfu').value=username;
+  if(pass&&pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';$('#sfp').focus();return}
   if(!f.id&&!pass){err.textContent='Escribe una contraseña para el usuario nuevo.';return}
   if(LIVE){try{await rpc('pos_staff_save',{p_token:ui.user.token,p_id:f.id||null,p_name:name,p_username:username,p_role:role,p_password:pass||null,p_active:active});await loadAll()}catch(e){onErr(e,err);return}}
   else{if(S.staff.some(x=>x.username.toLowerCase()===username&&x.id!==f.id)){err.textContent='Ese usuario ya existe.';return}
@@ -2218,7 +2219,7 @@ function invHTML(s){const v=s.invoice;
   return'<p class="iv wait"><i class="spin"></i><b>Emitiendo factura…</b></p>'}
 function invTag(x){const v=x.invoice;if(!v||typeof v!=='object')return'';const an=(v.anuladas||[]).length?`<em class="itag an">${v.anuladas.map(a=>'F-'+esc(a.numero)).join(', ')} anulada${v.anuladas.length>1?'s':''}</em>`:'';
   if(v.estado==='ANULANDO')return an+'<em class="itag">Anulando…</em>';if(v.estado==='ANULADA')return an+(isCaja()?`<button class="itag bad" data-act="invretry" data-id="${x.id}">Sin factura · Emitir</button>`:'');
-  return an+(v.cuf?(isCaja()&&LIVE?`<button class="itag ok" data-act="invfix" data-id="${x.id}" title="Anular o corregir">F-${esc(v.numero)} ✎</button>`:`<em class="itag ok">F-${esc(v.numero)}</em>`)+(v.anular_error?`<em class="itag bad" title="${esc(v.anular_error)}">No se anuló</em>`:''):v.estado==='ERROR'?`<button class="itag bad" data-act="invretry" data-id="${x.id}">Sin factura · Reintentar</button>`:'<em class="itag">Facturando…</em>')}
+  return an+(v.cuf?(isAdmin()&&LIVE?`<button class="itag ok" data-act="invfix" data-id="${x.id}" title="Anular o corregir">F-${esc(v.numero)} ✎</button>`:`<em class="itag ok">F-${esc(v.numero)}</em>`)+(v.anular_error?`<em class="itag bad" title="${esc(v.anular_error)}">No se anuló</em>`:''):v.estado==='ERROR'?`<button class="itag bad" data-act="invretry" data-id="${x.id}">Sin factura · Reintentar</button>`:'<em class="itag">Facturando…</em>')}
 // Anular / corregir una factura emitida (caja). Si se corrige, se emite otra con los datos nuevos.
 function openInvFix(id){const x=S.sales.find(y=>y.id===id);if(!x||!x.invoice||!x.invoice.cuf)return;const c=x.cust||{},cd=String(c.card||'');
   ui.small='iv';ui.ivf={id,motivo:1,redo:true,disc:String(x.disc||0),svc:String(x.tip||0),method:x.method,split:{efectivo:String(part(x,'efectivo')||''),tarjeta:String(part(x,'tarjeta')||''),qr:String(part(x,'qr')||'')},nit:c.nit&&c.nit!=='0'?String(c.nit):'',name:c.name&&c.name!=='S/N'?c.name:'',c1:cd.slice(0,4),c2:cd.slice(4,8)};ivfRender(true)}
@@ -2384,7 +2385,7 @@ document.addEventListener('click',e=>{
   if(a==='ivcgo'){const lines=$$('.ivcq').filter(x=>x.value!=='').map(x=>({item:x.dataset.id,counted:+x.value}));if(!lines.length){$('#iverr').textContent='Escribe lo contado en al menos un insumo.';return}b.disabled=true;
     stkDB.count(lines,$('#ivcn').value.trim()).then(r=>{closeSmall();ui.ivTab='cnt';render();setTimeout(()=>openIvRep(r),280)}).catch(e=>{b.disabled=false;onErr(e,$('#iverr'))});return}
   if(a==='pdt'&&ui.pay){ui.pay.dt=+b.dataset.v;renderPay();return}
-  if(a==='invfix'){openInvFix(+b.dataset.id);return}
+  if(a==='invfix'){if(!isAdmin()){toast('Solo administración puede anular facturas');return}openInvFix(+b.dataset.id);return}
   if(a==='ivfm'&&ui.ivf){ui.ivf.motivo=+b.dataset.v;ivfRender();return}
   if(a==='ivfr'&&ui.ivf){ui.ivf.redo=b.dataset.v==='1';ivfRender();return}
   if(a==='ivfp'&&ui.ivf){ui.ivf.method=b.dataset.v;ivfRender();return}
