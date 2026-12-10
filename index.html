@@ -123,6 +123,7 @@ html,body,button,a,input,select,label,textarea{touch-action:manipulation}
 .search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0}
 .chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:9px 16px;min-height:44px;font-weight:500}
+.svct{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}.svct>span{font-weight:700;margin-right:auto}.svct .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 .order{display:block}
@@ -2002,7 +2003,7 @@ function custLookup(){const p=ui.pay;if(!p)return;const nit=(p.nit||'').replace(
     if(c&&c.name){p.found=c.name;if(!p.name||p.autoName){p.name=c.name;p.autoName=true;const f=$('#fname');if(f)f.value=c.name}if(c.comp&&!p.comp){p.comp=c.comp;const f=$('#fcomp');if(f)f.value=c.comp}if(c.tipo===5&&p.dt!==5)p.dt=5}
     else if(p.autoName){p.name='';p.autoName=false;const f=$('#fname');if(f)f.value=''}
     paint()},320)}
-function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
+function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?0:r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
 function payHead(t,step){
   return `<header class="ph"><div class="pht">${step===1?`<button class="back" data-act="pback" aria-label="${ui.payFrom==='list'?'Volver a pedidos':'Volver al pedido'}">‹</button>`:step===2?'<button class="back" data-act="pstep" data-v="1" aria-label="Volver al pago">‹</button>':''}<div><h2>${step===3?'Pago registrado':'Cobrar mesa '+esc(t.id)+(ui.pay&&ui.pay.seat!=null?' · '+seatLbl(ui.pay.seat):'')}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header>
   <ol class="steps"><li class="${step>=1?'on':''}"><i>1</i>Pago</li><li class="${step>=2?'on':''}"><i>2</i>Factura</li><li class="${step>=3?'on':''}"><i>3</i>Comprobante</li></ol>`;
@@ -2024,6 +2025,7 @@ function renderPay(dir=0){
     <section class="plist">${hasSeats(t)?seatCards(t,p):''}${hasSeats(t)?'':`<h3>Consumo <span>${(n=>n+(n===1?' producto':' productos'))(c.its.reduce((a,i)=>a+i.q,0))}</span></h3><ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><em>${bs(ip(i))} c/u</em><b>${bs(ip(i)*i.q)}</b></li>`).join('')}</ul>`}</section>
     <section class="pside">${totalsHTML(c)}
     <div class="disc">${p.discOpen?`<label for="pdisc">Descuento en bolivianos (Bs)</label><div class="dline"><input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="0,00"><button class="btn sec" data-act="pdclear">Quitar</button></div><p class="err" id="derr"></p>`:`<button class="dbtn" data-act="pdopen">＋ Agregar descuento en Bs</button>`}</div>
+    <div class="svct" role="group" aria-label="Servicio 10%"><span>Servicio 10%</span><button class="chip ${p.nosvc?'':'on'}" data-act="psvc" data-v="1" aria-pressed="${!p.nosvc}">Cobrar 10%</button><button class="chip ${p.nosvc?'on':''}" data-act="psvc" data-v="0" aria-pressed="${!!p.nosvc}">Sin servicio</button></div>
     <div class="meths" role="radiogroup" aria-label="Método de pago">${Object.keys(PM).map(k=>`<button class="meth ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${PM[k]}</b><small>${PSUB[k]}</small></button>`).join('')}</div>
     <button class="btn pri go" data-act="pstep" data-v="2" ${p.method?'':'disabled'}>${p.method?`Continuar con ${PM[p.method]} · <span id="pgo">${bs(c.tot)}</span>`:'Elige un método de pago'}</button>
     </section></div>`;
@@ -2126,7 +2128,7 @@ function confirmPay(){
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.textContent='Procesando…';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:0}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.textContent='Confirmar y generar factura'});
     return;
@@ -2244,6 +2246,7 @@ document.addEventListener('click',e=>{
   if(a==='kdone1'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);toast(`Mesa ${k.table}: pedido entregado`);const[t0,s0]=ui.kdOpen;if(kdPend(t0,s0).length)openKd(t0,s0,true);else{closeSmall();render()}}return}
   if(a==='kdall'){const[t0,s0]=ui.kdOpen||[];kdPend(t0,s0).forEach(k=>DB.done(k));closeSmall();render();toast(`Mesa ${t0}: entregado`);return}
   if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);const fin=()=>{render();toast(`Mesa ${k.table}: entregado`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:200,easing:EASE}).onfinish=fin}return}
+  if(a==='psvc'){ui.pay.nosvc=b.dataset.v==='0';renderPay();return}
   if(a==='pmethod'){ui.pay.method=b.dataset.v;renderPay();if(!RM)$(`.meth[data-v="${b.dataset.v}"]`)?.animate([{transform:'scale(.95)'},{transform:'none'}],{duration:280,easing:EASE});return}
   if(a==='pdopen'){ui.pay.discOpen=true;ui.pay.focusDisc=true;renderPay();return}
   if(a==='pdclear'){Object.assign(ui.pay,{disc:0,discOpen:false});renderPay();return}

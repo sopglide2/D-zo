@@ -1,0 +1,2 @@
+-- 029: pos_pay_order p_tip DEFAULT NULL. NULL = 10% automático; 0 = sin servicio (cliente no paga); >0 = ese monto.
+-- Aplicada en producción vía MCP (servicio_opcional_por_cobro).
