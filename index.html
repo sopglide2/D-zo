@@ -896,7 +896,9 @@ const isAdmin=()=>!!ui.user&&ui.user.role==='admin';
 const uname=()=>ui.user?ui.user.name:'';
 // un mesero solo ve y toca sus mesas; las mesas de otro mesero quedan bloqueadas para él
 const isMes=()=>!!(ui.user&&ui.user.role==='mesero');
-const foreign=t=>!!(t&&isMes()&&t.items.length&&t.waiter&&t.waiter!==uname());
+const foreign=t=>!!(t&&isMes()&&!(ui.user&&ui.user.allT)&&t.items.length&&t.waiter&&t.waiter!==uname());
+// permiso especial: un mesero que puede pedir en las mesas de los demás
+async function loadFlags(){if(!LIVE||!ui.user||!ui.user.token)return;try{const f=await rpc('pos_my_flags',{p_token:ui.user.token});ui.user.allT=!!(f&&f.all_tables);render()}catch(e){}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const errMsg=e=>(e&&(e.message||e.error_description||e.details))||'Error de conexión';
 const onErr=(e,el)=>{if(el)el.textContent=errMsg(e);else toast(errMsg(e));if(/sesi[oó]n venci/i.test(errMsg(e)))setTimeout(()=>logout(),900)};
@@ -1063,7 +1065,7 @@ async function tryLogin(){
     let u;
     if(LIVE){const r=await rpc('pos_login',{p_user:user,p_pass:pass});const row=Array.isArray(r)?r[0]:r;if(!row||!row.token)throw new Error((row&&row.msg)||'Usuario o contraseña incorrectos');u=row}
     else{const x=(S.staff||STAFF_DEMO).find(y=>y.active&&y.username.toLowerCase()===user.toLowerCase()&&y.password===pass);if(!x)throw new Error('Usuario o contraseña incorrectos');u={...x,token:'demo-'+Date.now()}}
-    ui.user={id:u.id,name:u.name,role:u.role,username:u.username,token:u.token};storeUser(ui.user,remember);
+    ui.user={id:u.id,name:u.name,role:u.role,username:u.username,token:u.token};storeUser(ui.user,remember);loadFlags();
     const L=$('#login');
     if(!RM)L.animate([{opacity:1},{opacity:0,transform:'scale(1.03)'}],{duration:260}).onfinish=()=>{L.hidden=true};else L.hidden=true;
     if((!isCaja()&&(ui.view==='caja'||ui.view==='ajustes'||ui.view==='inventario'))||(!isAdmin()&&ui.view==='facturas')){ui.view='mesas';try{history.replaceState(null,'','#mesas')}catch(e){}}
@@ -2549,7 +2551,7 @@ async function boot(){
     }
   }
   if(!LIVE)WAITERS=(S.staff||[]).filter(x=>x.active&&x.role==='mesero').map(x=>x.name);
-  const su=readUser();if(su&&su.token){if(LIVE){try{const r=await rpc('pos_me',{p_token:su.token});const me=Array.isArray(r)?r[0]:r;if(me&&me.id)ui.user={...su,name:me.name,role:me.role}}catch(e){}}else if(String(su.token).startsWith('demo-'))ui.user=su}
+  const su=readUser();if(su&&su.token){if(LIVE){try{const r=await rpc('pos_me',{p_token:su.token});const me=Array.isArray(r)?r[0]:r;if(me&&me.id){ui.user={...su,name:me.name,role:me.role};loadFlags()}}catch(e){}}else if(String(su.token).startsWith('demo-'))ui.user=su}
   if(!ui.user){try{localStorage.removeItem('pos_user');sessionStorage.removeItem('pos_user')}catch(e){}}
   netState(LIVE);route();
   if(!ui.user)showLogin();else{$('#login').hidden=true}
