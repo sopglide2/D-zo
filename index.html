@@ -2253,7 +2253,7 @@ async function fxLoad(){const f=fxF(),a=fxStart(f.from),b=fxStart(fxAdd(f.to,1))
 const fxSt=x=>{const v=x.invoice||{};return v.cuf?'ok':v.estado==='ANULADA'?'anul':v.estado==='ERROR'?'err':v.estado==='ANULANDO'||v.estado==='ENVIANDO'?'wait':'none'};
 function vFact(){const f=fxF(),all=ui.fxRows,qq=(f.q||'').trim().toLowerCase();
   if(!all)return`<div class="cj-head"><div><h2>Facturas</h2><span>Cargando…</span></div></div>`;
-  const rows=all.filter(x=>(f.st==='all'||fxSt(x)===f.st||(f.st==='anul'&&(x.invoice?.anuladas||[]).length))&&(!qq||[x.table,x.invoice?.numero,x.cust?.name,x.cust?.nit,x.waiter].some(v=>String(v??'').toLowerCase().includes(qq))));
+  const rows=all.filter(x=>(f.st==='all'||fxSt(x)===f.st||(f.st==='anul'&&(x.invoice?.anuladas||[]).length))&&(!qq||[x.table,x.invoice?.numero,x.cust?.name,x.cust?.nit,x.waiter,...(x.invoice?.anuladas||[]).map(a=>a.numero)].some(v=>String(v??'').toLowerCase().includes(qq))));
   const em=all.filter(x=>fxSt(x)==='ok'),nAn=all.reduce((a,x)=>a+(x.invoice?.anuladas||[]).length,0),sin=all.filter(x=>['err','none','anul'].includes(fxSt(x))).length;
   const tF=em.reduce((a,x)=>a+(+x.invoice.total||+x.total),0),tC=all.reduce((a,x)=>a+x.total,0),t=fxDay();
   const quick=[['Hoy',t,t],['Ayer',fxAdd(t,-1),fxAdd(t,-1)],['7 días',fxAdd(t,-6),t],['30 días',fxAdd(t,-29),t]];
