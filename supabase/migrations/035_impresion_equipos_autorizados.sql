@@ -1,0 +1,3 @@
+-- 035: pos_bridges (lista blanca de equipos de impresión y sus áreas) + pos_bridge_unknown (intentos de equipos no autorizados).
+-- pos_claim_job y pos_bridge_ping solo aceptan equipos autorizados y solo para sus áreas.
+-- Autorizados: 'Laptop caja (Surface)' -> caja, cocina · 'Laptop barra (cocteles)' -> barra. Aplicada vía MCP.
