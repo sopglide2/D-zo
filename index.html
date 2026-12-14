@@ -1055,6 +1055,47 @@ html.pyx-lock #ov{background:#211b17}
 @media (prefers-reduced-motion:reduce){.pyx-inv *{animation:none!important;transition:none!important}}
 @media(max-width:760px){.pyx-inv{gap:14px;padding:12px 14px}.pyx-ring{width:54px;height:54px}.pyx-invt b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.pyx-scan{animation:none;top:48%}}
+/* ===== Envío de comanda: el ticket se imprime y vuela a cocina / barra ===== */
+#cmx{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;color:#f4eee6;font-family:Inter,sans-serif;background:radial-gradient(120% 80% at 50% -10%,#3b322b 0%,#211b17 62%);touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+#cmx::before{content:"";position:absolute;inset:-20%;background:radial-gradient(40% 30% at 50% 78%,rgba(107,43,255,.0),transparent 70%);transition:background .5s;pointer-events:none}
+#cmx.ok::before{background:radial-gradient(40% 30% at 50% 78%,rgba(107,43,255,.28),transparent 70%)}
+.cmx-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,3vh,26px);width:min(600px,94vw);max-height:100%;padding:max(14px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));box-sizing:border-box}
+.cmx-h{text-align:center;position:relative;height:clamp(56px,11vh,92px);width:100%}
+.cmx-h small{display:block;font:600 clamp(11px,1.6vh,13px)/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#b6a99b}
+.cmx-h b{position:absolute;left:0;right:0;top:clamp(18px,3vh,24px);font:600 min(50px,6.2vh,7.4vw)/1.05 Outfit,Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.cmx-h b.b2{opacity:0}
+.cmx-row{display:flex;justify-content:center;gap:clamp(14px,4vw,40px);width:100%}
+.cmx-col{display:flex;flex-direction:column;align-items:center;width:min(290px,43vw);min-width:0}
+.cmx-row.one .cmx-col{width:min(290px,72vw)}
+.cmx-slot{width:calc(100% + 16px);height:12px;border-radius:7px;background:linear-gradient(#0f0c0a,#2c2521);box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08);position:relative;z-index:2}
+.cmx-slot::after{content:"";position:absolute;right:10px;top:4px;width:4px;height:4px;border-radius:50%;background:#5cc489;box-shadow:0 0 8px #5cc489}
+.cmx-clip{width:100%;overflow:hidden;margin-top:-5px;position:relative;z-index:1;will-change:transform}
+.cmx-tk{background:#fbf8f2;color:#2a2622;padding:16px 14px 20px;font:500 clamp(11px,1.9vh,15px)/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:translateY(-101%);
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+.cmx-tk .xst{font-weight:700;letter-spacing:.2em;text-align:center;font-size:.92em}
+.cmx-tk .xms{font:700 clamp(22px,4.4vh,32px)/1.1 Outfit,Inter,sans-serif;text-align:center;margin:4px 0 2px;letter-spacing:-.01em}
+.cmx-tk .xhr{border-top:1.5px dashed #b6aa9c;margin:8px 0}
+.cmx-tk .xmt{text-align:center;color:#6b635a;font-size:.9em}
+.cmx-tk .xit{display:grid;grid-template-columns:2.2em 1fr;gap:2px;padding:2px 0}
+.cmx-tk .xit b{font-weight:700}
+.cmx-tk .xit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmx-tk .xit em{display:block;font-style:normal;color:#6b635a;font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmx-tk .xmas{color:#6b635a;text-align:center;font-size:.9em;padding-top:2px}
+.cmx-st{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:auto;padding-top:clamp(14px,4.5vh,44px)}
+.cmx-dot{position:relative;width:clamp(58px,10vh,78px);height:clamp(58px,10vh,78px);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:background .35s,border-color .35s}
+.cmx-dot svg{width:44%;height:44%;fill:none;stroke:#f4eee6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmx-dot .ic,.cmx-dot .ck{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.cmx-dot .ic svg path{fill:#f4eee6;stroke:none}
+.cmx-dot .ck{opacity:0;transform:scale(.4)}
+.cmx-dot .ck svg{stroke-width:2.6}
+.cmx-dot .rg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg)}
+.cmx-dot .rg circle{fill:none;stroke:#8f63ff;stroke-width:2.5;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.cmx-st.done .cmx-dot{background:#6b2bff;border-color:#8f63ff}
+.cmx-st.done .ic{opacity:0;transform:scale(.4)}
+.cmx-st.done .ck{opacity:1;transform:none}
+.cmx-st span{font:600 clamp(12px,1.9vh,14px)/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b6a99b;transition:color .3s}
+.cmx-st.done span{color:#f4eee6}
+@media (max-height:520px){.cmx-tk .xit:nth-of-type(n+5){display:none}.cmx-tk{padding:10px 12px 14px}}
 </style>
 </head>
 <body>
@@ -1742,6 +1783,48 @@ ${all.length?`<div class="hstat"><span>Por cobrar</span><b>${bs(tot)}</b></div>`
   ${all.length?`<div class="chips pf">${[['todos','Todos',all.length],['enviar','Por enviar',npend],['cuenta','Cuenta pedida',nbill]].map(([k,l,n])=>`<button class="chip ${f===k?'on':''}" data-act="pf" data-v="${k}">${l} <span class="cn">${n}</span></button>`).join('')}</div>
   <div class="ogrid">${list.map(card).join('')||'<p class="empty">No hay pedidos con este filtro.</p>'}</div>`
   :`<div class="panel empty oempty"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 3.5h5v2h-5zM8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><h3>Sin pedidos por ahora</h3><p>Cuando abras una mesa y agregues productos, su pedido aparecerá aquí.</p><button class="btn sec" data-act="go" data-v="mesas">Ir al plano de mesas</button></div>`}`;
+}
+/* ===== Envío de comanda: el ticket se imprime y vuela a cocina / barra (tocar = saltar) ===== */
+const CMX_IC={c:'<span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c.6 3 5 5.3 5 10.2A5 5 0 0 1 7 13.4c0-2.4 1.4-3.9 2.5-4.9.2 1.6.9 2.6 2 3.1.6-2.9-.1-5.8.5-8.6z"/></svg></span>',
+  b:'<span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16l-7 8.4V19h3.5v2h-9v-2H11v-6.6z"/></svg></span>'};
+function cmxPend(t){const g={c:[],b:[]};t.items.filter(i=>!i.sent).forEach(i=>{const m=M[i.mid];if(!m)return;const L=g[m.st==='c'?'c':'b'],o=L.find(x=>x.n===m.n&&x.note===(i.note||''));o?o.q+=i.q:L.push({n:m.n,q:i.q,note:i.note||''})});
+  return['c','b'].filter(k=>g[k].length).map(k=>({st:k,items:g[k]}))}
+function cmxNoise(len,f0,f1,vol,type){if(!pyAC)return;try{const t=pyAC.currentTime+.02,n=Math.ceil(pyAC.sampleRate*len),b=pyAC.createBuffer(1,n,pyAC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=pyAC.createBufferSource(),f=pyAC.createBiquadFilter(),g=pyAC.createGain();s.buffer=b;f.type=type||'bandpass';f.Q.value=type==='lowpass'?.7:6;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+len*.25);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(pyAC.destination);s.start(t);s.stop(t+len+.05)}catch(e){}}
+function cmxShow(t,groups){if(!groups.length)return;$('#cmx')?.remove();
+  const tk=g=>{const max=5,its=g.items.slice(0,max),more=g.items.slice(max).reduce((a,i)=>a+i.q,0);
+    return`<div class="cmx-tk"><div class="xst">${g.st==='c'?'COCINA':'BARRA'}</div><div class="xms">MESA ${esc(t.id)}</div><div class="xmt">${new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})} · ${esc(t.waiter||'')}</div><div class="xhr"></div>${its.map(i=>`<div class="xit"><b>${i.q}×</b><span>${esc(i.n)}${i.note?`<em>» ${esc(i.note)}</em>`:''}</span></div>`).join('')}${more?`<div class="xmas">+${more} más</div>`:''}</div>`};
+  const dest=groups.map(g=>g.st==='c'?'cocina':'barra').join(' y ');
+  const el=document.createElement('div');el.id='cmx';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  el.innerHTML=`<div class="cmx-in"><div class="cmx-h"><small>Mesa ${esc(t.id)}</small><b class="b1">Enviando…</b><b class="b2">Enviado a ${dest}</b></div>
+  <div class="cmx-row ${groups.length===1?'one':''}">${groups.map(g=>`<div class="cmx-col"><div class="cmx-slot"></div><div class="cmx-clip">${tk(g)}</div>
+  <div class="cmx-st"><div class="cmx-dot"><svg class="rg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/></svg>${CMX_IC[g.st]}<span class="ck"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div><span>${g.st==='c'?'Cocina':'Barra'}</span></div></div>`).join('')}</div></div>`;
+  document.body.appendChild(el);
+  let gone=false,timers=[];const at=(ms,f)=>timers.push(setTimeout(f,ms));
+  const close=()=>{if(gone)return;gone=true;timers.forEach(clearTimeout);const a=el.animate([{opacity:1},{opacity:0}],{duration:RM?150:320,easing:'ease',fill:'forwards'});a.onfinish=()=>el.remove()};
+  el.addEventListener('click',close);
+  const cols=[...el.querySelectorAll('.cmx-col')],b1=el.querySelector('.b1'),b2=el.querySelector('.b2');
+  const done=()=>{el.classList.add('ok');b1.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],{duration:260,easing:EASE,fill:'forwards'});
+    b2.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:80,easing:EASE,fill:'forwards'})};
+  if(RM){cols.forEach(c=>{c.querySelector('.cmx-tk').style.transform='none';c.querySelector('.cmx-st').classList.add('done')});b1.style.opacity=0;b2.style.opacity=1;el.classList.add('ok');at(1600,close);return}
+  el.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease'});
+  // 1) se imprime: el papel sale de la ranura a tirones, como una térmica
+  cols.forEach((c,i)=>{const p=c.querySelector('.cmx-tk');at(180+i*140,()=>{cmxNoise(.6,2400,1800,.05);
+    p.animate([{transform:'translateY(-101%)'},{transform:'translateY(-70%)',offset:.22},{transform:'translateY(-64%)',offset:.3},{transform:'translateY(-30%)',offset:.55},{transform:'translateY(-25%)',offset:.62},{transform:'translateY(0)'}],{duration:720,easing:'linear',fill:'forwards'})})});
+  // 2) vuela a su estación: pequeño impulso hacia arriba y cae dentro del círculo
+  const fly=1180+(cols.length-1)*140;
+  at(fly,()=>{cmxNoise(.55,500,3200,.09,'lowpass');
+    cols.forEach((c,i)=>{const clip=c.querySelector('.cmx-clip'),dot=c.querySelector('.cmx-dot'),a=clip.getBoundingClientRect(),d=dot.getBoundingClientRect();
+      const dx=d.left+d.width/2-(a.left+a.width/2),dy=d.top+d.height/2-(a.top+a.height/2),rot=cols.length>1?(i?7:-7):5;
+      c.querySelector('.cmx-slot').animate([{opacity:1},{opacity:0}],{duration:300,delay:120,fill:'forwards'});
+      clip.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.04}px,-18px) scale(1.03) rotate(${-rot/3}deg)`,opacity:1,offset:.25},{transform:`translate(${dx*.9}px,${dy*.88}px) scale(.2) rotate(${rot}deg)`,opacity:.85,offset:.85},{transform:`translate(${dx}px,${dy}px) scale(.06) rotate(${rot}deg)`,opacity:0}],{duration:560,delay:i*70,easing:'cubic-bezier(.5,0,.75,.2)',fill:'forwards'});
+      // 3) llega: el círculo se hunde, el anillo se cierra y aparece el check
+      at(560+i*70,()=>{const st=c.querySelector('.cmx-st');dot.animate([{transform:'scale(1)'},{transform:'scale(.86)',offset:.25},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});
+        dot.querySelector('.rg circle').animate([{strokeDashoffset:100,opacity:1},{strokeDashoffset:0,opacity:1}],{duration:460,easing:EASE,fill:'forwards'});
+        at(180,()=>st.classList.add('done'))})});
+    at(560+(cols.length-1)*70+200,()=>{done();pyChime()})});
+  at(fly+2300,close);
 }
 function sendOrder(t){
   const nw=t.items.filter(i=>!i.sent),st=[];if(!nw.length)return;
@@ -2695,7 +2778,7 @@ document.addEventListener('click',e=>{
   if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
   if(a==='pedlist'){setSheet(false);ui.table=null;render();slideIn(-1);return}
   if(a==='pf'){ui.pf=b.dataset.v;render();stagger('.oc2',0,14,40);return}
-  if(a==='qsend'){const tt=T(b.dataset.id);if(tt){DB.send(tt);render()}return}
+  if(a==='qsend'){const tt=T(b.dataset.id);if(tt){const g=cmxPend(tt);DB.send(tt);render();cmxShow(tt,g)}return}
   if(a==='qbill'){const tt=T(b.dataset.id);if(tt){DB.bill(tt);render()}return}
   if(a==='qpay'&&isCaja()){ui.table=b.dataset.id;ui.q='';ui.payFrom='list';openPay();return}
   if(a==='go'){go(b.dataset.v);return}
@@ -2740,7 +2823,7 @@ document.addEventListener('click',e=>{
   if((a==='ntok'||a==='ntdel')&&ui.nt&&t){const c=ui.nt,l=t.items[c.ix];if(l&&l.mid===c.mid&&!l.sent){const v=a==='ntdel'?'':ntValue();DB.noteN(t,c.ix,a==='ntdel'?l.q:c.n,v);toast(v?`${M[c.mid].n}: ${v}`:'Nota quitada')}ui.nt=null;closeSmall();render();return}
   if(a==='note'&&t){openNote(t,+b.dataset.i);return}
   if(a==='note_old'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
-  if(a==='send'&&t){DB.send(t);render();return}
+  if(a==='send'&&t){const g=cmxPend(t);DB.send(t);render();cmxShow(t,g);return}
   if(a==='bill'&&t){if(!t.bill){openPlan(t);return}DB.bill(t);render();return}
   if(a==='planm'&&ui.plan){const k=b.dataset.k;if(ui.plan[k]&&ui.plan[k].m===b.dataset.v)delete ui.plan[k];else ui.plan[k]={m:b.dataset.v};planRefresh(k);return}
   if(a==='planrest'&&ui.plan){const k=b.dataset.k,f=b.dataset.f,v=ui.plan[k];if(!v)return;v.split=v.split||{};const others=r2(MIXK.filter(x=>x!==f).reduce((a,x)=>a+(+v.split[x]||0),0));const val=Math.max(r2(ui.planTot[k]-others),0);if(val)v.split[f]=val;else delete v.split[f];planRefresh(k);return}
