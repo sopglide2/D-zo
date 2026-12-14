@@ -831,7 +831,7 @@ main{max-width:1680px}
   --bill10:#3c7cc0;--bill20:#de7a2e;--bill50:#8c50b8;--bill100:#c6423e;--bill200:#8c5c36;
   background:radial-gradient(120% 90% at 50% 0%,var(--st0),var(--st1) 70%);color:var(--tx);padding:0;overflow:hidden;box-shadow:none}
 .pyx-root{position:absolute;inset:0;overflow:hidden}
-.pyx-pane{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+.pyx-pane{position:absolute;inset:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pyx-lbl{font-size:14px;color:var(--tm);font-weight:500}
 .pyx .pyx-top{display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,32px);flex:none}
 .pyx-ib{width:48px;height:48px;border-radius:50%;border:1px solid var(--hl);background:var(--gl);color:var(--tx);display:grid;place-items:center;transition:background-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}
@@ -870,6 +870,7 @@ main{max-width:1680px}
 @media(hover:hover){.pyx-mt:hover{border-color:rgba(255,255,255,.22);transform:translateY(-3px)}.pyx-mt:hover::before{opacity:.32}.pyx-ib:hover,.pyx-pill:hover{background:rgba(255,255,255,.12)}}
 /* etapa 2 */
 .pyx-xw{flex:1 0 auto;display:flex;flex-direction:column}
+.pyx-x>*,.pyx-l>*{min-width:0}
 .pyx-x{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:clamp(16px,3vw,40px);padding:8px clamp(16px,3vw,32px) 12px;align-items:center}
 .pyx-l{display:grid;gap:18px;align-content:center;min-width:0}
 .pyx-r{display:grid;gap:10px}
@@ -923,22 +924,24 @@ main{max-width:1680px}
 .pyx-rest{border:0;border-left:1px solid var(--hl);background:none;color:var(--tm);font-weight:700;padding:0 16px;min-width:76px}
 .pyx-mcard{display:grid;gap:8px}.pyx-mcard .pyx-card{width:min(100%,340px)}.pyx-mcard .pyx-cd i{font-size:20px}.pyx-mcard .pyx-cnum{gap:6px}.pyx-mcard .pyx-cnum>span{font-size:13px}
 /* pie: factura y cobrar */
-.pyx-foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fac go" "err go";align-items:center;gap:4px 20px;padding:14px clamp(16px,3vw,32px) calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--hl);background:rgba(30,24,20,.9);backdrop-filter:blur(10px);position:sticky;bottom:0;z-index:2}
-.pyx-fac{grid-area:fac;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
-.pyx-foot .err{grid-area:err;margin:0;color:#ffb391}.pyx-foot .err:empty{display:none}
+.pyx-foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px clamp(16px,3vw,32px) calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--hl);background:rgba(30,24,20,.9);backdrop-filter:blur(10px);position:sticky;bottom:0;z-index:2}
+.pyx-fac{flex:1 1 300px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.pyx-foot .err{order:3;flex:1 1 100%;margin:0;color:#ffb391}.pyx-foot .err:empty{display:none}
 .pyx-seg{display:inline-grid;grid-auto-flow:column;padding:4px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--hl)}
 .pyx-seg button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--tm);font-weight:600;transition:background-color .2s,color .2s,transform .16s}
 .pyx-seg button.on{background:var(--tx);color:var(--st1)}
+.pyx-snb{order:9;min-height:48px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--mut);font-weight:600}
+.pyx-fs.need{border:1.5px solid #e0a826;color:#f5c862;background:rgba(224,168,38,.12)}
 .pyx-fs{min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed rgba(255,255,255,.3);background:none;color:var(--tx);font-weight:600;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pyx-go{grid-area:go;position:relative;display:inline-flex;align-items:center;gap:18px;min-height:72px;min-width:min(100%,360px);padding:0 12px 0 26px;border:0;border-radius:22px;background:linear-gradient(180deg,#7b42ff,#6123f0);color:#fff;font-weight:600;font-size:18px;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 36px -16px rgba(107,43,255,.9);overflow:hidden;transition:transform .16s cubic-bezier(.23,1,.32,1),filter .2s}
+.pyx-go{position:relative;display:flex;align-items:center;gap:14px;flex:0 1 380px;width:380px;max-width:100%;min-width:0;min-height:72px;padding:0 12px 0 24px;border:0;border-radius:22px;background:linear-gradient(180deg,#7b42ff,#6123f0);color:#fff;font-weight:600;font-size:18px;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 36px -16px rgba(107,43,255,.9);overflow:hidden;transition:transform .16s cubic-bezier(.23,1,.32,1),filter .2s}
 .pyx-go>span{margin-right:auto}
-.pyx-go b{font:700 26px Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pyx-arw{width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;transition:transform .25s cubic-bezier(.23,1,.32,1)}
+.pyx-go b{flex:none;font:700 clamp(20px,2.4vw,26px) Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pyx-arw{flex:none;width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;transition:transform .25s cubic-bezier(.23,1,.32,1)}
 .pyx-arw svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pyx-go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);pointer-events:none}
 @media(hover:hover){.pyx-go:hover{filter:brightness(1.07)}.pyx-go:hover .pyx-arw{transform:translateX(4px)}.pyx-go:hover::after{transform:translateX(100%);transition:transform .7s ease}}
 .pyx-go[disabled]{filter:saturate(.3) brightness(.8)}
-.pyx-go.pyx-sm{min-height:48px;min-width:0;padding:0 22px;border-radius:14px;font-size:16px;grid-area:auto}.pyx-go.pyx-sm span{margin:0}
+.pyx-go.pyx-sm{flex:none;width:auto;min-height:48px;padding:0 22px;border-radius:14px;font-size:16px}.pyx-go.pyx-sm span{margin:0}
 /* hojas (factura y cuenta): claras, sobre el escenario oscuro */
 .pyx-scrim{position:absolute;inset:0;background:rgba(10,8,6,.55);backdrop-filter:blur(3px);z-index:3}
 .pyx-sheet{position:absolute;left:0;right:0;bottom:0;width:min(100%,620px);margin:0 auto;z-index:4;color:var(--ink);background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.4);max-height:88%;overflow:auto}
@@ -966,7 +969,7 @@ main{max-width:1680px}
 .pyx-dact{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;width:100%;margin-top:22px}
 .pyx-b2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:0 20px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-weight:600;transition:transform .16s}
 .pyx-b2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
-.pyx-go.pyx-ok{grid-area:auto;min-width:0;min-height:64px;justify-content:center;padding:0 24px;background:#fff;color:#3c1296;box-shadow:0 18px 36px -18px rgba(0,0,0,.6)}.pyx-ok span{margin:0;font-size:19px;font-weight:700}
+.pyx-go.pyx-ok{width:auto;flex:none;min-height:64px;justify-content:center;padding:0 24px;background:#fff;color:#3c1296;box-shadow:0 18px 36px -18px rgba(0,0,0,.6)}.pyx-ok span{margin:0;font-size:19px;font-weight:700}
 .pyx-rc{width:min(100%,420px);margin:18px auto 0}.pyx-rc .rcpt{margin:0}
 @media(max-width:900px) and (min-width:761px){.pyx-x{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:760px){
@@ -980,8 +983,8 @@ main{max-width:1680px}
   .pyx-kp{gap:8px}.pyx-kp button{height:54px;font-size:24px;border-radius:14px}.pyx-clr{display:none}
   .pyx-qrf{width:180px;border-radius:24px}.pyx-qrbox{justify-self:center}.pyx-qrt{justify-items:center;text-align:center;justify-self:center}
   .pyx-lt{min-height:60px;grid-template-columns:38px minmax(0,1fr) auto;gap:10px}.pyx-lt .pyx-ic{width:38px;height:38px}
-  .pyx-foot{grid-template-columns:minmax(0,1fr);grid-template-areas:"fac" "err" "go";gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
-  .pyx-go{min-width:0;width:100%;min-height:64px}.pyx-arw{width:44px;height:44px}
+  .pyx-foot{gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .pyx-go{flex:1 1 100%;width:100%;min-height:64px}.pyx-arw{width:44px;height:44px}
   .pyx-fac{gap:8px}.pyx-fac>.pyx-lbl{display:none}.pyx-seg button{padding:0 12px}
   .pyx-dact{grid-template-columns:1fr 1fr}.pyx-dact .pyx-ok{grid-column:1/-1}
   .pyx-sheet{border-radius:22px 22px 0 0}.pyx-sheet .pyx-go.pyx-sm{width:auto;min-height:48px}
@@ -2294,9 +2297,9 @@ function pyMix(p,c){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=
     <div class="pyx-lanes">${MIXK.map(k=>`<div class="pyx-lane ${p.kf===k?'on':''}" style="--c:${MIXC[k]}"><button class="pyx-lt" data-act="pkf" data-v="${k}"><span class="pyx-ic">${PICON[k]}</span><span>${METHODS[k]}</span><b id="mx-${k}">${v[k]?bs(v[k]):'—'}</b></button><button class="pyx-rest" data-act="mxrest" data-k="${k}">Resto</button></div>`).join('')}</div>
     ${v.tarjeta>0?`<div class="pyx-mcard"><span class="pyx-lbl">Voucher de tarjeta</span>${pyCardFace(p)}</div>`:''}
   </div><div class="pyx-r">${pyKeys()}</div></div>`}
-function pyFacSum(p){if(p.sn)return'Sin datos';const n=(p.nit||'').trim();return n?`${p.dt===5?'NIT':'CI'} ${esc(n)}${p.name?' · '+esc(p.name):''}`:(p.dt===5?'NIT':'CI')+' · completar'}
+function pyFacSum(p){if(p.sn)return'Sin datos';const n=(p.nit||'').trim();return n?`${p.dt===5?'NIT':'CI'} ${esc(n)}${p.name?' · '+esc(p.name):''}`:'Falta '+(p.dt===5?'NIT':'CI')}
 function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
-  return`<footer class="pyx-foot"><div class="pyx-fac"><span class="pyx-lbl">Factura</span><div class="pyx-seg" role="radiogroup" aria-label="Factura">${[['sn','Sin datos'],['1','CI'],['5','NIT']].map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div>${p.sn?'':`<button class="pyx-fs" data-act="pfacopen">${pyFacSum(p)}</button>`}</div>
+  return`<footer class="pyx-foot"><div class="pyx-fac"><span class="pyx-lbl">Factura</span><div class="pyx-seg" role="radiogroup" aria-label="Factura">${[['sn','Sin datos'],['1','CI'],['5','NIT']].map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div>${p.sn?'':`<button class="pyx-fs ${(p.nit||'').trim()?'':'need'}" data-act="pfacopen">${pyFacSum(p)}</button>`}</div>
     <p class="err" id="perr" aria-live="polite"></p>
     <button class="pyx-go" data-act="pconfirm">${payGoLabel(p,c)}<i class="pyx-arw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></footer>`}
 function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
@@ -2373,10 +2376,11 @@ function pyFacSheet(){const p=ui.pay,sh=$('#pysheet'),sc=$('.pyx-scrim');
   <div class="frow"><label>${p.dt===5?'NIT':'CI'}<input id="fnit" class="xl" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 6805783"></label><label class="sm">Compl.<input id="fcomp" class="xl" autocomplete="off" value="${esc(p.comp)}" placeholder="1A"></label></div>
   <div class="cfound ${p.found?'cf-ok':''}" id="cfound" aria-live="polite">${custMsg(p)}</div>
   <label>Nombre o razón social<input id="fname" class="xl" autocomplete="off" value="${esc(p.name)}" placeholder="Ej. Salinas"></label>
+  <button class="pyx-snb" data-act="pfac" data-v="sn">El cliente no pide factura · Sin datos</button>
   <label>Correo (opcional)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label></div>`;
   pySheetOpen(sh,sc);setTimeout(()=>$('#fnit')?.focus(),RM?0:260)}
 function pySheetOpen(sh,sc){sh.hidden=false;sc.hidden=false;if(!RM){sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});sc.animate([{opacity:0},{opacity:1}],{duration:300})}}
-function pySheetClose(){const sh=$('#pysheet'),sc=$('.pyx-scrim');if(!sh||sh.hidden)return;const fin=()=>{sh.hidden=true;sc.hidden=true;sh.innerHTML='';const p=ui.pay;if(p&&p.stage==='x'){const fs=$('.pyx-fs');if(fs)fs.innerHTML=pyFacSum(p)}};
+function pySheetClose(){const sh=$('#pysheet'),sc=$('.pyx-scrim');if(!sh||sh.hidden)return;const fin=()=>{try{document.activeElement&&document.activeElement.blur()}catch(e){}sh.hidden=true;sc.hidden=true;sh.innerHTML='';const p=ui.pay;if(p&&p.stage==='x'){const fs=$('.pyx-fs');if(fs){fs.innerHTML=pyFacSum(p);fs.classList.toggle('need',!(p.nit||'').trim())}}};
   if(RM){fin();return}sh.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{fin();sh.getAnimations().forEach(a=>a.cancel())};sc.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).onfinish=()=>sc.getAnimations().forEach(a=>a.cancel())}
 /* hoja de cuenta: productos, servicio y descuento */
 function pyCtaTot(c){return`<div><span>Subtotal</span><b>${bs(c.sub)}</b></div>${c.d?`<div><span>Descuento</span><b class="neg">−${bs(c.d)}</b></div>`:''}${c.svc?`<div><span>Servicio 10%</span><b>${bs(c.svc)}</b></div>`:''}<div class="g"><span>Total</span><b>${bs(c.tot)}</b></div>`}
@@ -2404,7 +2408,7 @@ function seatCards(t,p){const all=p.seat==null;
     ${pl.length?`<div class="pc-p">${pl.map(([a,b])=>`<span>${esc(a.trim())} <b>${esc(b)}</b></span>`).join('')}</div>`:''}</button>`}).join('');
   return`<h3>Cuenta dividida <span>${seatGroups(t).length} por cobrar</span></h3><div class="pcards">${cards}</div><button class="pall ${all?'on':''}" data-act="pseat" data-v="all">${all?'Cobrando toda la mesa junta':'Cobrar toda la mesa junta'} · ${bs(r2(tTotal(t)*(1+SVC)))}</button>`}
 function payPre(t,seat){const v=planOf(t,planKey(seat))||{};return{method:v.m||null,recv:v.m==='efectivo'&&v.recv!=null?String(v.recv):'',split:{efectivo:'',qr:'',tarjeta:'',...(v.m==='mixto'?Object.fromEntries(Object.entries(v.split||{}).map(([a,b])=>[a,String(b)])):{})}}}
-function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,stage:'m',intro:true,kf:null,ca:'',cb:'',disc:0,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:true,dt:1};const ov=$('#ov'),m=$('#modal');ov.classList.add('full');ov.hidden=false;m.innerHTML='';renderPay();
+function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,stage:'m',intro:true,kf:null,ca:'',cb:'',disc:0,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:false,dt:5};const ov=$('#ov'),m=$('#modal');ov.classList.add('full');ov.hidden=false;m.innerHTML='';renderPay();
   if(!RM)m.animate([{opacity:0,transform:'scale(1.02)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE})}
 function closePay(){
   const done=ui.pay&&ui.pay.step===3,fromList=ui.payFrom==='list';ui.pay=null;ui.payFrom=null;const ov=$('#ov'),m=$('#modal');
@@ -2693,7 +2697,7 @@ document.addEventListener('click',e=>{
   if(a==='pdone'){const t=T(ui.table);if(t&&t.items.length&&ui.pay&&ui.pay.sale&&ui.pay.sale.seat!=null){openPay();toast('Siguiente persona');return}closePay();return}
   if(a==='mxrest'&&ui.pay){const k=b.dataset.k,c=payCalc(),v=mixVals(),others=r2(MIXK.filter(x=>x!==k).reduce((a,x)=>a+v[x],0)),val=Math.max(r2(c.tot-others),0);ui.pay.split[k]=val?String(val):'';ui.pay.kf=k;$$('.pyx-lane').forEach(x=>x.classList.toggle('on',x.querySelector('[data-v]')?.dataset.v===k));updMix();bump($('#mx-'+k));$('#perr').textContent='';return}
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;$$('.pyq button').forEach(x=>x.classList.toggle('on',x===b));updChange();$('#perr').textContent='';return}
-  if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;const c=payCalc(),ft=$('.pyx-foot');if(ft){const tmp=document.createElement('div');tmp.innerHTML=pyFoot(p,c);ft.replaceWith(tmp.firstElementChild)}if(v!=='sn')pyFacSheet();return}
+  if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;const c=payCalc(),ft=$('.pyx-foot');if(ft){const tmp=document.createElement('div');tmp.innerHTML=pyFoot(p,c);ft.replaceWith(tmp.firstElementChild)}if(v!=='sn')pyFacSheet();else pySheetClose();return}
   if(a==='pclose'){closePay();return}
   if(a==='pconfirm'&&ui.pay){const p=ui.pay,c=payCalc(),err=$('#perr');
     if(!p.sn&&(!/^\d{4,15}$/.test((p.nit||'').trim())||!(p.name||'').trim())){pyFacSheet();return}
