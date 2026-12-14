@@ -1026,44 +1026,34 @@ html.pyx-lock #ov{background:#211b17}
 .pyx-ps i{width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center;color:#fff}.pyx-ps i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
 @media(max-width:760px){.pyx-nit{padding:14px 16px}.pyx-caret{right:16px;bottom:16px;height:28px}.pyx-fseg button{min-height:48px;font-size:15px}.pyx-frow{grid-template-columns:minmax(0,1fr) 6em}}
 @media (prefers-reduced-motion:reduce){.pyx-caret{animation:none}}
-/* factura generándose */
-.pyx-inv{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;width:100%;margin-top:12px;padding:14px 20px 14px 16px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);text-align:left;transition:background-color .4s,border-color .4s}
-.pyx-inv[data-st=ok]{background:rgba(255,255,255,.16);border-color:rgba(165,236,191,.6)}
+/* factura generándose: anillo que gira y se cierra en un check */
+.pyx-inv{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;width:100%;margin-top:12px;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);text-align:left;transition:background-color .5s,border-color .5s}
+.pyx-inv[data-st=ok]{background:rgba(255,255,255,.15);border-color:rgba(165,236,191,.55)}
 .pyx-inv[data-st=bad]{background:rgba(255,120,90,.16);border-color:rgba(255,171,140,.7)}
-.pyx-prn{position:relative;width:118px;height:140px}
-.pyx-slot{position:absolute;left:0;right:0;top:0;height:16px;border-radius:8px;background:linear-gradient(#2a1a5e,#160c38);box-shadow:0 2px 0 rgba(255,255,255,.18) inset,0 6px 14px rgba(0,0,0,.35);z-index:2}
-.pyx-slot::after{content:"";position:absolute;left:12px;right:12px;top:7px;height:3px;border-radius:2px;background:#a5ecbf;opacity:.25}
-.pyx-inv[data-st=wait] .pyx-slot::after{animation:pyled 1s ease-in-out infinite}
-.pyx-inv[data-st=bad] .pyx-slot::after{background:#ffab8c;opacity:.9}
-.pyx-inv[data-st=ok] .pyx-slot::after{opacity:.9}
-@keyframes pyled{50%{opacity:1;box-shadow:0 0 10px 2px rgba(165,236,191,.7)}}
-.pyx-ppw{position:absolute;left:8px;right:8px;top:8px;bottom:0;overflow:hidden}
-.pyx-pp{position:relative;height:100%;padding:12px 8px 8px;border-radius:0 0 6px 6px;background:#fff;color:#1d1915;box-shadow:0 10px 20px -8px rgba(0,0,0,.5);display:grid;align-content:start;gap:5px;
-  background-image:radial-gradient(circle at 4px 100%,transparent 3px,#fff 3.5px);background-size:8px 100%}
-.pyx-inv[data-st=wait] .pyx-pp{animation:pyfeed 2.6s cubic-bezier(.45,0,.2,1) infinite}
-.pyx-inv[data-st=ok] .pyx-pp,.pyx-inv[data-st=bad] .pyx-pp{animation:pyout .7s cubic-bezier(.23,1,.32,1) both}
-@keyframes pyfeed{0%{transform:translateY(-100%)}55%{transform:translateY(0)}85%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
-@keyframes pyout{from{transform:translateY(-35%)}to{transform:none}}
-.pyx-pph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed #c9c2b8;padding-bottom:4px;margin-bottom:2px}
-.pyx-pph b{font:700 11px "Cormorant Garamond",serif;letter-spacing:.12em}.pyx-pph span{font:700 7px Inter,sans-serif;letter-spacing:.08em;color:#6b2bff}
-.pyx-pl{display:block;height:4px;border-radius:2px;background:#e6e0d6;transform-origin:left;width:calc(100% - var(--i) * 7%)}
-.pyx-pl:nth-of-type(2n){width:60%}
-.pyx-inv[data-st=wait] .pyx-pl{animation:pyline 2.6s ease-out infinite;animation-delay:calc(var(--i) * .16s)}
-@keyframes pyline{0%,20%{transform:scaleX(0)}45%,100%{transform:scaleX(1)}}
-.pyx-pq{width:28px;height:28px;margin-top:3px;justify-self:end;border-radius:3px;background:conic-gradient(#1d1915 0 25%,#fff 0 50%,#1d1915 0 75%,#fff 0) 0 0/8px 8px;opacity:.75}
-.pyx-inv[data-st=wait] .pyx-pq{opacity:.15}
-.pyx-stamp{position:absolute;left:50%;top:56%;padding:4px 9px;border:3px solid #2f9e5b;border-radius:7px;color:#2f9e5b;font:800 16px Outfit,sans-serif;letter-spacing:.08em;background:rgba(255,255,255,.75);transform:translate(-50%,-50%) rotate(-12deg) scale(2.4);opacity:0}
-.pyx-inv[data-st=ok] .pyx-stamp{animation:pystamp .42s cubic-bezier(.2,1.6,.4,1) .35s forwards}
-@keyframes pystamp{to{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
-.pyx-inv[data-st=bad] .pyx-stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg);border-color:#c6423e;color:#c6423e;font-size:10px}
-.pyx-inv[data-st=bad] .pyx-stamp::after{content:" ✕"}
+.pyx-ring{position:relative;width:64px;height:64px}
+.pyx-ring svg{width:100%;height:100%;overflow:visible}
+.pyx-ring .bg{fill:transparent;stroke:rgba(255,255,255,.2);stroke-width:4;transition:fill .45s ease .25s,stroke .3s}
+.pyx-ring .arc{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:44 132;transform-origin:32px 32px;transition:stroke-dasharray .45s cubic-bezier(.65,0,.35,1),stroke .3s}
+.pyx-inv[data-st=wait] .pyx-ring .arc{animation:pyspin .9s linear infinite}
+@keyframes pyspin{to{transform:rotate(360deg)}}
+.pyx-ring .ck,.pyx-ring .x{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .38s cubic-bezier(.65,0,.35,1) .5s}
+.pyx-inv[data-st=ok] .pyx-ring .arc{stroke-dasharray:176 0;stroke:#2f9e5b}
+.pyx-inv[data-st=ok] .pyx-ring .bg{fill:#2f9e5b;stroke:#2f9e5b}
+.pyx-inv[data-st=ok] .pyx-ring .ck{stroke-dashoffset:0}
+.pyx-inv[data-st=bad] .pyx-ring .arc{stroke-dasharray:176 0;stroke:#ff8f6b}
+.pyx-inv[data-st=bad] .pyx-ring .bg{fill:#c6423e;stroke:#c6423e}
+.pyx-inv[data-st=bad] .pyx-ring .x{stroke-dashoffset:0}
+.pyx-ring i{position:absolute;inset:0;border-radius:50%;border:2px solid #a5ecbf;opacity:0;pointer-events:none}
+.pyx-inv[data-st=ok] .pyx-ring i{animation:pypulse .9s cubic-bezier(.23,1,.32,1) .55s}
+.pyx-inv[data-st=ok] .pyx-ring i+i{animation-delay:.75s}
+@keyframes pypulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
 .pyx-invt{display:grid;gap:3px;min-width:0}
 .pyx-invt b{font:700 20px Outfit,sans-serif;color:#fff}.pyx-invt span{color:rgba(255,255,255,.75);font-size:14px}
 .pyx-dots i{font-style:normal;animation:pydot 1.2s infinite;opacity:0}.pyx-dots i:nth-child(2){animation-delay:.2s}.pyx-dots i:nth-child(3){animation-delay:.4s}
 @keyframes pydot{30%,60%{opacity:1}}
 .pyx-ia{justify-self:start;margin-top:6px;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-weight:600;text-decoration:none}
-@media (prefers-reduced-motion:reduce){.pyx-inv *{animation:none!important}.pyx-inv[data-st=ok] .pyx-stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg)}.pyx-inv[data-st=wait] .pyx-pp{transform:none}}
-@media(max-width:760px){.pyx-inv{gap:14px;padding:12px 14px 12px 12px}.pyx-prn{width:76px;height:96px}.pyx-invt b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.pyx-inv *{animation:none!important;transition:none!important}}
+@media(max-width:760px){.pyx-inv{gap:14px;padding:12px 14px}.pyx-ring{width:54px;height:54px}.pyx-invt b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.pyx-scan{animation:none;top:48%}}
 </style>
 </head>
@@ -2378,7 +2368,11 @@ function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
     <p class="err" id="perr" aria-live="polite"></p>
     <button class="pyx-go" data-act="pconfirm">${payGoLabel(p,c)}<i class="pyx-arw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></footer>`}
 function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
-/* Factura en la pantalla de cobrado: una impresora saca la factura mientras se emite; al emitirse, sello "VÁLIDA" */
+/* Factura en la pantalla de cobrado: anillo que gira mientras se emite y se cierra en un check con sonido */
+let pyAC=null;
+function pyAudioUnlock(){try{pyAC=pyAC||new(window.AudioContext||window.webkitAudioContext)();if(pyAC.state==='suspended')pyAC.resume()}catch(e){}}
+function pyChime(){if(!pyAC)return;try{const t=pyAC.currentTime+.03,out=pyAC.createGain();out.gain.value=.2;out.connect(pyAC.destination);
+  [[1318.5,0],[1975.5,.12]].forEach(([f,d])=>[[f,1,1.1],[f*2,.18,.35],[f*3,.06,.2]].forEach(([hz,amp,len])=>{const o=pyAC.createOscillator(),g=pyAC.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(amp,t+d+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(out);o.start(t+d);o.stop(t+d+len+.05)}))}catch(e){}}
 function pyInvState(s){const v=s.invoice;if(!v||typeof v!=='object')return null;if(v.cuf)return'ok';if(v.estado==='ERROR')return'bad';return'wait'}
 function pyInvText(s,st){const v=s.invoice||{};
   if(st==='ok')return`<b>Factura N° ${esc(String(v.numero||''))}</b><span>${v.demo?'Demostración · sin valor':v.env==='sandbox'?'Prueba · sin valor legal':'Emitida y válida en Impuestos'}</span>${v.url?`<a class="pyx-ia" href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}`;
@@ -2386,13 +2380,11 @@ function pyInvText(s,st){const v=s.invoice||{};
   return`<b>Generando factura<i class="pyx-dots"><i>.</i><i>.</i><i>.</i></i></b><span>Enviando a Impuestos Nacionales</span>`}
 function pyInvHTML(s){const st=pyInvState(s);if(!st)return'';
   return`<div class="pyx-inv" id="pyinv" data-st="${st}" aria-live="polite">
-    <div class="pyx-prn" aria-hidden="true"><i class="pyx-slot"></i><div class="pyx-ppw"><div class="pyx-pp">
-      <div class="pyx-pph"><b>DŌZO</b><span>FACTURA</span></div>${[1,2,3,4,5].map(i=>`<i class="pyx-pl" style="--i:${i}"></i>`).join('')}<div class="pyx-pq"></div>
-      <div class="pyx-stamp">VÁLIDA</div></div></div></div>
+    <div class="pyx-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="28"/><circle class="arc" cx="32" cy="32" r="28"/><path class="ck" d="M20 33l8 8 16-17"/><path class="x" d="M24 24l16 16M40 24L24 40"/></svg><i></i><i></i></div>
     <div class="pyx-invt">${pyInvText(s,st)}</div></div>`}
 function pyInvPaint(){const p=ui.pay,el=$('#pyinv');if(!p||!p.sale||!el)return;const s=p.sale,st=pyInvState(s);if(!st||el.dataset.st===st&&st!=='bad')return;
   el.dataset.st=st;const t=el.querySelector('.pyx-invt');t.innerHTML=pyInvText(s,st);
-  if(!RM){t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE});if(st==='ok')el.animate([{transform:'scale(1)'},{transform:'scale(1.03)',offset:.35},{transform:'none'}],{duration:520,delay:180,easing:EASE})}}
+  if(st==='ok')setTimeout(pyChime,480);if(!RM){t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:200,easing:EASE,fill:'backwards'});if(st==='ok')el.animate([{transform:'scale(1)'},{transform:'scale(1.025)',offset:.35},{transform:'none'}],{duration:560,delay:480,easing:EASE})}}
 // en demostración no hay Impuestos: se simula la espera para ver el movimiento
 function pyInvDemo(s){if(LIVE||s.invoice&&typeof s.invoice==='object')return;s.invoice={estado:'ENVIANDO'};const id=s.id;
   setTimeout(()=>{const p=ui.pay;if(!p||!p.sale||p.sale.id!==id)return;p.sale.invoice={numero:id,cuf:'DEMO',demo:true};pyInvPaint()},3400)}
@@ -2821,7 +2813,7 @@ document.addEventListener('click',e=>{
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;$$('.pyq button').forEach(x=>x.classList.toggle('on',x===b));updChange();$('#perr').textContent='';return}
   if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;$('#perr')&&($('#perr').textContent='');if(p.stage==='f'){renderPay(0);const n=$('.pyx-l');if(n&&!RM)n.animate([{opacity:.4},{opacity:1}],{duration:220})}else{p.stage='f';renderPay(1)}return}
   if(a==='pclose'){closePay();return}
-  if(a==='pconfirm'&&ui.pay){const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
+  if(a==='pconfirm'&&ui.pay){pyAudioUnlock();const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
     const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&v.tarjeta>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';if(p.stage!=='x'){p.stage='x';renderPay(-1)}else updCard();$('#perr').textContent='Faltan números del voucher';shake($('.pyx-card'));return}
     if(!nitOk(p)){if(p.stage!=='f'){p.stage='f';renderPay(1);return}const okN=/^\d{4,15}$/.test((p.nit||'').trim());$('#perr').textContent=okN?'Falta el nombre o razón social':'Escribe el '+(p.dt===1?'carnet':'NIT')+' o toca Sin datos';if(okN)$('#fname')?.focus();shake(okN?$('#fname'):$('.pyx-nit'));return}
     confirmPay();const er=$('#perr');if(er&&er.textContent&&!RM)er.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});return}
