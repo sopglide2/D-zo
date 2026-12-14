@@ -1026,6 +1026,34 @@ html.pyx-lock #ov{background:#211b17}
 .pyx-ps i{width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center;color:#fff}.pyx-ps i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
 @media(max-width:760px){.pyx-nit{padding:14px 16px}.pyx-caret{right:16px;bottom:16px;height:28px}.pyx-fseg button{min-height:48px;font-size:15px}.pyx-frow{grid-template-columns:minmax(0,1fr) 6em}}
 @media (prefers-reduced-motion:reduce){.pyx-caret{animation:none}}
+/* factura generándose: anillo que gira y se cierra en un check */
+.pyx-inv{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;width:100%;margin-top:12px;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);text-align:left;transition:background-color .5s,border-color .5s}
+.pyx-inv[data-st=ok]{background:rgba(255,255,255,.15);border-color:rgba(165,236,191,.55)}
+.pyx-inv[data-st=bad]{background:rgba(255,120,90,.16);border-color:rgba(255,171,140,.7)}
+.pyx-ring{position:relative;width:64px;height:64px}
+.pyx-ring svg{width:100%;height:100%;overflow:visible}
+.pyx-ring .bg{fill:transparent;stroke:rgba(255,255,255,.2);stroke-width:4;transition:fill .45s ease .25s,stroke .3s}
+.pyx-ring .arc{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:44 132;transform-origin:32px 32px;transition:stroke-dasharray .45s cubic-bezier(.65,0,.35,1),stroke .3s}
+.pyx-inv[data-st=wait] .pyx-ring .arc{animation:pyspin .9s linear infinite}
+@keyframes pyspin{to{transform:rotate(360deg)}}
+.pyx-ring .ck,.pyx-ring .x{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .38s cubic-bezier(.65,0,.35,1) .5s}
+.pyx-inv[data-st=ok] .pyx-ring .arc{stroke-dasharray:176 0;stroke:#2f9e5b}
+.pyx-inv[data-st=ok] .pyx-ring .bg{fill:#2f9e5b;stroke:#2f9e5b}
+.pyx-inv[data-st=ok] .pyx-ring .ck{stroke-dashoffset:0}
+.pyx-inv[data-st=bad] .pyx-ring .arc{stroke-dasharray:176 0;stroke:#ff8f6b}
+.pyx-inv[data-st=bad] .pyx-ring .bg{fill:#c6423e;stroke:#c6423e}
+.pyx-inv[data-st=bad] .pyx-ring .x{stroke-dashoffset:0}
+.pyx-ring i{position:absolute;inset:0;border-radius:50%;border:2px solid #a5ecbf;opacity:0;pointer-events:none}
+.pyx-inv[data-st=ok] .pyx-ring i{animation:pypulse .9s cubic-bezier(.23,1,.32,1) .55s}
+.pyx-inv[data-st=ok] .pyx-ring i+i{animation-delay:.75s}
+@keyframes pypulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+.pyx-invt{display:grid;gap:3px;min-width:0}
+.pyx-invt b{font:700 20px Outfit,sans-serif;color:#fff}.pyx-invt span{color:rgba(255,255,255,.75);font-size:14px}
+.pyx-dots i{font-style:normal;animation:pydot 1.2s infinite;opacity:0}.pyx-dots i:nth-child(2){animation-delay:.2s}.pyx-dots i:nth-child(3){animation-delay:.4s}
+@keyframes pydot{30%,60%{opacity:1}}
+.pyx-ia{justify-self:start;margin-top:6px;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-weight:600;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.pyx-inv *{animation:none!important;transition:none!important}}
+@media(max-width:760px){.pyx-inv{gap:14px;padding:12px 14px}.pyx-ring{width:54px;height:54px}.pyx-invt b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.pyx-scan{animation:none;top:48%}}
 </style>
 </head>
@@ -2340,12 +2368,37 @@ function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
     <p class="err" id="perr" aria-live="polite"></p>
     <button class="pyx-go" data-act="pconfirm">${payGoLabel(p,c)}<i class="pyx-arw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></footer>`}
 function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
-function pyDone(s){const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
+/* Factura en la pantalla de cobrado: anillo que gira mientras se emite y se cierra en un check con sonido */
+let pyAC=null;
+// sonido: iPad/Safari solo deja sonar tras un toque; 'playback' hace que suene aunque el iPad esté en silencio
+function pyAudioUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  try{if(!pyAC){pyAC=new(window.AudioContext||window.webkitAudioContext)();const b=pyAC.createBuffer(1,1,22050),n=pyAC.createBufferSource();n.buffer=b;n.connect(pyAC.destination);n.start(0)}if(pyAC.state!=='running')pyAC.resume()}catch(e){}}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,pyAudioUnlock,{capture:true,passive:true}));
+function pyChime(r){if(!pyAC)pyAudioUnlock();if(!pyAC)return;if(pyAC.state!=='running'&&!r){pyAC.resume().then(()=>pyChime(1),()=>{});return}try{const t=pyAC.currentTime+.03,out=pyAC.createGain();out.gain.value=.2;out.connect(pyAC.destination);
+  [[1318.5,0],[1975.5,.12]].forEach(([f,d])=>[[f,1,1.1],[f*2,.18,.35],[f*3,.06,.2]].forEach(([hz,amp,len])=>{const o=pyAC.createOscillator(),g=pyAC.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(amp,t+d+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(out);o.start(t+d);o.stop(t+d+len+.05)}))}catch(e){}}
+function pyDing(s,ms){if(s._ding)return;s._ding=1;setTimeout(()=>pyChime(),ms)}
+function pyInvState(s){const v=s.invoice;if(!v||typeof v!=='object')return null;if(v.cuf)return'ok';if(v.estado==='ERROR')return'bad';return'wait'}
+function pyInvText(s,st){const v=s.invoice||{};
+  if(st==='ok')return`<b>Factura N° ${esc(String(v.numero||''))}</b><span>${v.demo?'Demostración · sin valor':v.env==='sandbox'?'Prueba · sin valor legal':'Emitida y válida en Impuestos'}</span>${v.url?`<a class="pyx-ia" href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}`;
+  if(st==='bad')return`<b>No se pudo emitir</b><span>${esc(v.error||'Intenta otra vez')}</span>${isCaja()&&LIVE?`<button class="pyx-ia" data-act="invretry" data-id="${s.id}">Reintentar</button>`:''}`;
+  return`<b>Generando factura<i class="pyx-dots"><i>.</i><i>.</i><i>.</i></i></b><span>Enviando a Impuestos Nacionales</span>`}
+function pyInvHTML(s){const st=pyInvState(s);if(!st)return'';
+  return`<div class="pyx-inv" id="pyinv" data-st="${st}" aria-live="polite">
+    <div class="pyx-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="28"/><circle class="arc" cx="32" cy="32" r="28"/><path class="ck" d="M20 33l8 8 16-17"/><path class="x" d="M24 24l16 16M40 24L24 40"/></svg><i></i><i></i></div>
+    <div class="pyx-invt">${pyInvText(s,st)}</div></div>`}
+function pyInvPaint(){const p=ui.pay,el=$('#pyinv');if(!p||!p.sale||!el)return;const s=p.sale,st=pyInvState(s);if(!st||el.dataset.st===st&&st!=='bad')return;
+  el.dataset.st=st;const t=el.querySelector('.pyx-invt');t.innerHTML=pyInvText(s,st);
+  if(st==='ok')pyDing(s,480);if(!RM){t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:200,easing:EASE,fill:'backwards'});if(st==='ok')el.animate([{transform:'scale(1)'},{transform:'scale(1.025)',offset:.35},{transform:'none'}],{duration:560,delay:480,easing:EASE})}}
+// en demostración no hay Impuestos: se simula la espera para ver el movimiento
+function pyInvDemo(s){if(LIVE||s.invoice&&typeof s.invoice==='object')return;s.invoice={estado:'ENVIANDO'};const id=s.id;
+  setTimeout(()=>{const p=ui.pay;if(!p||!p.sale||p.sale.id!==id)return;p.sale.invoice={numero:id,cuf:'DEMO',demo:true};pyInvPaint()},3400)}
+function pyDone(s){pyInvDemo(s);if(pyInvState(s)==='ok')pyDing(s,900);const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
   return`<div class="pyx-done"><div class="pyx-dc">
     <svg class="pyx-ck" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 33-36"/></svg>
     <span class="pyx-lbl">Mesa ${esc(s.table)}${s.seat!=null?' · '+seatLbl(s.seat):''} · ${s.method==='mixto'?'Mixto':METHODS[s.method]}</span>
     <b class="pyx-dt" id="pdtot">${bs(s.total)}</b>
     ${chg>0?`<div class="pyx-dchg"><span>Entrega de cambio</span><b>${bs(chg)}</b></div>`:''}
+    ${pyInvHTML(s)}
     <div class="pyx-dact"><button class="pyx-b2" data-act="pprint"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Imprimir</button><button class="pyx-b2" data-act="prcpt">Ver nota</button><button class="pyx-go pyx-ok" data-act="pdone"><span>Listo</span></button></div>
   </div><div class="pyx-rc" id="pyrc" hidden>${receiptHTML(s)}</div></div>`}
 /* ===== Etapa "f": datos de la factura (se abre sola cuando el pago está completo) ===== */
@@ -2391,7 +2444,7 @@ function renderPay(dir=0){
     lay.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(150vmax at ${cx}px ${cy}px)`}],{duration:620,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=fin;
     const ck=lay.querySelector('.pyx-ck');ck.querySelector('circle').animate([{strokeDashoffset:340},{strokeDashoffset:0}],{duration:520,delay:260,easing:EASE,fill:'backwards'});ck.querySelector('path').animate([{strokeDashoffset:90},{strokeDashoffset:0}],{duration:380,delay:600,easing:EASE,fill:'backwards'});
     ck.animate([{transform:'scale(.6)'},{transform:'scale(1.06)',offset:.7},{transform:'none'}],{duration:620,delay:240,easing:EASE,fill:'backwards'});
-    [...lay.querySelectorAll('.pyx-dc>span,.pyx-dt,.pyx-dchg,.pyx-dact')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,delay:420+i*80,easing:EASE,fill:'backwards'}));
+    [...lay.querySelectorAll('.pyx-dc>span,.pyx-dt,.pyx-dchg,.pyx-inv,.pyx-dact')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,delay:420+i*80,easing:EASE,fill:'backwards'}));
     countUp($('#pdtot'),s.total,700,420);
     return}
   const c=payCalc(),t=c.t,stage=p.stage||'m';
@@ -2604,7 +2657,7 @@ async function ivfPoll(id,n=0){if(n>40)return;await new Promise(r=>setTimeout(r,
   if(!v||v.estado==='ANULANDO'||v.estado==='ENVIANDO')return ivfPoll(id,n+1);await loadAll(true);if(ui.view==='facturas')await fxLoad();
   toast(v.anular_error?'No se pudo anular: '+v.anular_error:v.estado==='ANULADA'?'Factura anulada':v.cuf?`Factura anulada · nueva N° ${v.numero}`:'Anulada, pero la nueva factura dio error: '+(v.error||''))}
 async function pollInv(id,n=0){if(!LIVE||n>20)return;await new Promise(r=>setTimeout(r,1500));let v=null;try{v=(await q(sb.from('pos_sales').select('invoice').eq('id',id)))[0]?.invoice}catch(e){}
-  const sl=S.sales.find(x=>x.id===id);if(sl&&v)sl.invoice=v;if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id&&v){ui.pay.sale.invoice=v;const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}
+  const sl=S.sales.find(x=>x.id===id);if(sl&&v)sl.invoice=v;if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id&&v){ui.pay.sale.invoice=v;const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale);pyInvPaint()}
   if(!v||v.estado==='ENVIANDO')return pollInv(id,n+1);if(ui.view==='caja')softRender()}
 function printReceipt(){
   const pr=$('#print');pr.innerHTML=$('#rcpt').outerHTML;
@@ -2755,7 +2808,7 @@ document.addEventListener('click',e=>{
   if(a==='ivfr'&&ui.ivf){ui.ivf.redo=b.dataset.v==='1';ivfRender();return}
   if(a==='ivfp'&&ui.ivf){ui.ivf.method=b.dataset.v;ivfRender();return}
   if(a==='ivfgo'&&ui.ivf){ivfGo(b);return}
-  if(a==='invretry'){const id=+b.dataset.id;b.disabled=true;rpc('pos_invoice_retry',{p_pin:ui.user.token,p_sale:id}).then(()=>{const sl=S.sales.find(x=>x.id===id);if(sl)sl.invoice={estado:'ENVIANDO'};if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id){ui.pay.sale.invoice={estado:'ENVIANDO'};const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale)}if(ui.view==='caja')softRender();toast('Emitiendo factura…');pollInv(id).then(()=>{if(ui.view==='facturas')fxLoad()})}).catch(e=>{b.disabled=false;toast(e.message||'No se pudo reintentar')});return}
+  if(a==='invretry'){const id=+b.dataset.id;b.disabled=true;rpc('pos_invoice_retry',{p_pin:ui.user.token,p_sale:id}).then(()=>{const sl=S.sales.find(x=>x.id===id);if(sl)sl.invoice={estado:'ENVIANDO'};if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id){ui.pay.sale.invoice={estado:'ENVIANDO'};const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale);pyInvPaint()}if(ui.view==='caja')softRender();toast('Emitiendo factura…');pollInv(id).then(()=>{if(ui.view==='facturas')fxLoad()})}).catch(e=>{b.disabled=false;toast(e.message||'No se pudo reintentar')});return}
   if(a==='psn'){ui.pay.sn=!ui.pay.sn;renderPay();return}
   if(a==='pprint'){printReceipt();return}
   if(a==='pseat'&&ui.pay){ui.pay.seat=b.dataset.v==='all'?null:+b.dataset.v;ui.pay.disc=0;const tt=T(ui.table),pp=payPre(tt,ui.pay.seat);Object.assign(ui.pay,{method:pp.method,recv:pp.recv,split:pp.split});renderPay();return}
@@ -2764,7 +2817,7 @@ document.addEventListener('click',e=>{
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;$$('.pyq button').forEach(x=>x.classList.toggle('on',x===b));updChange();$('#perr').textContent='';return}
   if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;$('#perr')&&($('#perr').textContent='');if(p.stage==='f'){renderPay(0);const n=$('.pyx-l');if(n&&!RM)n.animate([{opacity:.4},{opacity:1}],{duration:220})}else{p.stage='f';renderPay(1)}return}
   if(a==='pclose'){closePay();return}
-  if(a==='pconfirm'&&ui.pay){const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
+  if(a==='pconfirm'&&ui.pay){pyAudioUnlock();const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
     const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&v.tarjeta>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';if(p.stage!=='x'){p.stage='x';renderPay(-1)}else updCard();$('#perr').textContent='Faltan números del voucher';shake($('.pyx-card'));return}
     if(!nitOk(p)){if(p.stage!=='f'){p.stage='f';renderPay(1);return}const okN=/^\d{4,15}$/.test((p.nit||'').trim());$('#perr').textContent=okN?'Falta el nombre o razón social':'Escribe el '+(p.dt===1?'carnet':'NIT')+' o toca Sin datos';if(okN)$('#fname')?.focus();shake(okN?$('#fname'):$('.pyx-nit'));return}
     confirmPay();const er=$('#perr');if(er&&er.textContent&&!RM)er.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});return}
