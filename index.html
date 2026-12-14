@@ -824,95 +824,169 @@ main{max-width:1680px}
  .side{grid-template-columns:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-/* ===== Cobro en una pantalla (py) =====
-   Caja oscura como visor de registradora: un solo bloque fuerte (total y cambio); todo lo demás tranquilo. */
-.modal.py{--disp:#26211d;--dispk:#f4f0e9;--dispm:#b9afa3;background:var(--card)}
-.modal.py .pyh{padding:14px 22px}.modal.py .pyh h2{font-size:22px}.pyt{flex:1;min-width:0}.pyt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.modal.py>.pyg{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-areas:"cta pay" "cta go";grid-template-rows:1fr auto;align-items:start;width:100%;max-width:1180px;margin-inline:auto}
-.pypay{grid-area:pay;display:grid;gap:14px;padding:20px 22px 8px}
-.pycta{grid-area:cta;padding:20px 22px;border-right:1px solid var(--line);align-self:stretch}
-.pygo{grid-area:go;position:sticky;bottom:0;padding:8px 22px 20px;background:linear-gradient(to top,var(--card) 70%,color-mix(in srgb,var(--card) 0%,transparent))}
-/* visor */
-.pydisp{background:var(--disp);color:var(--dispk);border-radius:20px;padding:18px 20px;display:grid;gap:10px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 14px 30px -18px rgba(38,33,29,.6)}
-.pydisp span{font-size:14px;color:var(--dispm)}
-.pydisp>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.pydisp b{font:700 clamp(34px,4vw,44px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
-.pychg{border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
-.pydisp .pychg b{font-size:26px;color:#9ee6b8}.pydisp .pychg b[style*="alert"]{color:#ffab85!important}
-/* métodos */
-.pyms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.pym{display:grid;justify-items:center;gap:6px;min-height:76px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);transition:background-color .18s,border-color .18s,transform .16s cubic-bezier(.23,1,.32,1)}
-.pym svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pym b{font-size:15px;font-weight:600}
-.pym:active,.pyq button:active,.modal.py .go:active,.pyseg button:active{transform:scale(.97)}
-.pym.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 18px -10px var(--red)}
-/* efectivo */
-.pycash{display:grid;gap:8px}
-.pycash>label{font-size:14px;font-weight:600;color:var(--mut)}
-.pyin{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;min-height:60px}
-.pyin:focus-within{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
-.pyin span{color:var(--mut);font-weight:600}
-.pyin input{flex:1;border:0;background:transparent;outline:0;font:700 26px Outfit,sans-serif;font-variant-numeric:tabular-nums;min-width:0;text-align:right;padding:0}
-.pyq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.pyq button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-variant-numeric:tabular-nums;transition:transform .16s cubic-bezier(.23,1,.32,1)}
-.pyq button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pyhint{margin:0;color:var(--mut);font-size:14px}
-/* factura */
-.pyfac{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
-.pyrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.pyrow h3{font-size:17px}
-.pyseg{display:inline-grid;grid-auto-flow:column;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
-.pyseg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:14px;color:var(--mut);transition:background-color .18s,color .18s,transform .16s}
-.pyseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.pyfac label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
-.pyfac input{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;color:var(--ink);min-height:48px;width:100%}
-.pyfac input.xl{font-size:19px;font-weight:600}
-.pyfac input.cbx{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}
-.pyfac .fmail summary{font-size:13px}
-.modal.py .mix{background:transparent;padding:0}
-.modal.py .mx-cash label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}.modal.py .mx-cash input{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:600 19px Outfit,sans-serif;color:var(--ink);min-height:48px;width:100%}.modal.py .mx-cash p b{font:700 20px Outfit,sans-serif}
-.modal.py #perr:empty{display:none}.modal.py #perr{margin:0}
-/* cuenta */
-.pycta>summary{list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;cursor:default}
-.pycta>summary::-webkit-details-marker{display:none}
-.pycta>summary b{font:700 20px Outfit,sans-serif}.pycta>summary span{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
-.pycta .plist{padding:0;border:0}
-.pycta .plist li{grid-template-columns:2.4em minmax(0,1fr) auto}
-.pycta .ptot{background:transparent;padding:12px 0 0;border-radius:0;border-top:1px solid var(--line);margin-top:6px}
-.pyopt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.pyopt .dbtn{width:auto;flex:1;min-height:48px;border-style:solid;border-width:1px;font-weight:600}
-.pyopt .dline{flex:1;margin:0}.pyopt .dline input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px;font-size:17px}
-.pyt2{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;color:var(--mut)}
-.pyt2 i{width:34px;height:20px;border-radius:99px;background:var(--line);position:relative;transition:background-color .2s}
-.pyt2 i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.23,1,.32,1)}
-.pyt2.on{color:var(--ink)}.pyt2.on i{background:var(--ok)}.pyt2.on i::after{transform:translateX(14px)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* botón cobrar */
-.modal.py .go{width:100%;min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 22px;border-radius:16px;font-size:18px;box-shadow:0 12px 24px -14px var(--red);transition:transform .16s cubic-bezier(.23,1,.32,1),opacity .2s}
-.modal.py .go b{font:700 22px Outfit,sans-serif;font-variant-numeric:tabular-nums}
-.modal.py .go[disabled]{justify-content:center;opacity:1;background:var(--bg);color:var(--mut);box-shadow:none;border:1px dashed var(--line)}
-/* cobrado */
-.modal.py.s3{overflow:auto}
-.pydone{width:100%;max-width:440px;margin:0 auto;padding:20px 22px 24px;display:grid;gap:16px}
-.pydone .pydisp.ok{grid-template-columns:auto 1fr;align-items:center}
-.pydone .pydisp.ok>div{display:grid;gap:4px;justify-content:start}
-.pydone .pychg{grid-column:1/-1;display:flex!important;justify-content:space-between!important}
-.pyck{width:52px;height:52px;fill:none;stroke:#9ee6b8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:0}
-.pydone .rcpt{margin:0}.pydone .pact{padding:0}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pydisp{box-shadow:0 0 0 1px #3a352f inset}}
-:root[data-theme=dark] .pydisp{box-shadow:0 0 0 1px #3a352f inset}
+/* ===== Cobro a pantalla completa (pyx) =====
+   Escenario café profundo (el taupe de DŌZO llevado a noche), cifras enormes en Outfit, mesa en Cormorant.
+   Color con significado: verde efectivo, ámbar QR, violeta tarjeta; los billetes con su color de Bs. */
+.modal.pyx{--st0:#3b322b;--st1:#211b17;--tx:#f4eee6;--tm:#b6a99b;--hl:rgba(255,255,255,.1);--gl:rgba(255,255,255,.06);--vi:#6b2bff;
+  --bill10:#3c7cc0;--bill20:#de7a2e;--bill50:#8c50b8;--bill100:#c6423e;--bill200:#8c5c36;
+  background:radial-gradient(120% 90% at 50% 0%,var(--st0),var(--st1) 70%);color:var(--tx);padding:0;overflow:hidden;box-shadow:none}
+.pyx-root{position:absolute;inset:0;overflow:hidden}
+.pyx-pane{position:absolute;inset:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+.pyx-lbl{font-size:14px;color:var(--tm);font-weight:500}
+.pyx .pyx-top{display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,32px);flex:none}
+.pyx-ib{width:48px;height:48px;border-radius:50%;border:1px solid var(--hl);background:var(--gl);color:var(--tx);display:grid;place-items:center;transition:background-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}
+.pyx-ib svg,.pyx-pill svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pyx-ib:active,.pyx-pill:active,.pyx-mt:active,.pyx-kp button:active,.pyx-bill:active,.pyx-ex:active,.pyx-go:active,.pyx-seg button:active,.pyx-lt:active,.pyx-rest:active,.pyx-b2:active,.pyx-sw:active{transform:scale(.96)}
+.pyx-tt{flex:1;min-width:0;display:grid;line-height:1.1}
+.pyx-tt em{font:italic 700 clamp(26px,3vw,34px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
+.pyx-tt span{font-size:13px;color:var(--tm);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pyx-pill{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;border:1px solid var(--hl);background:var(--gl);color:var(--tx);font-weight:600}
+.pyx-pill i{font-style:normal;min-width:24px;height:24px;border-radius:99px;background:var(--tx);color:var(--st1);display:grid;place-items:center;font-size:13px;padding:0 6px}
+.pyx-mini{display:grid;justify-items:end;line-height:1}
+.pyx-mini span{font-size:13px;color:var(--tm);margin-bottom:4px}
+.pyx-mini b{font:700 clamp(24px,2.6vw,32px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* etapa 1: cifra y formas de pago */
+.pyx-m{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(22px,4vh,44px);padding:8px clamp(16px,4vw,48px) clamp(24px,5vh,56px)}
+.pyx-hero{display:grid;justify-items:center;text-align:center;gap:8px}
+.pyx-hero b{font:700 clamp(64px,11vw,140px)/.95 Outfit,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap}
+.pyx-adj{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.pyx-sw,.pyx-tag{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--hl);background:var(--gl);color:var(--tm);font-weight:600;font-size:14px;transition:color .2s,transform .16s}
+.pyx-sw i{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;transition:background-color .22s}
+.pyx-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .26s cubic-bezier(.23,1,.32,1)}
+.pyx-sw.on{color:var(--tx)}.pyx-sw.on i{background:#2f9e5b}.pyx-sw.on i::after{transform:translateX(14px)}
+.pyx-tag{color:#9ee6b8}
+.pyx-seats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pyx-seats button{display:grid;gap:2px;min-height:52px;padding:6px 16px;border-radius:14px;border:1px solid var(--hl);background:transparent;color:var(--tm);text-align:left}
+.pyx-seats button b{color:var(--tx);font-size:14px}.pyx-seats button span{font-size:13px;font-variant-numeric:tabular-nums}
+.pyx-seats button.on{background:var(--tx);border-color:var(--tx);color:var(--st1)}.pyx-seats button.on b{color:var(--st1)}
+.pyx-ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:980px}
+.pyx-mt{position:relative;display:grid;justify-items:start;align-content:end;gap:4px;min-height:clamp(150px,22vh,196px);padding:20px;border-radius:24px;border:1px solid var(--hl);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:var(--tx);text-align:left;overflow:hidden;transition:transform .2s cubic-bezier(.23,1,.32,1),border-color .2s,background-color .2s;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -24px rgba(0,0,0,.6)}
+.pyx-mt::before{content:"";position:absolute;inset:auto -30% -60% auto;width:180px;height:180px;border-radius:50%;background:var(--c);opacity:.16;filter:blur(30px);transition:opacity .25s}
+.pyx-mt[data-v=efectivo]{--c:#2f9e5b}.pyx-mt[data-v=qr]{--c:#e0a826}.pyx-mt[data-v=tarjeta]{--c:#8f63ff}.pyx-mt[data-v=mixto]{--c:#d9cfc2}
+.pyx-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--c);color:#fff;margin-bottom:auto}
+.pyx-mt[data-v=mixto] .pyx-ic{background:conic-gradient(#2f9e5b 0 33%,#e0a826 0 66%,#6b2bff 0)}
+.pyx-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pyx-mt b{font:600 22px Outfit,sans-serif;margin-top:16px}.pyx-mt small{font-size:13px;color:var(--tm)}
+@media(hover:hover){.pyx-mt:hover{border-color:rgba(255,255,255,.22);transform:translateY(-3px)}.pyx-mt:hover::before{opacity:.32}.pyx-ib:hover,.pyx-pill:hover{background:rgba(255,255,255,.12)}}
+/* etapa 2 */
+.pyx-xw{flex:1 0 auto;display:flex;flex-direction:column}
+.pyx-x{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:clamp(16px,3vw,40px);padding:8px clamp(16px,3vw,32px) 12px;align-items:center}
+.pyx-l{display:grid;gap:18px;align-content:center;min-width:0}
+.pyx-r{display:grid;gap:10px}
+.pyx-disp{display:grid;gap:4px}
+.pyx-disp>b{font:700 clamp(54px,8vw,104px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap;transform-origin:left center}
+.pyx-disp>b.ph{color:rgba(244,238,230,.32)}
+.pyx-chg{display:flex;align-items:baseline;gap:14px;margin-top:10px;padding:14px 18px;border-radius:18px;background:var(--gl);border:1px solid var(--hl);width:fit-content;max-width:100%;transition:background-color .25s,border-color .25s}
+.pyx-chg span{font-size:15px;color:var(--tm)}.pyx-chg b{font:700 clamp(30px,4vw,44px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.pyx-chg.pos{background:rgba(47,158,91,.16);border-color:rgba(47,158,91,.5)}.pyx-chg.pos b{color:#a5ecbf}
+.pyx-chg.neg{background:rgba(242,120,75,.14);border-color:rgba(242,120,75,.5)}.pyx-chg.neg b{color:#ffb391}
+.pyx-bills{display:flex;gap:10px;flex-wrap:wrap}
+.pyx-bill{position:relative;width:96px;height:52px;border-radius:9px;border:0;background:linear-gradient(135deg,color-mix(in srgb,var(--b) 88%,#fff),var(--b) 55%,color-mix(in srgb,var(--b) 70%,#000));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10px;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 8px 16px -10px rgba(0,0,0,.7);overflow:hidden;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.pyx-bill::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(255,255,255,.35);border-radius:5px;pointer-events:none}
+.pyx-bill i{font:700 22px Outfit,sans-serif;font-style:normal;position:relative}.pyx-bill span{font-size:11px;font-weight:700;opacity:.85;position:relative}
+.pyx-ex{min-height:52px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--tx);font-weight:600}
+.pyx-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pyx-kp button{height:clamp(60px,9.5vh,78px);border-radius:18px;border:1px solid var(--hl);background:var(--gl);color:var(--tx);font:600 28px Outfit,sans-serif;display:grid;place-items:center;transition:background-color .15s,transform .12s}
+.pyx-kp button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+@media(hover:hover){.pyx-kp button:hover{background:rgba(255,255,255,.11)}}
+.pyx-clr{min-height:44px;border:0;background:none;color:var(--tm);font-weight:600}
+/* QR */
+.pyx-qr{grid-template-columns:auto minmax(0,1fr);justify-content:center;gap:clamp(24px,5vw,72px)}
+.pyx-qrbox{display:grid;place-items:center}
+.pyx-qrf{position:relative;width:clamp(200px,28vw,300px);aspect-ratio:1;border-radius:32px;background:#fff;color:#1d1915;display:grid;place-items:center;box-shadow:0 30px 60px -30px rgba(0,0,0,.8),0 0 0 10px rgba(224,168,38,.16)}
+.pyx-qrf svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.4}
+.pyx-scan{position:absolute;left:10%;right:10%;height:3px;border-radius:3px;background:#e0a826;box-shadow:0 0 16px 4px rgba(224,168,38,.55);top:12%;animation:pyscan 2.2s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes pyscan{to{top:86%}}
+.pyx-qrt{display:grid;gap:6px;max-width:420px}.pyx-qrt b{font:700 clamp(48px,7vw,88px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.pyx-qrt p{margin:8px 0 0;color:var(--tm);font-size:16px;max-width:32ch}
+/* tarjeta */
+.pyx-card{position:relative;width:min(100%,440px);aspect-ratio:1.586;border-radius:22px;padding:clamp(18px,3vw,28px);display:grid;grid-template-rows:auto 1fr auto;color:#fff;background:radial-gradient(120% 120% at 0% 0%,#9a74ff,#6b2bff 45%,#3b1495);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 30px 60px -28px rgba(70,20,180,.9);overflow:hidden}
+.pyx-card::after{content:"";position:absolute;inset:-40% -10% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08)}
+.pyx-chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#f5d98a,#c89b3c);box-shadow:0 0 0 1px rgba(0,0,0,.15) inset}
+.pyx-cnum{display:flex;align-items:center;gap:10px;align-self:center;flex-wrap:nowrap;position:relative;z-index:1}
+.pyx-cnum>span{font:600 clamp(14px,2vw,20px) ui-monospace,Menlo,monospace;opacity:.7;white-space:nowrap}
+.pyx-cd{display:flex;gap:2px;padding:6px 8px;border-radius:10px;border:1.5px solid transparent;background:rgba(0,0,0,.16);color:#fff;transition:border-color .2s,background-color .2s}
+.pyx-cd.on{border-color:#fff;background:rgba(255,255,255,.14)}
+.pyx-cd i{font:700 clamp(20px,3vw,30px)/1 ui-monospace,Menlo,monospace;font-style:normal;width:.72em;text-align:center;opacity:.3}.pyx-cd i.f{opacity:1}
+.pyx-card small{font-size:12.5px;opacity:.8;position:relative;z-index:1}
+.pyx-tj .pyx-l{justify-items:start}
+/* mixto: barra que se llena y tres carriles */
+.pyx-bar{display:flex;height:22px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);box-shadow:0 0 0 1px var(--hl) inset}
+.pyx-bar i{flex:0 0 0;transition:flex-grow .45s cubic-bezier(.23,1,.32,1)}
+.pyx-left{margin:0;font:600 18px Outfit,sans-serif;color:var(--tm)}.pyx-left b{color:#ffb391;font-size:26px;font-variant-numeric:tabular-nums}.pyx-left.done{color:#a5ecbf}.pyx-left.done b{color:#a5ecbf}
+.pyx-lanes{display:grid;gap:10px}
+.pyx-lane{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border-radius:20px;border:1.5px solid var(--hl);background:var(--gl);transition:border-color .2s,background-color .2s,box-shadow .2s}
+.pyx-lane.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
+.pyx-lt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:72px;padding:10px 14px;border:0;background:none;color:var(--tx);text-align:left}
+.pyx-lt .pyx-ic{width:44px;height:44px;border-radius:13px;margin:0}.pyx-lt .pyx-ic svg{width:24px;height:24px}
+.pyx-lt>span:nth-child(2){font-weight:600;font-size:17px}
+.pyx-lt b{font:700 clamp(22px,2.8vw,30px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pyx-rest{border:0;border-left:1px solid var(--hl);background:none;color:var(--tm);font-weight:700;padding:0 16px;min-width:76px}
+.pyx-mcard{display:grid;gap:8px}.pyx-mcard .pyx-card{width:min(100%,340px)}.pyx-mcard .pyx-cd i{font-size:20px}.pyx-mcard .pyx-cnum{gap:6px}.pyx-mcard .pyx-cnum>span{font-size:13px}
+/* pie: factura y cobrar */
+.pyx-foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fac go" "err go";align-items:center;gap:4px 20px;padding:14px clamp(16px,3vw,32px) calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--hl);background:rgba(30,24,20,.9);backdrop-filter:blur(10px);position:sticky;bottom:0;z-index:2}
+.pyx-fac{grid-area:fac;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.pyx-foot .err{grid-area:err;margin:0;color:#ffb391}.pyx-foot .err:empty{display:none}
+.pyx-seg{display:inline-grid;grid-auto-flow:column;padding:4px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--hl)}
+.pyx-seg button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--tm);font-weight:600;transition:background-color .2s,color .2s,transform .16s}
+.pyx-seg button.on{background:var(--tx);color:var(--st1)}
+.pyx-fs{min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed rgba(255,255,255,.3);background:none;color:var(--tx);font-weight:600;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pyx-go{grid-area:go;position:relative;display:inline-flex;align-items:center;gap:18px;min-height:72px;min-width:min(100%,360px);padding:0 12px 0 26px;border:0;border-radius:22px;background:linear-gradient(180deg,#7b42ff,#6123f0);color:#fff;font-weight:600;font-size:18px;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 36px -16px rgba(107,43,255,.9);overflow:hidden;transition:transform .16s cubic-bezier(.23,1,.32,1),filter .2s}
+.pyx-go>span{margin-right:auto}
+.pyx-go b{font:700 26px Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pyx-arw{width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;transition:transform .25s cubic-bezier(.23,1,.32,1)}
+.pyx-arw svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pyx-go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);pointer-events:none}
+@media(hover:hover){.pyx-go:hover{filter:brightness(1.07)}.pyx-go:hover .pyx-arw{transform:translateX(4px)}.pyx-go:hover::after{transform:translateX(100%);transition:transform .7s ease}}
+.pyx-go[disabled]{filter:saturate(.3) brightness(.8)}
+.pyx-go.pyx-sm{min-height:48px;min-width:0;padding:0 22px;border-radius:14px;font-size:16px;grid-area:auto}.pyx-go.pyx-sm span{margin:0}
+/* hojas (factura y cuenta): claras, sobre el escenario oscuro */
+.pyx-scrim{position:absolute;inset:0;background:rgba(10,8,6,.55);backdrop-filter:blur(3px);z-index:3}
+.pyx-sheet{position:absolute;left:0;right:0;bottom:0;width:min(100%,620px);margin:0 auto;z-index:4;color:var(--ink);background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.4);max-height:88%;overflow:auto}
+.pyx-sh{display:grid;gap:12px;padding:20px 22px calc(22px + env(safe-area-inset-bottom))}
+.pyx-sh::before{content:"";justify-self:center;width:44px;height:5px;border-radius:99px;background:var(--line);margin:-8px 0 4px}
+.pyx-shh{display:flex;justify-content:space-between;align-items:center;gap:12px}.pyx-shh b{font:700 22px Outfit,sans-serif}
+.pyx-sh label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.pyx-sh input{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:19px;font-weight:600;color:var(--ink);min-height:56px;width:100%}
+.pyx-sh input:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.pyx-its{list-style:none;margin:0;padding:0;max-height:40vh;overflow:auto}
+.pyx-its li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.pyx-its i{font-style:normal;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}.pyx-its small{display:block;color:var(--mut);font-size:13px}.pyx-its b{font-variant-numeric:tabular-nums}
+.pyx-ctot{display:grid;gap:4px}.pyx-ctot div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.pyx-ctot .neg{color:var(--ok)}
+.pyx-ctot .g{font:700 22px Outfit,sans-serif;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+/* cobrado: el violeta llena la pantalla */
+.pyx-donep{background:radial-gradient(120% 100% at 50% 0%,#7d47ff,#5b1fe0 55%,#3c1296);color:#fff;overflow:auto}
+.pyx-done{min-height:100%;display:grid;place-items:center;padding:32px 20px}
+.pyx-dc{display:grid;justify-items:center;text-align:center;gap:10px;width:min(100%,560px)}
+.pyx-ck{width:clamp(96px,14vh,124px);height:auto;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.pyx-ck circle{stroke:rgba(255,255,255,.4);stroke-dasharray:340}.pyx-ck path{stroke-dasharray:90}
+.pyx-donep .pyx-lbl{color:rgba(255,255,255,.75);font-size:16px}
+.pyx-dt{font:700 clamp(60px,10vw,120px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap}
+.pyx-dchg{display:flex;align-items:baseline;justify-content:space-between;gap:20px;width:100%;margin-top:14px;padding:20px 24px;border-radius:22px;background:#fff;color:#1d1915;box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
+.pyx-dchg span{font-weight:600;color:#6b635a}.pyx-dchg b{font:700 clamp(36px,5vw,52px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.pyx-dact{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;width:100%;margin-top:22px}
+.pyx-b2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:0 20px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-weight:600;transition:transform .16s}
+.pyx-b2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.pyx-go.pyx-ok{grid-area:auto;min-width:0;min-height:64px;justify-content:center;padding:0 24px;background:#fff;color:#3c1296;box-shadow:0 18px 36px -18px rgba(0,0,0,.6)}.pyx-ok span{margin:0;font-size:19px;font-weight:700}
+.pyx-rc{width:min(100%,420px);margin:18px auto 0}.pyx-rc .rcpt{margin:0}
+@media(max-width:900px) and (min-width:761px){.pyx-x{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:760px){
-  .modal.py>.pyg{display:flex;flex-direction:column;align-items:stretch}
-  .pypay{order:1;padding:14px 16px 4px;gap:12px}
-  .pycta{order:2;border:0;border-top:1px solid var(--line);padding:14px 16px;margin:6px 0 0}
-  .pycta>summary{cursor:pointer;margin:0;min-height:44px;align-items:center}.pycta[open]>summary{margin-bottom:8px}
-  .pycta>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-left:4px;transition:transform .2s}
-  .pycta[open]>summary::after{transform:rotate(-135deg)}
-  .pygo{order:3;margin-top:auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
-  .modal.py .pyh{padding:12px 16px}.modal.py .pyh h2{font-size:19px}
-  .pyms{gap:6px}.pym{min-height:68px;padding:10px 2px}.pym b{font-size:13.5px}
-  .pydisp{padding:14px 16px}
-  .pyseg button{padding:0 11px}
+  .pyx .pyx-top{padding:12px 14px;gap:10px}.pyx-ib{width:44px;height:44px}.pyx-pill{padding:0 14px;min-height:44px}
+  .pyx-m{justify-content:flex-start;padding-top:clamp(12px,5vh,48px)}
+  .pyx-hero b{font-size:clamp(52px,16vw,72px)}
+  .pyx-ms{grid-template-columns:1fr 1fr;gap:10px}.pyx-mt{min-height:132px;padding:16px;border-radius:20px}.pyx-mt b{font-size:19px;margin-top:10px}.pyx-ic{width:44px;height:44px;border-radius:14px}
+  .pyx-x,.pyx-qr{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:4px 14px 12px}
+  .pyx-disp>b{font-size:clamp(46px,14vw,64px)}.pyx-chg{padding:10px 14px;margin-top:6px}
+  .pyx-bills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pyx-bill{width:auto;height:48px}.pyx-ex{min-height:48px}
+  .pyx-kp{gap:8px}.pyx-kp button{height:54px;font-size:24px;border-radius:14px}.pyx-clr{display:none}
+  .pyx-qrf{width:180px;border-radius:24px}.pyx-qrbox{justify-self:center}.pyx-qrt{justify-items:center;text-align:center;justify-self:center}
+  .pyx-lt{min-height:60px;grid-template-columns:38px minmax(0,1fr) auto;gap:10px}.pyx-lt .pyx-ic{width:38px;height:38px}
+  .pyx-foot{grid-template-columns:minmax(0,1fr);grid-template-areas:"fac" "err" "go";gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .pyx-go{min-width:0;width:100%;min-height:64px}.pyx-arw{width:44px;height:44px}
+  .pyx-fac{gap:8px}.pyx-fac>.pyx-lbl{display:none}.pyx-seg button{padding:0 12px}
+  .pyx-dact{grid-template-columns:1fr 1fr}.pyx-dact .pyx-ok{grid-column:1/-1}
+  .pyx-sheet{border-radius:22px 22px 0 0}.pyx-sheet .pyx-go.pyx-sm{width:auto;min-height:48px}
 }
+@media (prefers-reduced-motion:reduce){.pyx-scan{animation:none;top:48%}}
 </style>
 </head>
 <body>
@@ -2177,82 +2251,143 @@ function custLookup(){const p=ui.pay;if(!p)return;const nit=(p.nit||'').replace(
     else if(p.autoName){p.name='';p.autoName=false;const f=$('#fname');if(f)f.value=''}
     paint()},320)}
 function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?0:r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
-/* Cobro en una sola pantalla: cuenta a la izquierda, caja a la derecha (en celular: caja arriba, botón fijo abajo) */
+/* ===== Cobro a pantalla completa =====
+   Etapa "m": la cifra grande y cuatro formas de pago. Etapa "x": el método elegido, con teclado propio.
+   Al cobrar: un círculo se abre desde el botón y llena la pantalla. Sin la lista del pedido a la vista (queda en "Cuenta"). */
 const PORD=['efectivo','qr','tarjeta','mixto'];
-function payHead(t,done){
-  return `<header class="ph pyh">${done?'':`<button class="back" data-act="pback" aria-label="${ui.payFrom==='list'?'Volver a pedidos':'Volver al pedido'}">‹</button>`}<div class="pyt"><h2>${done?'Cobrado':'Cobrar mesa '+esc(t.id)}${!done&&ui.pay&&ui.pay.seat!=null?' · '+seatLbl(ui.pay.seat):''}</h2><span>${esc(t.zone)} · ${esc(t.waiter)} · ${t.pax} persona${t.pax>1?'s':''}</span></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header>`;
+const PTAG={efectivo:'Billetes y monedas',qr:'Transferencia',tarjeta:'Débito o crédito',mixto:'Dos o más formas'};
+const BILLS=[10,20,50,100,200];
+const MIXC={efectivo:'#2f9e5b',qr:'#e0a826',tarjeta:'#6b2bff'};
+const nfmt=v=>(+v||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+function payGoLabel(p,c){return`<span>Cobrar</span><b id="pgo">${bs(c.tot)}</b>`}
+function pyTop(t,p,c,stage){
+  const seat=p.seat!=null?' · '+seatLbl(p.seat):'';
+  return`<header class="pyx-top">
+    <button class="pyx-ib" data-act="${stage==='x'?'pbk':'pback'}" aria-label="${stage==='x'?'Cambiar forma de pago':'Cerrar cobro'}">${stage==='x'?'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+    <div class="pyx-tt"><em>Mesa ${esc(t.id)}</em><span>${esc(t.zone)} · ${esc(t.waiter)}${seat}</span></div>
+    ${stage==='x'?`<div class="pyx-mini" data-flip="tot"><span>${PM[p.method]}</span><b id="ptot">${bs(c.tot)}</b></div>`:`<button class="pyx-pill" data-act="pcta"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Cuenta <i>${c.its.reduce((a,i)=>a+i.q,0)}</i></button>`}
+  </header>`}
+function pyStageM(t,p,c){
+  const seats=hasSeats(t)?`<div class="pyx-seats" role="radiogroup" aria-label="Quién paga">${seatGroups(t).map(([k,sub])=>`<button role="radio" aria-checked="${p.seat===k}" class="${p.seat===k?'on':''}" data-act="pseat" data-v="${k}"><b>${k?'P'+k:'S/A'}</b><span>${bs(r2(sub*(1+SVC)))}</span></button>`).join('')}<button role="radio" aria-checked="${p.seat==null}" class="${p.seat==null?'on':''}" data-act="pseat" data-v="all"><b>Todos</b><span>${bs(r2(tTotal(t)*(1+SVC)))}</span></button></div>`:'';
+  return`<div class="pyx-m">
+    ${seats}
+    <div class="pyx-hero" data-flip="tot"><span class="pyx-lbl">Total a cobrar</span><b id="ptot">${bs(c.tot)}</b>
+      <div class="pyx-adj"><button class="pyx-sw ${p.nosvc?'':'on'}" data-act="psvc" data-v="${p.nosvc?1:0}" aria-pressed="${!p.nosvc}"><i></i>Servicio 10%${c.svc?` · ${bs(c.svc)}`:''}</button>${c.d?`<button class="pyx-tag" data-act="pcta">Descuento −${bs(c.d)}</button>`:''}</div></div>
+    <div class="pyx-ms" role="list">${PORD.map((k,i)=>`<button class="pyx-mt" role="listitem" data-act="pmethod" data-v="${k}" style="--i:${i}"><span class="pyx-ic">${PICON[k]}</span><b>${PM[k]}</b><small>${PTAG[k]}</small></button>`).join('')}</div>
+  </div>`}
+function pyKeys(){return`<div class="pyx-kp" role="group" aria-label="Teclado">${['1','2','3','4','5','6','7','8','9','00','0','del'].map(k=>`<button data-act="pkey" data-v="${k}" ${k==='del'?'aria-label="Borrar"':''}>${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('')}</div>`}
+function pyCash(p,c){const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.tot);
+  return`<div class="pyx-x pyx-cash"><div class="pyx-l">
+    <div class="pyx-disp"><span class="pyx-lbl">Recibido</span><b id="precv" class="${p.recv===''?'ph':''}">${p.recv===''?bs(c.tot):bs(+p.recv)}</b>
+      <div class="pyx-chg ${chg==null?'':chg<0?'neg':'pos'}" id="pchgw"><span>${chg!=null&&chg<0?'Falta':'Cambio'}</span><b id="chg">${chg==null?'Bs 0,00':bs(Math.abs(chg))}</b></div></div>
+    <div class="pyx-bills"><button class="pyx-ex" data-act="pexact">Exacto</button>${BILLS.map(v=>`<button class="pyx-bill" data-act="pbill" data-v="${v}" style="--b:var(--bill${v})"><i>${v}</i><span>Bs</span></button>`).join('')}</div>
+  </div><div class="pyx-r">${pyKeys()}<button class="pyx-clr" data-act="pkey" data-v="clr">Borrar todo</button></div></div>`}
+function pyQr(p,c){return`<div class="pyx-x pyx-qr"><div class="pyx-qrbox" aria-hidden="true"><div class="pyx-qrf">${PICON.qr}<i class="pyx-scan"></i></div></div>
+  <div class="pyx-qrt"><span class="pyx-lbl">Transferencia QR</span><b>${bs(c.tot)}</b><p>Muestra el QR del banco. Cobra cuando veas el pago acreditado.</p></div></div>`}
+function pyCardFace(p){const a=p.ca||'',b=p.cb||'',slot=(s,f)=>`<button class="pyx-cd ${p.kf===f?'on':''}" data-act="pkf" data-v="${f}" aria-label="${f==='card1'?'Primeros 4':'Últimos 4'}">${[0,1,2,3].map(i=>`<i class="${s[i]?'f':''}">${s[i]||'0'}</i>`).join('')}</button>`;
+  return`<div class="pyx-card"><div class="pyx-chip"></div><div class="pyx-cnum">${slot(a,'card1')}<span>•••• ••••</span>${slot(b,'card2')}</div><small>Copia los 4 primeros y 4 últimos del voucher</small></div>`}
+function pyCard(p,c){return`<div class="pyx-x pyx-tj"><div class="pyx-l"><span class="pyx-lbl">Tarjeta · pasa por el POS</span>${pyCardFace(p)}</div><div class="pyx-r">${pyKeys()}</div></div>`}
+function pyMix(p,c){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum);
+  return`<div class="pyx-x pyx-mix"><div class="pyx-l">
+    <div class="pyx-bar" aria-hidden="true">${MIXK.map(k=>`<i data-k="${k}" style="flex-grow:${c.tot?Math.min(v[k],c.tot):0};background:${MIXC[k]}"></i>`).join('')}</div>
+    <p class="pyx-left ${left<=.005?'done':''}" id="mxleft">${Math.abs(left)<.005?'Completo':left>0?'Falta <b>'+bs(left)+'</b>':'Sobra <b>'+bs(-left)+'</b> · va de cambio'}</p>
+    <div class="pyx-lanes">${MIXK.map(k=>`<div class="pyx-lane ${p.kf===k?'on':''}" style="--c:${MIXC[k]}"><button class="pyx-lt" data-act="pkf" data-v="${k}"><span class="pyx-ic">${PICON[k]}</span><span>${METHODS[k]}</span><b id="mx-${k}">${v[k]?bs(v[k]):'—'}</b></button><button class="pyx-rest" data-act="mxrest" data-k="${k}">Resto</button></div>`).join('')}</div>
+    ${v.tarjeta>0?`<div class="pyx-mcard"><span class="pyx-lbl">Voucher de tarjeta</span>${pyCardFace(p)}</div>`:''}
+  </div><div class="pyx-r">${pyKeys()}</div></div>`}
+function pyFacSum(p){if(p.sn)return'Sin datos';const n=(p.nit||'').trim();return n?`${p.dt===5?'NIT':'CI'} ${esc(n)}${p.name?' · '+esc(p.name):''}`:(p.dt===5?'NIT':'CI')+' · completar'}
+function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
+  return`<footer class="pyx-foot"><div class="pyx-fac"><span class="pyx-lbl">Factura</span><div class="pyx-seg" role="radiogroup" aria-label="Factura">${[['sn','Sin datos'],['1','CI'],['5','NIT']].map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div>${p.sn?'':`<button class="pyx-fs" data-act="pfacopen">${pyFacSum(p)}</button>`}</div>
+    <p class="err" id="perr" aria-live="polite"></p>
+    <button class="pyx-go" data-act="pconfirm">${payGoLabel(p,c)}<i class="pyx-arw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></footer>`}
+function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
+function pyDone(s){const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
+  return`<div class="pyx-done"><div class="pyx-dc">
+    <svg class="pyx-ck" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 33-36"/></svg>
+    <span class="pyx-lbl">Mesa ${esc(s.table)}${s.seat!=null?' · '+seatLbl(s.seat):''} · ${s.method==='mixto'?'Mixto':METHODS[s.method]}</span>
+    <b class="pyx-dt" id="pdtot">${bs(s.total)}</b>
+    ${chg>0?`<div class="pyx-dchg"><span>Entrega de cambio</span><b>${bs(chg)}</b></div>`:''}
+    <div class="pyx-dact"><button class="pyx-b2" data-act="pprint"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Imprimir</button><button class="pyx-b2" data-act="prcpt">Ver nota</button><button class="pyx-go pyx-ok" data-act="pdone"><span>Listo</span></button></div>
+  </div><div class="pyx-rc" id="pyrc" hidden>${receiptHTML(s)}</div></div>`}
+/* render: cambia de etapa con movimiento lateral y la cifra viaja entre etapas */
+function renderPay(dir=0){
+  const p=ui.pay,m=$('#modal');if(!p)return;
+  m.className='modal pay pyx'+(p.step===3?' done':'');
+  if(!m.querySelector('.pyx-root'))m.innerHTML='<div class="pyx-root"><div class="pyx-pane"></div></div><div class="pyx-scrim" hidden data-act="psheetx"></div><div class="pyx-sheet" id="pysheet" hidden></div>';
+  const root=m.querySelector('.pyx-root');
+  if(p.step===3){const s=p.sale,go=m.querySelector('.pyx-go'),r=go?go.getBoundingClientRect():null;
+    const lay=document.createElement('div');lay.className='pyx-pane pyx-donep';lay.innerHTML=pyDone(s);root.appendChild(lay);
+    const old=[...root.children].filter(x=>x!==lay);
+    const fin=()=>old.forEach(x=>x.remove());
+    if(RM||!r){fin();return}
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    lay.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(150vmax at ${cx}px ${cy}px)`}],{duration:620,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=fin;
+    const ck=lay.querySelector('.pyx-ck');ck.querySelector('circle').animate([{strokeDashoffset:340},{strokeDashoffset:0}],{duration:520,delay:260,easing:EASE,fill:'backwards'});ck.querySelector('path').animate([{strokeDashoffset:90},{strokeDashoffset:0}],{duration:380,delay:600,easing:EASE,fill:'backwards'});
+    ck.animate([{transform:'scale(.6)'},{transform:'scale(1.06)',offset:.7},{transform:'none'}],{duration:620,delay:240,easing:EASE,fill:'backwards'});
+    [...lay.querySelectorAll('.pyx-dc>span,.pyx-dt,.pyx-dchg,.pyx-dact')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,delay:420+i*80,easing:EASE,fill:'backwards'}));
+    countUp($('#pdtot'),s.total,700,420);
+    return}
+  const c=payCalc(),t=c.t,stage=p.stage||'m';
+  const html=pyTop(t,p,c,stage)+(stage==='m'?pyStageM(t,p,c):pyStageX(t,p,c));
+  const cur=root.querySelector('.pyx-pane:last-child');
+  if(!dir||RM||!cur||!cur.innerHTML){cur.innerHTML=html;cur.dataset.stage=stage;if(stage==='m'&&!dir&&!RM&&p.intro){p.intro=false;pyIntro(cur)}return}
+  const f0=cur.querySelector('[data-flip=tot] b'),r0=f0&&f0.getBoundingClientRect();
+  const nx=document.createElement('div');nx.className='pyx-pane';nx.dataset.stage=stage;nx.innerHTML=html;root.appendChild(nx);
+  cur.style.pointerEvents='none';
+  cur.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*6}%) scale(.98)`}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>cur.remove();
+  const f1=nx.querySelector('[data-flip=tot] b'),r1=f1&&f1.getBoundingClientRect();
+  if(r0&&r1){const s=r0.height/r1.height;f1.style.transformOrigin='left top';f1.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${s})`},{transform:'none'}],{duration:520,easing:EASE_D})}
+  const parts=nx.querySelectorAll(stage==='m'?'.pyx-hero>span,.pyx-adj,.pyx-mt,.pyx-seats':'.pyx-l>*,.pyx-qrbox,.pyx-qrt,.pyx-kp button,.pyx-foot>*');
+  parts.forEach((e,i)=>e.animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:380,delay:80+Math.min(i*22,320),easing:EASE,fill:'backwards'}));
 }
-function totalsHTML(c){
-  return `<div class="ptot"><div><span>Subtotal</span><b id="psub">${bs(c.sub)}</b></div>
-  <div id="pdrow" ${c.d?'':'hidden'}><span>Descuento</span><b id="pdis" class="neg">−${bs(c.d)}</b></div>
-  <div id="ptiprow" ${c.svc?'':'hidden'}><span>Servicio 10%</span><b id="psvc">${bs(c.svc)}</b></div></div>`;
+function pyIntro(el){
+  const h=el.querySelector('.pyx-hero b');h&&h.animate([{opacity:0,transform:'translateY(24px) scale(.96)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:560,delay:90,easing:EASE,fill:'backwards'});
+  el.querySelectorAll('.pyx-hero>span,.pyx-adj,.pyx-top>*').forEach((e,i)=>e.animate([{opacity:0},{opacity:1}],{duration:400,delay:160+i*40,fill:'backwards'}));
+  el.querySelectorAll('.pyx-mt').forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:520,delay:220+i*60,easing:EASE,fill:'backwards'}));
 }
-// billetes sugeridos: exacto y los redondeos que suele dar el cliente
-function quickCash(tot){const o=[];[10,50,100].forEach(s=>{const v=Math.ceil((tot+.001)/s)*s;if(v>tot&&!o.includes(v))o.push(v)});[200,500].forEach(v=>{if(v>tot&&!o.includes(v))o.push(v)});return o.sort((a,b)=>a-b).slice(0,3)}
-function payMethodHTML(c,p){
-  if(p.method==='efectivo')return`<div class="pycash"><label for="recv">Recibido</label><div class="pyin"><span>Bs</span><input id="recv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(p.recv)}" placeholder="${c.tot.toLocaleString('es-BO',{minimumFractionDigits:2})}"></div>
-    <div class="pyq"><button data-act="quick" data-v="exact" class="${p.recv!==''&&+p.recv===c.tot?'on':''}">Exacto</button>${quickCash(c.tot).map(v=>`<button data-act="quick" data-v="${v}" class="${+p.recv===v?'on':''}">${v.toLocaleString('es-BO')}</button>`).join('')}</div></div>`;
-  if(p.method==='mixto')return mixHTML(c);
-  if(p.method==='qr')return'<p class="pyhint">Muestra el QR y cobra cuando veas el pago.</p>';
-  if(p.method==='tarjeta')return'<p class="pyhint">Pasa la tarjeta por el POS y cobra cuando se apruebe.</p>';
-  return'';
-}
-function payFacHTML(p){const fk=p.sn?'sn':String(p.dt||1);
-  return`<section class="pyfac" aria-label="Factura"><div class="pyrow"><h3>Factura</h3><div class="pyseg" role="radiogroup" aria-label="Tipo de documento">${[['sn','Sin datos'],['1','CI'],['5','NIT']].map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div></div>
-  ${p.sn?'':`<div class="frow"><label>${p.dt===5?'NIT':'Carnet (CI)'}<input id="fnit" class="xl" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 6805783"></label><label class="sm">Compl.<input id="fcomp" class="xl" autocomplete="off" value="${esc(p.comp)}" placeholder="1A"></label></div>
+function countUp(el,to,ms,delay){if(!el||RM)return;const t0=performance.now()+delay;const step=now=>{const k=Math.min(Math.max((now-t0)/ms,0),1),e=1-Math.pow(1-k,3);el.textContent=bs(r2(to*e));if(k<1)requestAnimationFrame(step)};el.textContent=bs(0);requestAnimationFrame(step)}
+function bump(el){if(el&&!RM)el.animate([{transform:'scale(1.06)'},{transform:'none'}],{duration:240,easing:EASE})}
+/* actualizaciones en vivo sin volver a pintar la etapa */
+function updChange(){const p=ui.pay;if(!p||p.method!=='efectivo')return;const c=payCalc(),e=$('#precv');if(!e)return;const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.tot);
+  e.textContent=p.recv===''?bs(c.tot):bs(r);e.classList.toggle('ph',p.recv==='');const w=$('#pchgw');w.className='pyx-chg '+(chg==null?'':chg<0?'neg':'pos');w.firstElementChild.textContent=chg!=null&&chg<0?'Falta':'Cambio';$('#chg').textContent=chg==null?'Bs 0,00':bs(Math.abs(chg))}
+function updMix(){const p=ui.pay;if(!p||p.method!=='mixto'||!$('#mxleft'))return;const c=payCalc(),v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum),e=$('#mxleft');
+  e.innerHTML=Math.abs(left)<.005?'Completo':left>0?'Falta <b>'+bs(left)+'</b>':'Sobra <b>'+bs(-left)+'</b> · va de cambio';e.className='pyx-left '+(left<=.005?'done':'');
+  MIXK.forEach(k=>{const i=$(`.pyx-bar i[data-k="${k}"]`);if(i)i.style.flexGrow=c.tot?Math.min(v[k],c.tot):0;const b=$('#mx-'+k);if(b)b.textContent=v[k]?bs(v[k]):'—'});
+  const hasCard=!!$('.pyx-mcard');if(hasCard!==(v.tarjeta>0)){const cur=$('.pyx-mix>.pyx-l');if(cur){const tmp=document.createElement('div');tmp.innerHTML=pyMix(p,c);cur.replaceWith(tmp.querySelector('.pyx-l'))}}}
+function updCard(){const p=ui.pay,fc=$$('.pyx-card');if(!fc.length)return;const tmp=document.createElement('div');tmp.innerHTML=pyCardFace(p);fc.forEach(x=>x.replaceWith(tmp.firstElementChild.cloneNode(true)))}
+function updTotals(){const p=ui.pay;if(!p)return;const c=payCalc();const t=$('#ptot');if(t){t.textContent=bs(c.tot);bump(t)}const g=$('#pgo');if(g)g.textContent=bs(c.tot);const d=$('#pyctot');if(d)d.innerHTML=pyCtaTot(c);updChange();updMix()}
+/* teclado: escribe en el campo activo (recibido, partes del mixto o números de tarjeta) */
+function pyKey(v){const p=ui.pay;if(!p||p.stage!=='x')return;const f=p.kf||(p.method==='efectivo'?'recv':p.method==='tarjeta'?'card1':p.method==='mixto'?'efectivo':null);if(!f)return;
+  if(f==='card1'||f==='card2'){const k=f==='card1'?'ca':'cb';let x=p[k]||'';
+    if(v==='del')x=x.slice(0,-1);else if(v==='clr')x='';else x=(x+v).slice(0,4);
+    p[k]=x;p.card=(p.ca||'')+(p.cb||'');if(f==='card1'&&x.length===4&&v!=='del')p.kf='card2';
+    updCard();$('#perr').textContent='';return}
+  const get=()=>f==='recv'?p.recv:p.split[f]||'',set=x=>{if(f==='recv')p.recv=x;else p.split[f]=x};
+  let s=String(get()).replace('.',',');if(f==='recv'&&p.fresh){p.fresh=false;if(v!=='del')s=''}
+  if(v==='del')s=s.slice(0,-1);else if(v==='clr')s='';else{if(s.length>=7)return;s=s==='0'?v.replace(/^0+/,'')||'0':s+v}
+  const n=s===''?'':String(+s.replace(',','.'));set(n);
+  if(f==='recv'){updChange();bump($('#precv'))}else{updMix();bump($('#mx-'+f))}
+  $('#perr').textContent=''}
+/* hoja de factura */
+function pyFacSheet(){const p=ui.pay,sh=$('#pysheet'),sc=$('.pyx-scrim');
+  sh.innerHTML=`<div class="pyx-sh"><div class="pyx-shh"><b>${p.dt===5?'NIT':'Carnet (CI)'}</b><button class="pyx-go pyx-sm" data-act="psheetx"><span>Listo</span></button></div>
+  <div class="frow"><label>${p.dt===5?'NIT':'CI'}<input id="fnit" class="xl" inputmode="numeric" autocomplete="off" value="${esc(p.nit)}" placeholder="Ej. 6805783"></label><label class="sm">Compl.<input id="fcomp" class="xl" autocomplete="off" value="${esc(p.comp)}" placeholder="1A"></label></div>
   <div class="cfound ${p.found?'cf-ok':''}" id="cfound" aria-live="polite">${custMsg(p)}</div>
   <label>Nombre o razón social<input id="fname" class="xl" autocomplete="off" value="${esc(p.name)}" placeholder="Ej. Salinas"></label>
-  <details class="fmail" ${p.email?'open':''}><summary>Correo (opcional)</summary><input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></details>`}
-  ${p.method==='tarjeta'||p.method==='mixto'?`<div class="cardbox"><span class="cb-t"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Números del voucher${p.method==='mixto'?' (si hubo tarjeta)':''}</span><div class="cb-row"><input id="fcard1" class="cbx" inputmode="numeric" autocomplete="off" maxlength="4" value="${esc((p.card||'').replace(/\D/g,'').slice(0,4))}" placeholder="4567" aria-label="Primeros 4 números de la tarjeta"><span aria-hidden="true">•••• ••••</span><input id="fcard2" class="cbx" inputmode="numeric" autocomplete="off" maxlength="4" value="${esc((p.card||'').replace(/\D/g,'').slice(4,8))}" placeholder="1234" aria-label="Últimos 4 números de la tarjeta"></div><small>Primeros 4 y últimos 4</small></div>`:''}
-  </section>`}
-function payGoLabel(p,c){return p.method?`<span>Cobrar ${PM[p.method]}</span><b id="pgo">${bs(c.tot)}</b>`:'<span>Elige cómo paga</span>'}
-function renderPay(dir=0){
-  const p=ui.pay,m=$('#modal');
-  m.className='modal pay py s'+(p.step===3?3:1);
-  if(p.step===3){const s=p.sale,chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
-    m.innerHTML=payHead(s.tableObj,true)+`<div class="pydone"><div class="pydisp ok"><svg class="pyck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><div><span>Cobrado · ${s.method==='mixto'?'Mixto':METHODS[s.method]}</span><b>${bs(s.total)}</b></div>${chg>0?`<div class="pychg"><span>Cambio</span><b>${bs(chg)}</b></div>`:''}</div>
-    ${receiptHTML(s)}<div class="pact"><button class="btn sec" data-act="pprint">Imprimir</button><button class="btn pri" data-act="pdone">Listo</button></div></div>`;
-    if(!RM){const ck=m.querySelector('.pyck');ck&&ck.animate([{strokeDashoffset:160},{strokeDashoffset:0}],{duration:520,easing:EASE,fill:'backwards'});const b=m.querySelector('.pydisp b');b&&b.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:120,easing:EASE,fill:'backwards'})}
-    return}
-  p.step=1;
-  const c=payCalc(),t=c.t,n=c.its.reduce((a,i)=>a+i.q,0),wide=matchMedia('(min-width:761px)').matches;
-  m.innerHTML=payHead(t,false)+`<div class="pgrid pyg">
-  <section class="pypay">
-    <div class="pydisp"><div><span>Total</span><b id="ptot">${bs(c.tot)}</b></div>${p.method==='efectivo'?`<div class="pychg"><span>Cambio</span><b class="chg" id="chg">—</b></div>`:''}</div>
-    <div class="pyms" role="radiogroup" aria-label="Cómo paga">${PORD.map(k=>`<button class="pym ${p.method===k?'on':''}" role="radio" aria-checked="${p.method===k}" data-act="pmethod" data-v="${k}">${PICON[k]}<b>${PM[k]}</b></button>`).join('')}</div>
-    ${payMethodHTML(c,p)}
-    ${payFacHTML(p)}
-    <p class="err" id="perr" aria-live="polite"></p>
-  </section>
-  <details class="pycta" ${wide?'open':''}><summary><b>Cuenta</b><span>${n} producto${n===1?'':'s'} · ${bs(c.sub)}</span></summary>
-    <div class="plist">${hasSeats(t)?seatCards(t,p):`<ul>${c.its.map(i=>`<li><b class="q">${i.q}×</b><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><b>${bs(ip(i)*i.q)}</b></li>`).join('')}</ul>`}</div>
-    ${totalsHTML(c)}
-    <div class="pyopt"><button class="pyt2 ${p.nosvc?'':'on'}" data-act="psvc" data-v="${p.nosvc?1:0}" aria-pressed="${!p.nosvc}"><i aria-hidden="true"></i>Servicio 10%</button>
-    ${p.discOpen?`<div class="dline"><label class="sr" for="pdisc">Descuento en Bs</label><input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="Descuento Bs"><button class="btn sec" data-act="pdclear">Quitar</button></div>`:`<button class="dbtn" data-act="pdopen">Descuento</button>`}</div>
-    <p class="err" id="derr"></p>
-  </details>
-  <div class="pygo"><button class="btn pri go" data-act="pconfirm" ${p.method?'':'disabled'}>${payGoLabel(p,c)}</button></div>
-  </div>`;
-  updChange();updMix();
-  if(p.discOpen&&p.focusDisc){$('#pdisc')?.focus();p.focusDisc=false}
-}
-function updTotals(){
-  const c=payCalc();$('#pdrow').hidden=!c.d;$('#pdis').textContent='−'+bs(c.d);const tr=$('#ptiprow');if(tr){tr.hidden=!c.svc;$('#psvc').textContent=bs(c.svc)}const mt=$('.mx-tot');if(mt)mt.textContent=bs(c.tot);$('#ptot').textContent=bs(c.tot);const g=$('#pgo');if(g)g.textContent=bs(c.tot);
-  if(!RM)$('#ptot').animate([{transform:'scale(1.08)'},{transform:'none'}],{duration:260,easing:EASE});
-}
+  <label>Correo (opcional)<input id="fmail" type="email" inputmode="email" autocomplete="off" value="${esc(p.email)}" placeholder="cliente@correo.com"></label></div>`;
+  pySheetOpen(sh,sc);setTimeout(()=>$('#fnit')?.focus(),RM?0:260)}
+function pySheetOpen(sh,sc){sh.hidden=false;sc.hidden=false;if(!RM){sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});sc.animate([{opacity:0},{opacity:1}],{duration:300})}}
+function pySheetClose(){const sh=$('#pysheet'),sc=$('.pyx-scrim');if(!sh||sh.hidden)return;const fin=()=>{sh.hidden=true;sc.hidden=true;sh.innerHTML='';const p=ui.pay;if(p&&p.stage==='x'){const fs=$('.pyx-fs');if(fs)fs.innerHTML=pyFacSum(p)}};
+  if(RM){fin();return}sh.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{fin();sh.getAnimations().forEach(a=>a.cancel())};sc.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).onfinish=()=>sc.getAnimations().forEach(a=>a.cancel())}
+/* hoja de cuenta: productos, servicio y descuento */
+function pyCtaTot(c){return`<div><span>Subtotal</span><b>${bs(c.sub)}</b></div>${c.d?`<div><span>Descuento</span><b class="neg">−${bs(c.d)}</b></div>`:''}${c.svc?`<div><span>Servicio 10%</span><b>${bs(c.svc)}</b></div>`:''}<div class="g"><span>Total</span><b>${bs(c.tot)}</b></div>`}
+function pyCta(){const p=ui.pay,c=payCalc(),sh=$('#pysheet'),sc=$('.pyx-scrim');
+  sh.innerHTML=`<div class="pyx-sh pyx-shc"><div class="pyx-shh"><b>Cuenta</b><button class="pyx-go pyx-sm" data-act="psheetx"><span>Listo</span></button></div>
+  <ul class="pyx-its" data-lenis-prevent>${c.its.map(i=>`<li><i>${i.q}</i><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><b>${bs(ip(i)*i.q)}</b></li>`).join('')}</ul>
+  <label class="pyx-dl">Descuento (Bs)<input id="pdisc" type="number" inputmode="decimal" min="0" step="0.5" max="${c.sub}" value="${p.disc||''}" placeholder="0,00"></label><p class="err" id="derr"></p>
+  <div class="pyx-ctot" id="pyctot">${pyCtaTot(c)}</div></div>`;
+  pySheetOpen(sh,sc)}
 const MIXK=['efectivo','qr','tarjeta'];
-function mixHTML(c){const sp=ui.pay.split;return`<div class="mix"><h3>Pago mixto <span class="mx-tot">${bs(c.tot)}</span></h3>
-  ${MIXK.map(k=>`<div class="mx-row" data-k="${k}"><span class="mx-ic">${PICON[k]}</span><b>${METHODS[k]}</b><div class="mx-in"><span>Bs</span><input id="mx-${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(sp[k])}" placeholder="0,00" aria-label="${METHODS[k]}"></div><button class="mx-rest" data-act="mxrest" data-k="${k}">Resto</button></div>`).join('')}
-  <div class="mx-bar" aria-hidden="true">${MIXK.map(k=>`<i data-k="${k}"></i>`).join('')}</div>
-  <p class="mx-left" id="mxleft"></p>
-  <div class="mx-cash" id="mxcash" hidden><label>Efectivo recibido<input id="mrecv" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(ui.pay.mrecv)}" placeholder="0,00"></label><p>Cambio <b id="mchg">—</b></p></div></div>`}
 function mixVals(){const sp=ui.pay.split,o={};MIXK.forEach(k=>o[k]=r2(Math.max(+sp[k]||0,0)));return o}
-function updMix(){if(!ui.pay||ui.pay.method!=='mixto'||!$('#mxleft'))return;const c=payCalc(),v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum),e=$('#mxleft');
-  e.textContent=Math.abs(left)<.005?'Completo':left>0?'Falta '+bs(left):'Sobra '+bs(-left)+' · se devuelve de cambio';e.className='mx-left '+(Math.abs(left)<.005?'mx-ok':left>0?'':'mx-ok');
-  MIXK.forEach(k=>{const i=$(`.mx-bar i[data-k="${k}"]`);if(i)i.style.flexGrow=c.tot?Math.min(v[k],c.tot):0});
-  const mc=$('#mxcash');mc.hidden=!(v.efectivo>0);const r=parseFloat(ui.pay.mrecv),g=$('#mchg');$('#mrecv').placeholder=v.efectivo?bs(v.efectivo).replace('Bs ',''):'0,00';
-  g.textContent=isNaN(r)?'—':r<v.efectivo?'Falta '+bs(r2(v.efectivo-r)):bs(r2(r-v.efectivo));g.style.color=!isNaN(r)&&r<v.efectivo?'var(--alert)':''}
-function updChange(){const e=$('#chg');if(!e)return;const r=parseFloat(ui.pay.recv),c=payCalc();e.textContent=isNaN(r)?'—':r<c.tot?'Falta '+bs(r2(c.tot-r)):bs(r2(r-c.tot));e.style.color=!isNaN(r)&&r<c.tot?'var(--alert)':''}
 function setSheet(open){
   const o=$('.order');ui.sheet=open;if(!o)return;
   if(open){o.classList.remove('closing');o.classList.add('sheet-open');document.body.style.overflow='hidden';
@@ -2269,15 +2404,14 @@ function seatCards(t,p){const all=p.seat==null;
     ${pl.length?`<div class="pc-p">${pl.map(([a,b])=>`<span>${esc(a.trim())} <b>${esc(b)}</b></span>`).join('')}</div>`:''}</button>`}).join('');
   return`<h3>Cuenta dividida <span>${seatGroups(t).length} por cobrar</span></h3><div class="pcards">${cards}</div><button class="pall ${all?'on':''}" data-act="pseat" data-v="all">${all?'Cobrando toda la mesa junta':'Cobrar toda la mesa junta'} · ${bs(r2(tTotal(t)*(1+SVC)))}</button>`}
 function payPre(t,seat){const v=planOf(t,planKey(seat))||{};return{method:v.m||null,recv:v.m==='efectivo'&&v.recv!=null?String(v.recv):'',split:{efectivo:'',qr:'',tarjeta:'',...(v.m==='mixto'?Object.fromEntries(Object.entries(v.split||{}).map(([a,b])=>[a,String(b)])):{})}}}
-function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,disc:0,discOpen:false,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:true,dt:1};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderPay();
-  // un solo movimiento: la pantalla de cobro sube desde abajo
-  if(!RM)$('#modal').animate([{transform:'translateY(36px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:EASE})}
+function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,stage:'m',intro:true,kf:null,ca:'',cb:'',disc:0,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:true,dt:1};const ov=$('#ov'),m=$('#modal');ov.classList.add('full');ov.hidden=false;m.innerHTML='';renderPay();
+  if(!RM)m.animate([{opacity:0,transform:'scale(1.02)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE})}
 function closePay(){
   const done=ui.pay&&ui.pay.step===3,fromList=ui.payFrom==='list';ui.pay=null;ui.payFrom=null;const ov=$('#ov'),m=$('#modal');
-  const hide=()=>{ov.hidden=true;ov.classList.remove('full')};
+  const hide=()=>{ov.hidden=true;ov.classList.remove('full');m.innerHTML='';m.className='modal'};
   const fin=()=>{hide();if(fromList){ui.table=null;render();if(done&&!RM)stagger('.oc2',0,14,40)}else if(done){setSheet(false);ui.table=null;go('mesas')}};
   if(RM){fin();return}
-  m.animate([{transform:'none',opacity:1},{transform:'translateY(28px)',opacity:0}],{duration:180,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{fin();m.getAnimations().forEach(x=>x.cancel())};
+  m.animate([{transform:'none',opacity:1},{transform:'scale(.98)',opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{fin();m.getAnimations().forEach(x=>x.cancel())};
 }
 function toStep2(){
   const p=ui.pay;
@@ -2497,7 +2631,16 @@ document.addEventListener('click',e=>{
   if(a==='kdall'){const[t0,s0]=ui.kdOpen||[];kdPend(t0,s0).forEach(k=>DB.done(k));closeSmall();render();toast(`Mesa ${t0}: entregado`);return}
   if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);const fin=()=>{render();toast(`Mesa ${k.table}: entregado`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:200,easing:EASE}).onfinish=fin}return}
   if(a==='psvc'){ui.pay.nosvc=b.dataset.v==='0';renderPay();return}
-  if(a==='pmethod'){ui.pay.method=b.dataset.v;renderPay();if(b.dataset.v==='efectivo'&&matchMedia('(min-width:761px)').matches)$('#recv')?.focus({preventScroll:true});return}
+  if(a==='pmethod'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.method=v;p.stage='x';p.kf={efectivo:'recv',tarjeta:'card1',mixto:'efectivo'}[v]||null;renderPay(1);return}
+  if(a==='pbk'&&ui.pay){ui.pay.stage='m';ui.pay.kf=null;pySheetClose();renderPay(-1);return}
+  if(a==='pkey'){if(!RM)b.animate([{transform:'scale(.92)'},{transform:'none'}],{duration:220,easing:EASE});pyKey(b.dataset.v);return}
+  if(a==='pkf'&&ui.pay){ui.pay.kf=b.dataset.v;$$('.pyx-lane').forEach(x=>x.classList.toggle('on',x.querySelector('[data-v]')?.dataset.v===b.dataset.v));updCard();return}
+  if(a==='pbill'&&ui.pay){const v=+b.dataset.v;ui.pay.recv=String(r2((+ui.pay.recv||0)+v));ui.pay.kf='recv';ui.pay.fresh=true;if(!RM)b.animate([{transform:'translateY(0)'},{transform:'translateY(-10px) rotate(-3deg)'},{transform:'none'}],{duration:320,easing:EASE});updChange();bump($('#precv'));$('#perr').textContent='';return}
+  if(a==='pexact'&&ui.pay){ui.pay.recv=String(payCalc().tot);ui.pay.fresh=true;updChange();bump($('#precv'));$('#perr').textContent='';return}
+  if(a==='pfacopen'&&ui.pay){pyFacSheet();return}
+  if(a==='psheetx'){pySheetClose();return}
+  if(a==='pcta'&&ui.pay){pyCta();return}
+  if(a==='prcpt'){const r=$('#pyrc');if(r){r.hidden=!r.hidden;b.textContent=r.hidden?'Ver nota':'Ocultar nota';if(!r.hidden&&!RM)r.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE})}return}
   if(a==='pdopen'){ui.pay.discOpen=true;ui.pay.focusDisc=true;renderPay();return}
   if(a==='pdclear'){Object.assign(ui.pay,{disc:0,discOpen:false});renderPay();return}
   if(a==='pstep'){if(b.dataset.v==='2')toStep2();else{ui.pay.step=1;renderPay(-1)}return}
@@ -2548,11 +2691,14 @@ document.addEventListener('click',e=>{
   if(a==='pprint'){printReceipt();return}
   if(a==='pseat'&&ui.pay){ui.pay.seat=b.dataset.v==='all'?null:+b.dataset.v;ui.pay.disc=0;const tt=T(ui.table),pp=payPre(tt,ui.pay.seat);Object.assign(ui.pay,{method:pp.method,recv:pp.recv,split:pp.split});renderPay();return}
   if(a==='pdone'){const t=T(ui.table);if(t&&t.items.length&&ui.pay&&ui.pay.sale&&ui.pay.sale.seat!=null){openPay();toast('Siguiente persona');return}closePay();return}
-  if(a==='mxrest'&&ui.pay){const k=b.dataset.k,c=payCalc(),v=mixVals(),others=r2(MIXK.filter(x=>x!==k).reduce((a,x)=>a+v[x],0)),val=Math.max(r2(c.tot-others),0);ui.pay.split[k]=val?String(val):'';$('#mx-'+k).value=ui.pay.split[k];updMix();$('#perr').textContent='';return}
+  if(a==='mxrest'&&ui.pay){const k=b.dataset.k,c=payCalc(),v=mixVals(),others=r2(MIXK.filter(x=>x!==k).reduce((a,x)=>a+v[x],0)),val=Math.max(r2(c.tot-others),0);ui.pay.split[k]=val?String(val):'';ui.pay.kf=k;$$('.pyx-lane').forEach(x=>x.classList.toggle('on',x.querySelector('[data-v]')?.dataset.v===k));updMix();bump($('#mx-'+k));$('#perr').textContent='';return}
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;$$('.pyq button').forEach(x=>x.classList.toggle('on',x===b));updChange();$('#perr').textContent='';return}
-  if(a==='pfac'&&ui.pay){const v=b.dataset.v;ui.pay.sn=v==='sn';if(v!=='sn')ui.pay.dt=+v;renderPay();if(v!=='sn')$('#fnit')?.focus();return}
+  if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;const c=payCalc(),ft=$('.pyx-foot');if(ft){const tmp=document.createElement('div');tmp.innerHTML=pyFoot(p,c);ft.replaceWith(tmp.firstElementChild)}if(v!=='sn')pyFacSheet();return}
   if(a==='pclose'){closePay();return}
-  if(a==='pconfirm'){confirmPay();return}
+  if(a==='pconfirm'&&ui.pay){const p=ui.pay,c=payCalc(),err=$('#perr');
+    if(!p.sn&&(!/^\d{4,15}$/.test((p.nit||'').trim())||!(p.name||'').trim())){pyFacSheet();return}
+    const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&v.tarjeta>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';updCard();err.textContent='Faltan números del voucher';const cd=$('.pyx-card');if(cd&&!RM)cd.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return}
+    confirmPay();if(err&&err.textContent&&!RM)err.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});return}
   if(a==='reset0'){ui.confirmReset=true;render();return}
   if(a==='reset0no'){ui.confirmReset=false;render();return}
   if(a==='reset0yes'){ui.confirmReset=false;DB.reset().then(()=>{ui.table=null;render();toast('Todo quedó en cero')}).catch(e=>toast(errMsg(e)));return}
@@ -2608,7 +2754,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='ni'&&t&&!e.target.dataset.done){DB.note(t,+e.target.dataset.i,e.target.value.trim());render()}
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&ui.close){exitClose()}else if(e.key==='Escape'&&ui.pay){if(ui.pay.step===2){ui.pay.step=1;renderPay(-1)}else closePay()}else if(e.key==='Escape'&&ui.sheet)setSheet(false);
+  if(ui.pay&&ui.pay.stage==='x'&&ui.pay.step!==3&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$('#pysheet').hidden){if(/^[0-9]$/.test(e.key)){e.preventDefault();pyKey(e.key);return}if(e.key==='Backspace'){e.preventDefault();pyKey('del');return}if(e.key==='Enter'){e.preventDefault();$('[data-act="pconfirm"]')?.click();return}}
+  if(e.key==='Escape'&&ui.close){exitClose()}else if(e.key==='Escape'&&ui.pay){if($('#pysheet')&&!$('#pysheet').hidden)pySheetClose();else if(ui.pay.stage==='x'&&ui.pay.step!==3){ui.pay.stage='m';renderPay(-1)}else closePay()}else if(e.key==='Escape'&&ui.sheet)setSheet(false);
   if(e.key==='Enter'&&e.target.id==='ntx'){e.preventDefault();$('[data-act="ntok"]')?.click();return}
   if(e.key==='Enter'&&e.target.id==='ni'){e.target.dataset.done='1';const t=ui.table&&T(ui.table);if(t)DB.note(t,+e.target.dataset.i,e.target.value.trim());ui.note=null;render()}
   if(!$('#login').hidden&&e.key==='Enter'){e.preventDefault();tryLogin()}
