@@ -2370,9 +2370,13 @@ function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
 function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
 /* Factura en la pantalla de cobrado: anillo que gira mientras se emite y se cierra en un check con sonido */
 let pyAC=null;
-function pyAudioUnlock(){try{pyAC=pyAC||new(window.AudioContext||window.webkitAudioContext)();if(pyAC.state==='suspended')pyAC.resume()}catch(e){}}
-function pyChime(){if(!pyAC)return;try{const t=pyAC.currentTime+.03,out=pyAC.createGain();out.gain.value=.2;out.connect(pyAC.destination);
+// sonido: iPad/Safari solo deja sonar tras un toque; 'playback' hace que suene aunque el iPad esté en silencio
+function pyAudioUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  try{if(!pyAC){pyAC=new(window.AudioContext||window.webkitAudioContext)();const b=pyAC.createBuffer(1,1,22050),n=pyAC.createBufferSource();n.buffer=b;n.connect(pyAC.destination);n.start(0)}if(pyAC.state!=='running')pyAC.resume()}catch(e){}}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,pyAudioUnlock,{capture:true,passive:true}));
+function pyChime(r){if(!pyAC)pyAudioUnlock();if(!pyAC)return;if(pyAC.state!=='running'&&!r){pyAC.resume().then(()=>pyChime(1),()=>{});return}try{const t=pyAC.currentTime+.03,out=pyAC.createGain();out.gain.value=.2;out.connect(pyAC.destination);
   [[1318.5,0],[1975.5,.12]].forEach(([f,d])=>[[f,1,1.1],[f*2,.18,.35],[f*3,.06,.2]].forEach(([hz,amp,len])=>{const o=pyAC.createOscillator(),g=pyAC.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(amp,t+d+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(out);o.start(t+d);o.stop(t+d+len+.05)}))}catch(e){}}
+function pyDing(s,ms){if(s._ding)return;s._ding=1;setTimeout(()=>pyChime(),ms)}
 function pyInvState(s){const v=s.invoice;if(!v||typeof v!=='object')return null;if(v.cuf)return'ok';if(v.estado==='ERROR')return'bad';return'wait'}
 function pyInvText(s,st){const v=s.invoice||{};
   if(st==='ok')return`<b>Factura N° ${esc(String(v.numero||''))}</b><span>${v.demo?'Demostración · sin valor':v.env==='sandbox'?'Prueba · sin valor legal':'Emitida y válida en Impuestos'}</span>${v.url?`<a class="pyx-ia" href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}`;
@@ -2384,11 +2388,11 @@ function pyInvHTML(s){const st=pyInvState(s);if(!st)return'';
     <div class="pyx-invt">${pyInvText(s,st)}</div></div>`}
 function pyInvPaint(){const p=ui.pay,el=$('#pyinv');if(!p||!p.sale||!el)return;const s=p.sale,st=pyInvState(s);if(!st||el.dataset.st===st&&st!=='bad')return;
   el.dataset.st=st;const t=el.querySelector('.pyx-invt');t.innerHTML=pyInvText(s,st);
-  if(st==='ok')setTimeout(pyChime,480);if(!RM){t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:200,easing:EASE,fill:'backwards'});if(st==='ok')el.animate([{transform:'scale(1)'},{transform:'scale(1.025)',offset:.35},{transform:'none'}],{duration:560,delay:480,easing:EASE})}}
+  if(st==='ok')pyDing(s,480);if(!RM){t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:200,easing:EASE,fill:'backwards'});if(st==='ok')el.animate([{transform:'scale(1)'},{transform:'scale(1.025)',offset:.35},{transform:'none'}],{duration:560,delay:480,easing:EASE})}}
 // en demostración no hay Impuestos: se simula la espera para ver el movimiento
 function pyInvDemo(s){if(LIVE||s.invoice&&typeof s.invoice==='object')return;s.invoice={estado:'ENVIANDO'};const id=s.id;
   setTimeout(()=>{const p=ui.pay;if(!p||!p.sale||p.sale.id!==id)return;p.sale.invoice={numero:id,cuf:'DEMO',demo:true};pyInvPaint()},3400)}
-function pyDone(s){pyInvDemo(s);const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
+function pyDone(s){pyInvDemo(s);if(pyInvState(s)==='ok')pyDing(s,900);const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
   return`<div class="pyx-done"><div class="pyx-dc">
     <svg class="pyx-ck" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 33-36"/></svg>
     <span class="pyx-lbl">Mesa ${esc(s.table)}${s.seat!=null?' · '+seatLbl(s.seat):''} · ${s.method==='mixto'?'Mixto':METHODS[s.method]}</span>
