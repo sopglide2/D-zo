@@ -55,10 +55,17 @@ const LOGO_S = (() => {
 // Ícono de cambio (flechas ⇄), 96 x 64 px
 const CHG_ICON = { w: 96, h: 64, b: Buffer.from('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA+AAAAAAAAAAAAAAA/AAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/8AAAAAAAAAAAAAA//AAAAAAAAAAAAAA//wAAAAAAAAAAAAA//8AAAP///////////+AAAP////////////gAAP////////////4AAP////////////+AAP////////////4AAP////////////gAAP///////////+AAAAAAAAAAAAA//8AAAAAAAAAAAAA//wAAAAAAAAAAAAA//AAAAAAAAAAAAAA/8AAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/AAAAAAAAAAAAAAA+AAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAADgAAAAAAAAAAAAAAPgAAAAAAAAAAAAAAfgAAAAAAAAAAAAAB/gAAAAAAAAAAAAAH/gAAAAAAAAAAAAAf/gAAAAAAAAAAAAB//gAAAAAAAAAAAAH//gAAAAAAAAAAAAP///////////+AAA////////////+AAD////////////+AAP////////////+AAD////////////+AAA////////////+AAAP///////////+AAAH//gAAAAAAAAAAAAB//gAAAAAAAAAAAAAf/gAAAAAAAAAAAAAH/gAAAAAAAAAAAAAB/gAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAPgAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'base64') };
 class Doc {
-  constructor() { this.b = [Buffer.from([ESC, 0x40])]; if (ACC) this.raw([ESC, 0x74, 16]); }
+  constructor() {
+    // ESC @ reinicia; FS . apaga el modo de caracteres chinos de las impresoras genéricas
+    // (en las Epson normales no hace nada) para que los acentos no salgan como símbolos raros.
+    this.b = [Buffer.from([ESC, 0x40, 0x1c, 0x2e])];
+    if (ACC) this.raw([ESC, 0x74, 16]);
+  }
   raw(a) { this.b.push(Buffer.from(a)); return this; }
-  st({ align = 'left', em = false, dw = false, dh = false, reverse = false } = {}) {
-    return this.raw([ESC, 0x61, { left: 0, center: 1, right: 2 }[align], ESC, 0x45, em ? 1 : 0, GS, 0x21, (dw ? 0x10 : 0) | (dh ? 0x01 : 0), GS, 0x42, 0]);
+  st({ align = 'left', em = false, dw = false, dh = false, reverse = false, x = 0, y = 0 } = {}) {
+    // x / y: tamaño de letra 1, 2 o 3 veces (si no se indican, usa dw / dh)
+    const w = Math.min(3, Math.max(1, x || (dw ? 2 : 1))) - 1, h = Math.min(3, Math.max(1, y || (dh ? 2 : 1))) - 1;
+    return this.raw([ESC, 0x61, { left: 0, center: 1, right: 2 }[align], ESC, 0x45, em ? 1 : 0, ESC, 0x47, em ? 1 : 0, GS, 0x21, (w << 4) | h, GS, 0x42, reverse ? 1 : 0]);
   }
   text(s) { this.b.push(Buffer.from(plain(s) + '\n', ACC ? 'latin1' : 'ascii')); return this; }
   line(s = '', o) { if (o) this.st(o); return this.text(s); }
@@ -129,30 +136,49 @@ export function renderTicket(job, opts = {}) {
   const at = when(p.at || Date.parse(job.created_at) || Date.now(), tz);
 
   if (job.kind === 'comanda') {
-    if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
+    // Comanda para cocina y barra: todo en negrita y grande para leer de lejos
+    const AREA = { cocina: 'COCINA', barra: 'BARRA' }[job.target] || '';
+    const G = Math.floor(W / 2); // columnas con letra doble ancho
+    if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true, dw: true, dh: true });
     if (p.anula) {
       // aviso de producto restado: no se prepara
-      d.line('*** YA NO PREPARAR ***', { align: 'center', em: true, dw: true, dh: true });
-      d.feed(1);
+      d.line('YA NO PREPARAR', { align: 'center', em: true, dw: true, dh: true });
+      d.hr('=');
       d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
-      d.line(at, { align: 'center' });
-      d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
+      d.line(at, { align: 'center', em: true });
+      d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center', em: true });
       d.hr('=');
-      for (const i of p.items || []) d.lines(wrap(`${i.q} x ${String(i.n || '').replace(/^YA NO PREPARAR: /, '')}`, Math.floor(W / 2)), { em: true, dw: true, dh: true });
+      for (const i of p.items || []) d.lines(wrap(`${i.q}  ${String(i.n || '').replace(/^YA NO PREPARAR: /, '')}`, G), { em: true, dw: true, dh: true });
       d.hr('=');
-      d.line('ANULADO - no preparar', { align: 'center', em: true });
+      d.line('ANULADO - NO PREPARAR', { align: 'center', em: true, dh: true });
       return d.xmlBody();
     }
-    d.logo();
-    d.feed(1);
+    if (AREA) d.line(AREA, { align: 'center', em: true });
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
-    d.feed(1);
-    d.line(at, { align: 'center' });
-    d.line(`Mesero: ${p.waiter || '-'}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center' });
-    d.hr();
-    itemTable(d, p.items);
-    d.hr();
-    d.line(`Comanda #${p.ticket || ''} - ${p.by || ''}`, { align: 'center' });
+    d.line(at.split(' ').pop(), { align: 'center', em: true });
+    d.line(`Mesero: ${p.waiter || '-'}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center', em: true });
+    d.hr('=');
+    // Cantidad y producto en negrita y letra alta (ancho normal: no gasta tanto papel)
+    // Bloque centrado en el papel; cantidades alineadas dentro del bloque.
+    // Letra normal en negrita con 2 puntos de aire entre letras (no se ven pegadas).
+    const ESP = 2, WE = Math.floor((W * 12) / (12 + ESP)); // columnas reales con ese espacio
+    const C = 5, NW = WE - C - 2;
+    const filas = (p.items || []).map((i) => ({
+      q: String(i.q),
+      ls: wrap(String(i.n || '').toUpperCase(), NW),
+      ns: i.note ? wrap('>> ' + String(i.note).toUpperCase(), NW) : [],
+    }));
+    const ancho = C + Math.max(8, ...filas.map((f) => Math.max(...f.ls.map((l) => l.length), ...f.ns.map((l) => l.length))));
+    const M = ' '.repeat(Math.max(0, Math.floor((WE - ancho) / 2)));
+    d.raw([ESC, 0x20, ESP]);
+    filas.forEach((f, n) => {
+      if (n) d.raw([ESC, 0x64, 1]); // una línea de aire entre productos
+      d.lines(f.ls.map((l, k) => M + (k ? '' : f.q).padEnd(C) + l), { em: true });
+      if (f.ns.length) d.lines(f.ns.map((l) => M + ' '.repeat(C) + l), { em: true });
+    });
+    d.raw([ESC, 0x20, 0]);
+    d.hr('=');
+    d.line(`Comanda #${p.ticket || ''} - ${p.by || ''} - ${at}`, { align: 'center', em: true });
     return d.xmlBody();
   }
 
