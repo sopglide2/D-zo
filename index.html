@@ -405,6 +405,12 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .lgo.busy svg{opacity:0;transform:scale(.6)}.lgo.busy::after{opacity:1;animation:lspin .8s linear infinite}
 .lgo.busy::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;position:absolute;animation:lpul 1s ease-in-out infinite}
 @keyframes lpul{50%{transform:scale(.5);opacity:.5}}
+.lform[hidden],#ifields[hidden],.lcta[hidden]{display:none}#ifields{display:grid;gap:18px}
+.ltit{margin:0 0 4px;font-family:Outfit,sans-serif;font-weight:600;font-size:clamp(24px,3vw,32px);color:var(--tx)}
+.lsub{margin:0;color:var(--tm);font-size:15px;line-height:1.45}
+.lcta{min-height:56px;border:0;border-radius:16px;font:600 18px Outfit,sans-serif;color:#fff;background:radial-gradient(circle at 30% 25%,#8f63ff,var(--vi) 60%,#4b16d6);box-shadow:0 14px 40px rgba(107,43,255,.35);cursor:pointer;margin-top:8px}
+.lcta:disabled{opacity:.6;cursor:wait}
+.lcta.ghost{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
 .lerr{min-height:1.3em;margin:0;color:#ff9a76;font-weight:600;font-size:15px}
 .lhint{margin:0;font-size:13px;color:var(--tm);opacity:.8}.lhint[hidden]{display:none}.lst{margin:0;font-size:12px;color:var(--vl)}.lst:empty{display:none}
 .lfoot{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px clamp(22px,6vw,72px) max(16px,env(safe-area-inset-bottom));width:min(1100px,100%);margin:0 auto;font-size:12px;color:var(--tm)}
@@ -444,6 +450,9 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .tgs{display:grid;gap:6px}.tg{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px;text-align:left;font-weight:500}.tg i{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);flex:none;display:grid;place-items:center}.tg.on{border-color:#6b2bff;background:var(--redk)}.tg.on i{background:#6b2bff;border-color:#6b2bff}.tg.on i::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
 .hlp{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px}.hlp summary{font-weight:600;cursor:pointer}.hlp ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.hlp code{background:var(--card);border-radius:6px;padding:1px 6px}
 .plog{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14px}.plog li{display:grid;grid-template-columns:5.5em 1fr auto auto;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding:6px 0}
+.invbox{margin-top:14px;padding:14px;border-radius:14px;background:rgba(107,43,255,.07);display:grid;gap:10px}
+.invbox input[readonly]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:13px ui-monospace,monospace}
+.invbox .rowb{flex-wrap:wrap}
 .sff{background:var(--bg);border-radius:14px;padding:14px;display:grid;gap:10px}.frow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fl select{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;min-height:50px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}.chk input{width:20px;height:20px}.rowb{display:flex;gap:8px;justify-content:flex-end}.rowb .btn{grid-column:auto;min-width:120px}
 .t80{width:72mm;color:#000;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace}.t80 hr{border:0;border-top:1px dashed #000;margin:6px 0}
@@ -1189,6 +1198,19 @@ html.pyx-lock #ov{background:#211b17}
 <button type="submit" class="lgo" id="lgo" data-act="pinok" aria-label="Ingresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 <p class="lerr" id="lerr" role="alert"></p>
 <p class="lhint" id="lhint" hidden>dozo / dozo1 · mesero1 / mesero1</p><p class="lst" id="lstation"></p>
+</form>
+<form class="lform" id="iform" onsubmit="return false" autocomplete="off" hidden>
+<h1 class="ltit" id="ititle">Crear tu cuenta</h1>
+<p class="lsub" id="isub">Revisando la invitación…</p>
+<div id="ifields" hidden>
+<label class="lf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="iname" maxlength="40" autocomplete="name" placeholder="Tu nombre" aria-label="Tu nombre"></label>
+<label class="lf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3m10 0h3M12 4v3m0 10v3"/><circle cx="12" cy="12" r="4"/></svg><input id="iuser" maxlength="30" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Usuario (para ingresar)" aria-label="Usuario"></label>
+<label class="lf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input id="ipass" type="password" maxlength="64" autocomplete="new-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"></label>
+<label class="lf"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input id="ipass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repite la contraseña" aria-label="Repite la contraseña"></label>
+<button type="submit" class="lcta" id="igo" data-act="invacc">Crear cuenta</button>
+</div>
+<button type="button" class="lcta ghost" id="iback" data-act="invback" hidden>Ir al ingreso</button>
+<p class="lerr" id="ierr" role="alert"></p>
 </form>
 </div>
 <div class="lfoot"><span class="lmode" id="lmode"></span><div class="pbrand lpb"><svg class="plogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6b2bff"/><path d="M11 23V9h6.2a4.6 4.6 0 0 1 0 9.2H11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="2.2" fill="#e4e3de"/></svg><b>Pay<em>Pos</em></b></div></div></div>
@@ -2392,11 +2414,14 @@ function netPrintersHTML(){
    <li>En <b>Server Direct Print</b>: actívalo, pega la dirección del área en <b>URL</b> e <b>Interval</b> 3 segundos. Guarda y reinicia.</li></ol></details></section>`;
 }
 async function loadPKeys(){try{ui.pkeys=await rpc('pos_printers_admin',{p_token:ui.user.token});render()}catch(e){onErr(e)}}
+function invHTML(){const x=ui.inv;
+  if(!x.link)return`<div class="invbox"><h4>Invitar con link</h4><p class="sub2">La persona abre el link y crea su propio usuario y contraseña. El link sirve <b>una sola vez</b> y vence en <b>48 horas</b>.</p><label class="fl">Rol de la persona<select id="invr">${['admin','caja','mesero'].map(r=>`<option value="${r}" ${x.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><div class="rowb"><button class="btn sec" data-act="invclose">Cancelar</button><button class="btn pri" id="invgo" data-act="invmake">Generar link</button></div></div>`;
+  return`<div class="invbox"><h4>Link de invitación · ${esc(ROLE[x.role])}</h4><input id="invlink" readonly value="${esc(x.link)}" onclick="this.select()"><p class="sub2">Envíalo solo a la persona invitada. Sirve una vez y vence en 48 horas.</p><div class="rowb"><button class="btn sec" data-act="invclose">Listo</button><button class="btn sec" data-act="invcopy">Copiar link</button><button class="btn pri" data-act="invwa">Enviar por WhatsApp</button></div></div>`}
 function staffHTML(){
   const f=ui.sf,list=S.staff||[];
   return`<section class="panel aj2"><h3>Usuarios del personal</h3><p class="sub2">Cada persona entra con su <b>usuario y contraseña</b>. <b>Mesero:</b> toma pedidos, envía comandas y pide la cuenta. <b>Caja:</b> además cobra y maneja la caja. <b>Administrador:</b> todo, incluido el personal.</p>
   <div class="scroll"><table class="stack staff"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td data-l="Nombre"><b>${esc(x.name)}</b></td><td data-l="Usuario">${esc(x.username||'')}</td><td data-l="Rol">${ROLE[x.role]||esc(x.role)}</td><td data-l="Estado">${x.active?'Activo':'Inactivo'}</td><td><button class="lnk" data-act="sf_edit" data-id="${esc(x.id)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
-  ${f?`<div class="sff"><h4>${f.id?'Editar usuario':'Nuevo usuario'}</h4><div class="frow4"><label class="fl">Nombre<input id="sfn" value="${esc(f.name)}" maxlength="40" placeholder="Ej. Pedro Rojas"></label><label class="fl">Usuario<input id="sfu" value="${esc(f.username||'')}" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Ej. pedro"></label><label class="fl">Rol<select id="sfr">${['mesero','caja','admin'].map(r=>`<option value="${r}" ${f.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="fl">${f.id?'Contraseña nueva (vacío = no cambiar)':'Contraseña (mínimo 6)'}<input id="sfp" type="password" maxlength="64" autocomplete="new-password"></label></div><label class="chk"><input type="checkbox" id="sfa" ${f.active?'checked':''}> Activo (puede ingresar al sistema)</label><p class="err" id="sferr"></p><div class="rowb"><button class="btn sec" data-act="sf_cancel">Cancelar</button><button class="btn pri" data-act="sf_save">Guardar</button></div></div>`:`<button class="btn sec" data-act="sf_new">＋ Agregar usuario</button>`}</section>`;
+  ${f?`<div class="sff"><h4>${f.id?'Editar usuario':'Nuevo usuario'}</h4><div class="frow4"><label class="fl">Nombre<input id="sfn" value="${esc(f.name)}" maxlength="40" placeholder="Ej. Pedro Rojas"></label><label class="fl">Usuario<input id="sfu" value="${esc(f.username||'')}" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Ej. pedro"></label><label class="fl">Rol<select id="sfr">${['mesero','caja','admin'].map(r=>`<option value="${r}" ${f.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="fl">${f.id?'Contraseña nueva (vacío = no cambiar)':'Contraseña (mínimo 6)'}<input id="sfp" type="password" maxlength="64" autocomplete="new-password"></label></div><label class="chk"><input type="checkbox" id="sfa" ${f.active?'checked':''}> Activo (puede ingresar al sistema)</label><p class="err" id="sferr"></p><div class="rowb"><button class="btn sec" data-act="sf_cancel">Cancelar</button><button class="btn pri" data-act="sf_save">Guardar</button></div></div>`:`<div class="rowb"><button class="btn sec" data-act="sf_new">＋ Agregar usuario</button>${LIVE?'<button class="btn sec" data-act="invnew">🔗 Invitar con link</button>':''}</div>`}${ui.inv&&LIVE?invHTML():''}</section>`;
 }
 async function saveStaff(){
   const f=ui.sf,err=$('#sferr'),name=$('#sfn').value.trim(),username=$('#sfu').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._-]/g,''),role=$('#sfr').value,pass=$('#sfp').value,active=$('#sfa').checked;
@@ -2854,6 +2879,13 @@ document.addEventListener('click',e=>{
   if(a==='sf_edit'){const x=(S.staff||[]).find(y=>String(y.id)===b.dataset.id);if(x){ui.sf={id:x.id,name:x.name,username:x.username,role:x.role,active:x.active};render()}return}
   if(a==='sf_cancel'){ui.sf=null;render();return}
   if(a==='sf_save'){saveStaff();return}
+  if(a==='invacc'){invAccept();return}
+  if(a==='invback'){invBack();return}
+  if(a==='invnew'){ui.inv={role:'admin',link:null};ui.sf=null;render();return}
+  if(a==='invmake'){invMake();return}
+  if(a==='invclose'){ui.inv=null;render();return}
+  if(a==='invcopy'){const t=ui.inv&&ui.inv.link;if(!t)return;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link copiado'),()=>{const i=$('#invlink');i.select();toast('Mantén presionado el link para copiarlo')});return}
+  if(a==='invwa'){const x=ui.inv;if(!x||!x.link)return;window.open('https://wa.me/?text='+encodeURIComponent(`Hola, te invito a entrar al sistema de DŌZO como ${ROLE[x.role]}. Abre este link y crea tu usuario y contraseña (sirve una sola vez y vence en 48 horas):\n${x.link}`),'_blank','noopener');return}
   if(a==='locked'){const t=T(b.dataset.id);toast(`La mesa ${b.dataset.id} la atiende ${t?t.waiter:'otro mesero'}. Solo ese mesero puede usarla.`);return}
   if(a==='open'&&foreign(T(b.dataset.id))){toast(`La mesa ${b.dataset.id} la atiende ${T(b.dataset.id).waiter}.`);return}
   if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
@@ -3044,7 +3076,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&ui.close){exitClose()}else if(e.key==='Escape'&&ui.pay){if($('#pysheet')&&!$('#pysheet').hidden)pySheetClose();else if(ui.pay.stage!=='m'&&ui.pay.step!==3){$('[data-act="pbk"]')?.click()}else closePay()}else if(e.key==='Escape'&&ui.sheet)setSheet(false);
   if(e.key==='Enter'&&e.target.id==='ntx'){e.preventDefault();$('[data-act="ntok"]')?.click();return}
   if(e.key==='Enter'&&e.target.id==='ni'){e.target.dataset.done='1';const t=ui.table&&T(ui.table);if(t)DB.note(t,+e.target.dataset.i,e.target.value.trim());ui.note=null;render()}
-  if(!$('#login').hidden&&e.key==='Enter'){e.preventDefault();tryLogin()}
+  if(!$('#login').hidden&&e.key==='Enter'){e.preventDefault();if(!$('#iform').hidden){if(!$('#ifields').hidden)invAccept()}else tryLogin()}
   if(ui.small&&e.key==='Escape')closeSmall();
 });
 function lateCheck(){
@@ -3068,12 +3100,45 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest(PRESS);if(
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 window.addEventListener('beforeprint',()=>{const pr=$('#print');if(pr)pr.dataset.ok=1});
 window.addEventListener('resize',()=>{const a=$('#nav a.on')||$('#nav a'),ind=$('#ind');if(a){ind.classList.add('still');ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px';requestAnimationFrame(()=>ind.classList.remove('still'))}});
+/* ===== invitación por link: la persona crea su propia cuenta ===== */
+const INV=(()=>{const m=location.hash.match(/^#invitacion=([a-f0-9]{24})$/i);return m?m[1].toLowerCase():null})();
+function invShow(){const L=$('#login');L.hidden=false;$('#boot').hidden=true;$('#lform').hidden=true;$('#iform').hidden=false;lmodeSet('Invitación',true)}
+async function invCheck(){
+  try{const r=await rpc('pos_invite_check',{p_code:INV});const row=Array.isArray(r)?r[0]:r;
+    if(!row||!row.ok){$('#isub').textContent=(row&&row.msg)||'Este link no es válido.';$('#iback').hidden=false;return}
+    $('#isub').innerHTML=`Te invitaron a DŌZO como <b>${esc(ROLE[row.role]||row.role)}</b>. Elige tu usuario y contraseña.`;
+    $('#ifields').hidden=false;setTimeout(()=>$('#iname')?.focus(),60)}
+  catch(e){$('#isub').textContent='No se pudo revisar la invitación. Revisa el internet y vuelve a abrir el link.';$('#iback').hidden=false}}
+let invBusy=false;
+async function invAccept(){
+  if(invBusy)return;const err=$('#ierr'),name=$('#iname').value.trim(),pass=$('#ipass').value,pass2=$('#ipass2').value;
+  const user=$('#iuser').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._-]/g,'');
+  if(!name){err.textContent='Escribe tu nombre.';$('#iname').focus();return}
+  if(!/^[a-z0-9._-]{3,30}$/.test(user)){err.textContent='El usuario debe tener al menos 3 letras o números, sin espacios ni tildes.';$('#iuser').focus();return}
+  $('#iuser').value=user;
+  if(pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';$('#ipass').focus();return}
+  if(pass!==pass2){err.textContent='Las contraseñas no coinciden.';$('#ipass2').focus();return}
+  err.textContent='';invBusy=true;const b=$('#igo');b.disabled=true;b.textContent='Creando cuenta…';
+  try{await DATA;const r=await rpc('pos_invite_accept',{p_code:INV,p_name:name,p_username:user,p_password:pass});const u=Array.isArray(r)?r[0]:r;
+    if(!u||!u.token)throw new Error((u&&u.msg)||'No se pudo crear la cuenta');
+    ui.user={id:u.id,name:u.name,role:u.role,username:u.username,token:u.token};storeUser(ui.user,true);loadFlags();
+    try{history.replaceState(null,'','#mesas')}catch(e){}
+    ui.view='mesas';$('#iform').hidden=true;$('#lform').hidden=false;$('#login').hidden=true;await loadAll().catch(()=>{});render();toast(`¡Bienvenido, ${String(u.name).split(' ')[0]}! Tu cuenta quedó lista.`)}
+  catch(e){err.textContent=errMsg(e);b.disabled=false;b.textContent='Crear cuenta'}
+  finally{invBusy=false}}
+function invBack(){try{history.replaceState(null,'','#mesas')}catch(e){}$('#iform').hidden=true;$('#lform').hidden=false;showLogin()}
+async function invMake(){
+  const role=$('#invr').value,b=$('#invgo');b.disabled=true;
+  try{const code=await rpc('pos_invite_create',{p_token:ui.user.token,p_role:role});
+    ui.inv={role,link:location.origin+location.pathname+'#invitacion='+code};render()}
+  catch(e){b.disabled=false;toast(errMsg(e))}}
+
 async function boot(){
   tick();
   const demoHost=location.protocol==='file:'||/claude|anthropic|^localhost$|^127\./.test(location.hostname);
   /* 1) ¿hay sesión guardada? se decide al instante, sin esperar al servidor */
-  const su=readUser(),had=!!(su&&su.token);
-  if(had)bootMsg(su.name?'Hola, '+String(su.name).split(' ')[0]:'');else{$('#boot').hidden=true;showLogin()}
+  const su0=readUser(),had=!INV&&!!(su0&&su0.token),su=had?su0:null;
+  if(INV)invShow();else if(had)bootMsg(su.name?'Hola, '+String(su.name).split(' ')[0]:'');else{$('#boot').hidden=true;showLogin()}
   /* 2) la librería de Supabase carga sin bloquear la página */
   if(!window.supabase&&!window.__sbjs){const el=$('#sbjs');if(el)await Promise.race([new Promise(r=>{el.addEventListener('load',r);el.addEventListener('error',r)}),sleep(8000)])}
   if(SUPA.url&&SUPA.key&&window.supabase){
@@ -3096,7 +3161,8 @@ async function boot(){
   if(had&&!LIVE&&String(su.token).startsWith('demo-'))ui.user=su;
   if(!ui.user){try{localStorage.removeItem('pos_user');sessionStorage.removeItem('pos_user')}catch(e){}}
   netState(LIVE);dataOk();
-  if(!ui.user&&!$('#login').hidden){lmodeSet(LIVE?'En línea':'Demostración',LIVE);$('#lhint').hidden=LIVE;if(LIVE)$('#lerr').textContent=''}
+  if(INV){if(LIVE)invCheck();else{$('#isub').textContent='Las invitaciones solo funcionan en línea.';$('#iback').hidden=false}}
+  if(!INV&&!ui.user&&!$('#login').hidden){lmodeSet(LIVE?'En línea':'Demostración',LIVE);$('#lhint').hidden=LIVE;if(LIVE)$('#lerr').textContent=''}
   route();
   if(!ui.user&&$('#login').hidden)showLogin();
   else if(ui.user)$('#login').hidden=true;
