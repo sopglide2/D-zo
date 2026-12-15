@@ -2831,13 +2831,13 @@ function pyStageM(t,p,c){
     ${c.svc?`<div class="pyx-tipd" role="radiogroup" aria-label="A dónde va la propina"><span>Propina ${bs(c.svc)} va a</span>${MIXK.map(k=>`<button role="radio" aria-checked="${p.tipm===k}" class="${p.tipm===k?'on':''}" style="--c:${MIXC[k]}" data-act="ptipm" data-v="${k}"><i>${PICON[k]}</i>${METHODS[k]}</button>`).join('')}</div><p class="err pyx-tiperr" id="pmerr" aria-live="polite"></p>`:''}
     <div class="pyx-ms" role="list">${PORD.map((k,i)=>`<button class="pyx-mt" role="listitem" data-act="pmethod" data-v="${k}" style="--i:${i}"><span class="pyx-ic">${PICON[k]}</span><b>${PM[k]}</b><small>${PTAG[k]}</small></button>`).join('')}</div>
   </div>`}
-function pyKeys(){return`<div class="pyx-kp" role="group" aria-label="Teclado">${['1','2','3','4','5','6','7','8','9','00','0','del'].map(k=>`<button data-act="pkey" data-v="${k}" ${k==='del'?'aria-label="Borrar"':''}>${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('')}</div>`}
+function pyKeys(dec){return`<div class="pyx-kp" role="group" aria-label="Teclado">${['1','2','3','4','5','6','7','8','9',dec?',':'00','0','del'].map(k=>`<button data-act="pkey" data-v="${k}" ${k==='del'?'aria-label="Borrar"':''}>${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('')}</div>`}
 function pyCash(p,c){const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.due);
   return`<div class="pyx-x pyx-cash"><div class="pyx-l">
     <div class="pyx-disp"><span class="pyx-lbl">Recibido</span><b id="precv" class="${p.recv===''?'phd':''}">${p.recv===''?bs(c.due):bs(+p.recv)}</b>
       <div class="pyx-chg ${chg==null?'':chg<0?'neg':'pos'}" id="pchgw"><span>${chg!=null&&chg<0?'Falta':'Cambio'}</span><b id="chg">${chg==null?'Bs 0,00':bs(Math.abs(chg))}</b></div></div>
     <div class="pyx-bills"><button class="pyx-ex" data-act="pexact">Exacto</button>${BILLS.map(v=>`<button class="pyx-bill" data-act="pbill" data-v="${v}" style="--b:var(--bill${v})"><i>${v}</i><span>Bs</span></button>`).join('')}</div>
-  </div><div class="pyx-r">${pyKeys()}<button class="pyx-clr" data-act="pkey" data-v="clr">Borrar todo</button></div></div>`}
+  </div><div class="pyx-r">${pyKeys(1)}<button class="pyx-clr" data-act="pkey" data-v="clr">Borrar todo</button></div></div>`}
 function pyQr(p,c){return`<div class="pyx-x pyx-qr"><div class="pyx-qrbox" aria-hidden="true"><div class="pyx-qrf">${PICON.qr}<i class="pyx-scan"></i></div></div>
   <div class="pyx-qrt"><span class="pyx-lbl">Transferencia QR</span><b>${bs(c.due)}</b><p>Muestra el QR del banco. Cobra cuando veas el pago acreditado.</p></div></div>`}
 function pyCardFace(p){const a=p.ca||'',b=p.cb||'',slot=(s,f)=>`<button class="pyx-cd ${p.kf===f?'on':''}" data-act="pkf" data-v="${f}" aria-label="${f==='card1'?'Primeros 4':'Últimos 4'}">${[0,1,2,3].map(i=>`<i class="${s[i]?'f':''}">${s[i]||'0'}</i>`).join('')}</button>`;
@@ -2849,7 +2849,7 @@ function pyMix(p,c){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=
     <p class="pyx-left ${left<=.005?'done':''}" id="mxleft">${Math.abs(left)<.005?'Completo':left>0?'Falta <b>'+bs(left)+'</b>':'Sobra <b>'+bs(-left)+'</b> · va de cambio'}</p>
     <div class="pyx-lanes">${MIXK.map(k=>`<div class="pyx-lane ${p.kf===k?'on':''}" style="--c:${MIXC[k]}"><button class="pyx-lt" data-act="pkf" data-v="${k}"><span class="pyx-ic">${PICON[k]}</span><span>${METHODS[k]}</span><b id="mx-${k}">${v[k]?bs(v[k]):'—'}</b></button><button class="pyx-rest" data-act="mxrest" data-k="${k}">Resto</button></div>`).join('')}</div>
     ${v.tarjeta>0?`<div class="pyx-mcard"><span class="pyx-lbl">Voucher de tarjeta</span>${pyCardFace(p)}</div>`:''}
-  </div><div class="pyx-r">${pyKeys()}</div></div>`}
+  </div><div class="pyx-r">${pyKeys(1)}</div></div>`}
 function pyFacSum(p){if(p.sn)return'Sin datos';const n=(p.nit||'').trim();return n?`${p.dt===5?'NIT':'CI'} ${esc(n)}${p.name?' · '+esc(p.name):''}`:'Falta '+(p.dt===5?'NIT':'CI')}
 function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
   return`<footer class="pyx-foot"><div class="pyx-fac"><button class="pyx-fs ${nitOk(p)?'':'need'}" data-act="pfgo"><span>Factura</span><b>${pyFacSum(p)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -2972,14 +2972,14 @@ function updCard(){const p=ui.pay,fc=$$('.pyx-card');if(!fc.length)return;const 
 function updTotals(){const p=ui.pay;if(!p)return;const c=payCalc();const t=$('#ptot');if(t){t.textContent=bs((p.stage||'m')==='m'?c.tot:c.due);bump(t)}const g=$('#pgo');if(g)g.textContent=bs(c.tot);const d=$('#pyctot');if(d)d.innerHTML=pyCtaTot(c);updChange();updMix()}
 /* teclado: escribe en el campo activo (recibido, partes del mixto o números de tarjeta) */
 function pyKey(v){const p=ui.pay;if(p&&p.stage==='f'){if(!p.sn)pyNitKey(v);return}if(!p||p.stage!=='x')return;const f=p.kf||(p.method==='efectivo'?'recv':p.method==='tarjeta'?'card1':p.method==='mixto'?'efectivo':null);if(!f)return;
-  if(f==='card1'||f==='card2'){const k=f==='card1'?'ca':'cb';let x=p[k]||'';
+  if(f==='card1'||f==='card2'){if(v===',')return;const k=f==='card1'?'ca':'cb';let x=p[k]||'';
     if(v==='del')x=x.slice(0,-1);else if(v==='clr')x='';else x=(x+v).slice(0,4);
     p[k]=x;p.card=(p.ca||'')+(p.cb||'');if(f==='card1'&&x.length===4&&v!=='del')p.kf='card2';
     updCard();$('#perr').textContent='';pyAuto('key');return}
   const get=()=>f==='recv'?p.recv:p.split[f]||'',set=x=>{if(f==='recv')p.recv=x;else p.split[f]=x};
   let s=String(get()).replace('.',',');if(f==='recv'&&p.fresh){p.fresh=false;if(v!=='del')s=''}
-  if(v==='del')s=s.slice(0,-1);else if(v==='clr')s='';else{if(s.length>=7)return;s=s==='0'?v.replace(/^0+/,'')||'0':s+v}
-  const n=s===''?'':String(+s.replace(',','.'));set(n);
+  if(v==='del')s=s.slice(0,-1);else if(v==='clr')s='';else if(v===','){if(s.includes(','))return;s=(s||'0')+','}else{if(s.length>=9||/,\d\d$/.test(s))return;s=s==='0'?v.replace(/^0+/,'')||'0':s+v}
+  const n=s===''?'':s.replace(',','.');set(n);
   if(f==='recv'){updChange();bump($('#precv'))}else{updMix();bump($('#mx-'+f))}pyAuto('key');
   $('#perr').textContent=''}
 /* hoja de factura */
@@ -3405,7 +3405,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='ni'&&t&&!e.target.dataset.done){DB.note(t,+e.target.dataset.i,e.target.value.trim());render()}
 });
 document.addEventListener('keydown',e=>{
-  if(ui.pay&&(ui.pay.stage==='x'||ui.pay.stage==='f')&&ui.pay.step!==3&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$('#pysheet').hidden){if(/^[0-9]$/.test(e.key)){e.preventDefault();pyKey(e.key);return}if(e.key==='Backspace'){e.preventDefault();pyKey('del');return}if(e.key==='Enter'){e.preventDefault();$('[data-act="pconfirm"]')?.click();return}}
+  if(ui.pay&&(ui.pay.stage==='x'||ui.pay.stage==='f')&&ui.pay.step!==3&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&$('#pysheet').hidden){if(/^[0-9]$/.test(e.key)){e.preventDefault();pyKey(e.key);return}if((e.key===','||e.key==='.'||e.key==='Decimal')&&ui.pay.stage==='x'){e.preventDefault();pyKey(',');return}if(e.key==='Backspace'){e.preventDefault();pyKey('del');return}if(e.key==='Enter'){e.preventDefault();$('[data-act="pconfirm"]')?.click();return}}
   if(e.key==='Escape'&&ui.close){exitClose()}else if(e.key==='Escape'&&ui.pay){if($('#pysheet')&&!$('#pysheet').hidden)pySheetClose();else if(ui.pay.stage!=='m'&&ui.pay.step!==3){$('[data-act="pbk"]')?.click()}else closePay()}else if(e.key==='Escape'&&ui.sheet)setSheet(false);
   if(e.key==='Enter'&&e.target.id==='ntx'){e.preventDefault();$('[data-act="ntok"]')?.click();return}
   if(e.key==='Enter'&&e.target.id==='ni'){e.target.dataset.done='1';const t=ui.table&&T(ui.table);if(t)DB.note(t,+e.target.dataset.i,e.target.value.trim());ui.note=null;render()}
