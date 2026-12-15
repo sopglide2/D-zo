@@ -575,7 +575,7 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .chl .chn{min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--bg);font-weight:700}
 .chl .chd{display:grid;gap:2px;min-width:0}.chl .chd small{color:var(--mut);font-size:13px}.chl .chd b{font-size:16px;white-space:nowrap}
 .chl .chx{font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
-.chl .chv{color:var(--mut);font-size:22px;line-height:1}
+.chl .chv{color:var(--vi,#6b2bff);font-weight:700;font-size:15px;white-space:nowrap;padding:8px 12px;border-radius:12px;background:rgba(107,43,255,.08)}
 /* vista de un cierre */
 .crv{width:100%;max-width:560px;margin:18px auto 10px;padding:0 16px;display:grid;gap:12px;box-sizing:border-box}
 .crv .crh{border-radius:22px;padding:18px;background:linear-gradient(135deg,#2b231e,#4b2a8f);color:#fff;display:grid;gap:4px}
@@ -601,8 +601,9 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
  .cx-gt .cx-tipm li,.cx-tip .cx-tipm li{grid-template-columns:auto 1fr auto;justify-items:start;align-items:center;text-align:left;padding:10px 12px;gap:10px}
  .cx-gt .cx-tipm li span:not(.bk-ic),.cx-tip .cx-tipm li span:not(.bk-ic){font-size:15px;color:inherit}
  .cx-gt .gt-tot b{font-size:22px;white-space:nowrap}
- .cx-gt .cx-hrow{display:grid;gap:10px}.cx-gt .seg{display:grid;grid-template-columns:repeat(3,1fr)}.cx-gt .chip{justify-content:center;text-align:center}
- .chl button{grid-template-columns:auto 1fr auto;padding:12px}.chl .chv{display:none}
+ .cx-sec.cx-gt .cx-hrow{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:12px;margin-bottom:14px}.cx-sec.cx-gt .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.cx-sec.cx-gt .chip{width:100%;justify-content:center;text-align:center;padding:10px 4px;min-height:44px;font-size:15px}
+ .cx-sec.cx-gt .cx-tipm{gap:8px;margin-bottom:14px}.cx-sec.cx-gt .gt-tot{padding-top:14px;align-items:center}.cx-sec.cx-gt .gt-tot b{font-size:26px}
+ .chl button{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;padding:12px;row-gap:8px}.chl .chx{grid-column:2/4;justify-self:start}.chl .chv{grid-column:3;grid-row:1}
  .crv{padding:0 12px;margin-top:12px}.crv .crh .crt{font-size:30px}
 }
 .cx-gt .gt-tot b{white-space:nowrap}.cx-gt .seg{display:flex;gap:6px;flex-wrap:wrap}.cx-gt .chip{padding:6px 14px;min-height:38px;white-space:nowrap}.cx-gt .cx-hrow{flex-wrap:wrap;gap:8px}.cx-gt .chip.on{background:var(--ink,#211b17);color:#fff;border-color:transparent}
@@ -2173,7 +2174,7 @@ function gtHTML(d,MC,MI){const g=ui.gt||{r:'turno'},rows=g.r==='turno'?d.sl:g.ro
   return`<section class="cx-sec cx-tip cx-gt" aria-label="Total general DŌZO"><div class="cx-hrow"><h3 class="cx-h">Total general DŌZO</h3><div class="seg">${Object.entries(lab).map(([k,l])=>`<button class="chip ${g.r===k?'on':''}" data-act="gtr" data-v="${k}">${l}</button>`).join('')}</div></div>
   ${rows?`<ul class="cx-tipm">${['efectivo','tarjeta','qr'].map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(by[k])}</b></li>`).join('')}</ul>
   <div class="gt-tot"><div><span>${g.r==='turno'?'Total de esta caja':g.r==='hoy'?'Total de hoy':'Total general'}</span><br><small>${g.r==='hoy'?'desde las 06:00 · ':g.r==='gen'?'desde el inicio · ':''}${rows.length} cobro${rows.length===1?'':'s'}</small></div><b>${bs(tot)}</b></div>`:`<div class="cx-empty">Cargando…</div>`}</section>`}
-function histHTML(){if(!S.closings.length)return'';return`<div class="panel"><h3>Cierres anteriores</h3><ul class="chl">${S.closings.slice().reverse().map(c=>{const[k,l]=dLbl(c.diffTotal);const d=new Date(c.closed);return`<li><button data-act="chist" data-id="${c.id}"><span class="chn">${c.id}</span><span class="chd"><small>${d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit'})} · ${hm(c.closed)}</small><b>${bs(c.gross)}</b></span><span class="chx ${k}">${l}</span><span class="chv">›</span></button></li>`}).join('')}</ul></div>`}
+function histHTML(){if(!S.closings.length)return'';return`<div class="panel"><h3>Cierres anteriores</h3><p class="sub2" style="margin:-4px 0 10px">Toca un cierre para ver el detalle.</p><ul class="chl">${S.closings.slice().reverse().map(c=>{const[k,l]=dLbl(c.diffTotal);const d=new Date(c.closed);return`<li><button data-act="chist" data-id="${c.id}"><span class="chn">${c.id}</span><span class="chd"><small>${d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit'})} · ${hm(c.closed)}</small><b>${bs(c.gross)}</b></span><span class="chx ${k}">${l}</span><span class="chv">Ver ›</span></button></li>`}).join('')}</ul></div>`}
 function footHTML(){return`<div class="foot"><span>DŌZO · Sistema PayPos</span></div>`}
 /* cierre (misma superficie a pantalla completa que el cobro) */
 function closeCalc(){
@@ -2193,8 +2194,8 @@ const dLblV=v=>Math.abs(v)<.005?['dok','Cuadrado']:v<0?['dbad','Faltante '+bs(-v
 const dLbl=v=>Math.abs(v)<.005?['dok','Cuadrado']:v<0?['dbad','Faltante '+bs(-v)]:['dover','Sobrante '+bs(v)];
 function renderClose(dir=0){
   const c=ui.close,m=$('#modal');m.className='modal pay cls s'+c.step;
-  const head=`<header class="ph"><div class="pht">${c.step===1?'<button class="back" data-act="cback" aria-label="Volver a caja">‹</button>':''}<div><h2>${c.step===1?'Cierre de caja':c.hist?'Cierre N° '+c.report.id:'Caja cerrada'}</h2><span>${c.step===2&&c.report?`${dt(c.report.opened)} → ${hm(c.report.closed)}`:'Abierta '+dt(S.session?S.session.opened:c.report.opened)}</span></div></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header><ol class="steps"><li class="on"><i>1</i>Conteo</li><li class="${c.step>=2?'on':''}"><i>2</i>Reporte</li></ol>`;
-  if(c.step===2){m.classList.toggle('hist',!!c.hist);m.innerHTML=head+closeViewHTML(c.report)+`<div hidden>${closeReportHTML(c.report)}</div><div class="pact"><button class="btn sec" data-act="cprint">Imprimir</button><button class="btn pri" data-act="cdone">Listo</button></div>`}
+  const head=`<header class="ph"><div class="pht">${c.step===1?'<button class="back" data-act="cback" aria-label="Volver a caja">‹</button>':c.hist?'<button class="back" data-act="cdone" aria-label="Volver a caja">‹</button>':''}<div><h2>${c.step===1?'Cierre de caja':c.hist?'Cierre N° '+c.report.id:'Caja cerrada'}</h2><span>${c.step===2&&c.report?`${dt(c.report.opened)} → ${hm(c.report.closed)}`:'Abierta '+dt(S.session?S.session.opened:c.report.opened)}</span></div></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header><ol class="steps"><li class="on"><i>1</i>Conteo</li><li class="${c.step>=2?'on':''}"><i>2</i>Reporte</li></ol>`;
+  if(c.step===2){m.classList.toggle('hist',!!c.hist);m.innerHTML=head+closeViewHTML(c.report)+`<div hidden>${closeReportHTML(c.report)}</div><div class="pact"><button class="btn sec" data-act="cprint">Imprimir</button><button class="btn pri" data-act="cdone">${c.hist?'‹ Volver a caja':'Listo'}</button></div>`}
   else{const k=closeCalc(),d=k.d;
   m.innerHTML=head+`<div class="pgrid">
   <section class="fform ccount"><h3>Cuenta el efectivo de la caja</h3><div class="cl-tip">Cuenta <b>todo el cajón tal cual</b> (con la propina). No restes nada: el sistema descuenta solo la propina en efectivo${k.tp.efectivo?` (<b>${bs(k.tp.efectivo)}</b>)`:''}.</div><p class="sub2">Escribe cuántos billetes y monedas hay de cada valor. El sistema suma solo.</p>
