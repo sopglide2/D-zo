@@ -71,8 +71,11 @@ Deno.serve(async (req) => {
   const lines = [...grouped.values()].filter((g) => g.q > 0);
 
   // método de pago SIAT
+  // solo los medios con los que se pagó el CONSUMO: si la cajera declaró la propina en otro medio, ese medio no cuenta
+  const partOf = (k: string) => sale.method === 'mixto' ? +(sale.split?.[k] || 0) : (sale.method === k ? +sale.total : 0);
+  const tipK = sale.tip_method && partOf(sale.tip_method) >= (+sale.svc || 0) - 0.005 ? sale.tip_method : null;
   const parts = sale.method === 'mixto'
-    ? ['efectivo', 'tarjeta', 'qr'].filter((k) => +(sale.split?.[k] || 0) > 0)
+    ? ['efectivo', 'tarjeta', 'qr'].filter((k) => partOf(k) - (k === tipK ? (+sale.svc || 0) : 0) > 0.005)
     : [sale.method];
   const mp = cfg.mp?.[parts.join('+')] ?? 5;
 
