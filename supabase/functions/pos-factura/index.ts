@@ -95,15 +95,12 @@ Deno.serve(async (req) => {
     // con tarjeta el SIAT exige numeroTarjeta: 4 primeros + 8 ceros + 4 últimos (los da la caja desde el voucher)
     ...(parts.includes('tarjeta') && card.length === 8 ? { numero_tarjeta: card.slice(0, 4) + '00000000' + card.slice(4) } : {}),
     ...(+c.tipo === 5 && !sn ? { codigo_excepcion: 1 } : {}),
+    // Solo lo consumido: la propina / servicio 10% NO se factura (se cobra aparte)
     items: [
       ...lines.map((l) => ({
         codigo_producto: l.id, codigo_sin: Number(cfg.codigo_sin), descripcion: l.n,
         cantidad: l.q, unidad_medida: Number(cfg.unidad || 57), precio_unitario: r2(l.p),
       })),
-      ...(+sale.svc > 0 ? [{
-        codigo_producto: 'SERVICIO', codigo_sin: Number(cfg.codigo_sin), descripcion: Math.abs(+sale.svc - r2((+sale.sub - (+sale.disc || 0)) * 0.10)) < 0.01 ? 'Servicio 10%' : 'Servicio',
-        cantidad: 1, unidad_medida: Number(cfg.unidad_servicio || 58), precio_unitario: r2(+sale.svc),
-      }] : []),
     ],
   };
 
@@ -154,7 +151,9 @@ Deno.serve(async (req) => {
 
   // papel en caja: con factura si salió; si falló, la nota de venta solo la primera vez
   if (invoice.cuf || firstTry) {
-    const payload = { ...sale, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
+    // la factura impresa muestra solo lo consumido; el pago sigue mostrando lo que se cobró
+    const fx = invoice.cuf ? { svc: 0, tip: 0, total: r2(+sale.sub - (+sale.disc || 0)), propina: r2(+sale.svc || 0) } : {};
+    const payload = { ...sale, ...fx, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
     await db.from('pos_print_jobs').insert({ target: 'caja', kind: 'factura', payload });
   }
   return json({ ok: !!invoice.cuf, invoice });

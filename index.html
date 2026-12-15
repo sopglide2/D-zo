@@ -3114,13 +3114,15 @@ const cardFmt=c=>{c=String(c||'').replace(/\D/g,'');return c.length===8?`${c.sli
 function fxViewHTML(x){const v=x.invoice||{},c=x.cust||{},d=new Date(Date.parse(v.fecha)||x.t),an=v.anuladas||[];
   const when=d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'});
   const vig=!!v.cuf&&v.estado!=='ANULADA',doc=c.nit&&c.nit!=='0'?esc(c.nit)+(c.comp?'-'+esc(c.comp):''):'0';
+  // la propina ya no se factura: queda aparte (las facturas viejas la tenían dentro)
+  const tipOut=+x.tip>0&&!(vig&&Math.abs((+v.total||0)-x.total)<0.01);
   const pays=x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>[k,part(x,k)]):[[x.method,x.method==='efectivo'?(x.recv||x.total):x.total]];
   return`<header class="kmh"><div><h2>Factura N° ${esc(v.numero??'—')}</h2><span>Mesa ${esc(x.table)}${x.seat!=null?' · '+seatLbl(x.seat):''} · ${esc(x.waiter||'')}</span></div>${xBtn()}</header>
   <div class="rcpt fxv"><div class="rh"><img class="rlogo" src="${LOGO}" alt="DŌZO"><b>FACTURA N° ${esc(v.numero??'—')}</b><span>${when}</span><span class="st ${vig?'':'bad'}">${vig?'VIGENTE':'ANULADA'}${v.env==='sandbox'?' · PRUEBA':''}</span></div>
   <div class="rc"><span>Cliente: ${esc(c.name||'S/N')}</span><span>NIT/CI: ${doc}</span>${x.cashier?`<span>Cobró: ${esc(x.cashier)}</span>`:''}</div>
   <table><thead><tr><th>Cant.</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>${(x.lines||[]).map(l=>`<tr><td>${l.q}</td><td>${esc(l.n)}</td><td class="n">${bs(l.p*l.q)}</td></tr>`).join('')}</tbody></table>
-  <div class="rt"><div><span>Subtotal</span><span>${bs(x.sub)}</span></div>${+x.disc?`<div><span>Descuento</span><span>−${bs(x.disc)}</span></div>`:''}${+x.tip?`<div><span>Servicio</span><span>${bs(x.tip)}</span></div>`:''}<div class="g"><span>TOTAL</span><span>${bs(x.total)}</span></div></div>
-  <div class="rp"><b>PAGO</b>${pays.map(([k,a])=>`<div><span>${METHODS[k]||esc(k)}</span><span>${bs(a)}</span></div>${k==='tarjeta'&&c.card?`<small>Tarjeta ${cardFmt(c.card)}</small>`:''}`).join('')}${+x.change>0?`<div><span>Cambio</span><span>${bs(x.change)}</span></div>`:''}</div>
+  <div class="rt"><div><span>Subtotal</span><span>${bs(x.sub)}</span></div>${+x.disc?`<div><span>Descuento</span><span>−${bs(x.disc)}</span></div>`:''}${+x.tip&&!tipOut?`<div><span>Servicio</span><span>${bs(x.tip)}</span></div>`:''}<div class="g"><span>TOTAL</span><span>${bs(tipOut?r2(x.total-x.tip):x.total)}</span></div></div>
+  <div class="rp"><b>PAGO</b>${tipOut?`<div><span>Propina (no se factura)</span><span>${bs(x.tip)}</span></div>`:''}${pays.map(([k,a])=>`<div><span>${METHODS[k]||esc(k)}</span><span>${bs(a)}</span></div>${k==='tarjeta'&&c.card?`<small>Tarjeta ${cardFmt(c.card)}</small>`:''}`).join('')}${+x.change>0?`<div><span>Cambio</span><span>${bs(x.change)}</span></div>`:''}</div>
   ${v.cuf||an.length?`<div class="ra">${v.cuf?`Cód. autorización: ${esc(v.cuf)}`:''}${an.length?`<br>Anulada${an.length>1?'s':''} antes: ${an.map(a=>'N° '+esc(a.numero)).join(', ')}`:''}</div>`:''}</div>
   <div class="nv-act">${v.url?`<a class="btn sec" href="${esc(v.url)}" target="_blank" rel="noopener">Ver en factura.bo</a>`:'<span></span>'}<button class="btn pri" data-act="pwdx">Cerrar</button></div>`}
 const dLong=ymd=>new Date(ymd+'T12:00:00').toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});
