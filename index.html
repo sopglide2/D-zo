@@ -968,6 +968,13 @@ main{max-width:1680px}
 .pyx-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .26s cubic-bezier(.23,1,.32,1)}
 .pyx-sw.on{color:var(--tx)}.pyx-sw.on i{background:#2f9e5b}.pyx-sw.on i::after{transform:translateX(14px)}
 .pyx-tag{color:#9ee6b8}
+.pyx-tipd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:-6px}
+.pyx-tipd>span{color:var(--tm);font-weight:600;font-size:14px;margin-right:4px}
+.pyx-tipd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--hl);background:transparent;color:var(--tm);font-weight:600;font-size:14px;transition:background-color .2s,color .2s,border-color .2s}
+.pyx-tipd button i{display:inline-flex;width:18px;height:18px;color:var(--c)}.pyx-tipd button i svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pyx-tipd button.on i{color:#fff}
+.pyx-tipd button.on{background:var(--c);border-color:var(--c);color:#fff}
+.pyx-tiperr{margin:-14px 0 0;min-height:0;text-align:center}
+.pyx-tipn{margin:0;padding:10px clamp(16px,4vw,48px) 0;text-align:center;color:var(--tm);font-size:17px}.pyx-tipn b{color:var(--tx)}
 .pyx-seats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .pyx-seats button{display:grid;gap:2px;min-height:52px;padding:6px 16px;border-radius:14px;border:1px solid var(--hl);background:transparent;color:var(--tm);text-align:left}
 .pyx-seats button b{color:var(--tx);font-size:14px}.pyx-seats button span{font-size:13px;font-variant-numeric:tabular-nums}
@@ -1298,7 +1305,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACqCAYAAAA9Zf5aAA
 const METHODS={efectivo:'Efectivo',tarjeta:'Tarjeta',qr:'QR'};const PM={...METHODS,mixto:'Mixto'};
 const part=(x,k)=>x.method==='mixto'?(+(x.split||{})[k]||0):(x.method===k?+x.total:0);
 // propina por método: en pago mixto sale primero del efectivo; el resto, proporcional entre tarjeta y QR
-const tipPart=(x,k)=>{const tp=+x.tip||0;if(!tp)return 0;if(x.method!=='mixto')return x.method===k?tp:0;const ef=part(x,'efectivo'),te=Math.min(tp,ef);if(k==='efectivo')return te;const rest=tp-te,o=part(x,'tarjeta')+part(x,'qr');return o?r2(rest*part(x,k)/o):0};
+const tipPart=(x,k)=>{const tp=+x.tip||0;if(!tp)return 0;if(x.tipm&&part(x,x.tipm)>=tp-.005)return x.tipm===k?tp:0;if(x.method!=='mixto')return x.method===k?tp:0;const ef=part(x,'efectivo'),te=Math.min(tp,ef);if(k==='efectivo')return te;const rest=tp-te,o=part(x,'tarjeta')+part(x,'qr');return o?r2(rest*part(x,k)/o):0};
 /* ===== datos: modo conectado (Supabase) o demostración (este equipo) ===== */
 const SUPA={url:'https://nugnpniptewwouuhatxy.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51Z25wbmlwdGV3d291dWhhdHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MjIzNDcsImV4cCI6MjEwMjQ5ODM0N30.2jv9uTXJ8kYE-PkkyG8pd_cB7Pxk4rG-bjqQF0yJJqo'}; // URL y clave pública (anon) del proyecto Supabase
 let LIVE=false,sb=null;
@@ -1333,7 +1340,7 @@ function applyMenu(prods){setMenu(prods.map(p=>({id:p.id,n:p.name,c:p.category,p
 const prodDB={async save(o){if(LIVE){const id=await rpc('pos_product_save',{p_pin:ui.user.token,p_id:o.id||null,p_name:o.n,p_price:o.p,p_category:o.c,p_station:o.st==='c'?'cocina':'barra',p_active:o.on});await reload();return o.id||id}
   const L=(S.prods||PRODS).map(x=>({...x}));if(o.id){Object.assign(L.find(x=>x.id===o.id),o)}else L.push({...o,id:'x'+Date.now().toString(36)});
   S.prods=L;setMenu(L);const si=o.id&&stkI('p_'+o.id);if(si)si.n=o.n;save();return o.id||L[L.length-1].id}};
-const mapSale=r=>({id:r.id,seat:r.seat??null,table:r.table_id,t:Date.parse(r.created_at),method:r.method,split:r.split||null,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice||null});
+const mapSale=r=>({id:r.id,seat:r.seat??null,table:r.table_id,t:Date.parse(r.created_at),method:r.method,split:r.split||null,lines:r.lines||[],sub:+r.sub,disc:+r.disc,tip:+r.svc,total:+r.total,recv:+r.recv,change:+r.change,waiter:r.waiter_name||'',cashier:r.cashier_name||'',cust:r.customer||{},session:r.session_id,invoice:r.invoice||null,tipm:r.tip_method||null});
 
 async function loadAll(guard){
   const g0=opGen,day=new Date();day.setHours(0,0,0,0);
@@ -2798,7 +2805,7 @@ function custLookup(){const p=ui.pay;if(!p)return;const nit=(p.nit||'').replace(
     if(c&&c.name){p.found=c.name;if(!p.name||p.autoName){p.name=c.name;p.autoName=true;const f=$('#fname');if(f)f.value=c.name}if(c.comp&&!p.comp){p.comp=c.comp;const f=$('#fcomp');if(f)f.value=c.comp}if(c.tipo===5&&p.dt!==5)p.dt=5}
     else if(p.autoName){p.name='';p.autoName=false;const f=$('#fname');if(f)f.value=''}
     paint()},320)}
-function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?0:r2(base*SVC),tot=r2(base+svc);return{t,its,sub,d,base,svc,tot}}
+function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?0:r2(base*SVC),tot=r2(base+svc),tipOut=svc>0&&p.tipm&&p.method&&p.method!=='mixto'&&p.tipm!==p.method?svc:0,due=r2(tot-tipOut);return{t,its,sub,d,base,svc,tot,tipOut,due}}
 /* ===== Cobro a pantalla completa =====
    Etapa "m": la cifra grande y cuatro formas de pago. Etapa "x": el método elegido, con teclado propio.
    Al cobrar: un círculo se abre desde el botón y llena la pantalla. Sin la lista del pedido a la vista (queda en "Cuenta"). */
@@ -2813,7 +2820,7 @@ function pyTop(t,p,c,stage){
   return`<header class="pyx-top">
     <button class="pyx-ib" data-act="${stage!=='m'?'pbk':'pback'}" aria-label="${stage!=='m'?'Volver':'Cerrar cobro'}">${stage!=='m'?'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
     <div class="pyx-tt"><em>Mesa ${esc(t.id)}</em><span>${esc(t.zone)} · ${esc(t.waiter)}${seat}</span></div>
-    ${stage!=='m'?`<div class="pyx-mini" data-flip="tot"><span>${stage==='f'?'Factura · '+PM[p.method]:PM[p.method]}</span><b id="ptot">${bs(c.tot)}</b></div>`:`<button class="pyx-pill" data-act="pcta"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Cuenta <i>${c.its.reduce((a,i)=>a+i.q,0)}</i></button>`}
+    ${stage!=='m'?`<div class="pyx-mini" data-flip="tot"><span>${stage==='f'?'Factura · '+PM[p.method]:PM[p.method]}</span><b id="ptot">${bs(c.due)}</b></div>`:`<button class="pyx-pill" data-act="pcta"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Cuenta <i>${c.its.reduce((a,i)=>a+i.q,0)}</i></button>`}
   </header>`}
 function pyStageM(t,p,c){
   const seats=hasSeats(t)?`<div class="pyx-seats" role="radiogroup" aria-label="Quién paga">${seatGroups(t).map(([k,sub])=>`<button role="radio" aria-checked="${p.seat===k}" class="${p.seat===k?'on':''}" data-act="pseat" data-v="${k}"><b>${k?'P'+k:'S/A'}</b><span>${bs(r2(sub*(1+SVC)))}</span></button>`).join('')}<button role="radio" aria-checked="${p.seat==null}" class="${p.seat==null?'on':''}" data-act="pseat" data-v="all"><b>Todos</b><span>${bs(r2(tTotal(t)*(1+SVC)))}</span></button></div>`:'';
@@ -2821,17 +2828,18 @@ function pyStageM(t,p,c){
     ${seats}
     <div class="pyx-hero" data-flip="tot"><span class="pyx-lbl">Total a cobrar</span><b id="ptot">${bs(c.tot)}</b>
       <div class="pyx-adj"><button class="pyx-sw ${p.nosvc?'':'on'}" data-act="psvc" data-v="${p.nosvc?1:0}" aria-pressed="${!p.nosvc}"><i></i>Servicio 10%${c.svc?` · ${bs(c.svc)}`:''}</button>${c.d?`<button class="pyx-tag" data-act="pcta">Descuento −${bs(c.d)}</button>`:''}</div></div>
+    ${c.svc?`<div class="pyx-tipd" role="radiogroup" aria-label="A dónde va la propina"><span>Propina ${bs(c.svc)} va a</span>${MIXK.map(k=>`<button role="radio" aria-checked="${p.tipm===k}" class="${p.tipm===k?'on':''}" style="--c:${MIXC[k]}" data-act="ptipm" data-v="${k}"><i>${PICON[k]}</i>${METHODS[k]}</button>`).join('')}</div><p class="err pyx-tiperr" id="pmerr" aria-live="polite"></p>`:''}
     <div class="pyx-ms" role="list">${PORD.map((k,i)=>`<button class="pyx-mt" role="listitem" data-act="pmethod" data-v="${k}" style="--i:${i}"><span class="pyx-ic">${PICON[k]}</span><b>${PM[k]}</b><small>${PTAG[k]}</small></button>`).join('')}</div>
   </div>`}
 function pyKeys(){return`<div class="pyx-kp" role="group" aria-label="Teclado">${['1','2','3','4','5','6','7','8','9','00','0','del'].map(k=>`<button data-act="pkey" data-v="${k}" ${k==='del'?'aria-label="Borrar"':''}>${k==='del'?'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':k}</button>`).join('')}</div>`}
-function pyCash(p,c){const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.tot);
+function pyCash(p,c){const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.due);
   return`<div class="pyx-x pyx-cash"><div class="pyx-l">
-    <div class="pyx-disp"><span class="pyx-lbl">Recibido</span><b id="precv" class="${p.recv===''?'phd':''}">${p.recv===''?bs(c.tot):bs(+p.recv)}</b>
+    <div class="pyx-disp"><span class="pyx-lbl">Recibido</span><b id="precv" class="${p.recv===''?'phd':''}">${p.recv===''?bs(c.due):bs(+p.recv)}</b>
       <div class="pyx-chg ${chg==null?'':chg<0?'neg':'pos'}" id="pchgw"><span>${chg!=null&&chg<0?'Falta':'Cambio'}</span><b id="chg">${chg==null?'Bs 0,00':bs(Math.abs(chg))}</b></div></div>
     <div class="pyx-bills"><button class="pyx-ex" data-act="pexact">Exacto</button>${BILLS.map(v=>`<button class="pyx-bill" data-act="pbill" data-v="${v}" style="--b:var(--bill${v})"><i>${v}</i><span>Bs</span></button>`).join('')}</div>
   </div><div class="pyx-r">${pyKeys()}<button class="pyx-clr" data-act="pkey" data-v="clr">Borrar todo</button></div></div>`}
 function pyQr(p,c){return`<div class="pyx-x pyx-qr"><div class="pyx-qrbox" aria-hidden="true"><div class="pyx-qrf">${PICON.qr}<i class="pyx-scan"></i></div></div>
-  <div class="pyx-qrt"><span class="pyx-lbl">Transferencia QR</span><b>${bs(c.tot)}</b><p>Muestra el QR del banco. Cobra cuando veas el pago acreditado.</p></div></div>`}
+  <div class="pyx-qrt"><span class="pyx-lbl">Transferencia QR</span><b>${bs(c.due)}</b><p>Muestra el QR del banco. Cobra cuando veas el pago acreditado.</p></div></div>`}
 function pyCardFace(p){const a=p.ca||'',b=p.cb||'',slot=(s,f)=>`<button class="pyx-cd ${p.kf===f?'on':''}" data-act="pkf" data-v="${f}" aria-label="${f==='card1'?'Primeros 4':'Últimos 4'}">${[0,1,2,3].map(i=>`<i class="${s[i]?'f':''}">${s[i]||'0'}</i>`).join('')}</button>`;
   return`<div class="pyx-card"><div class="pyx-chip"></div><div class="pyx-cnum">${slot(a,'card1')}<span>•••• ••••</span>${slot(b,'card2')}</div><small>Copia los 4 primeros y 4 últimos del voucher</small></div>`}
 function pyCard(p,c){return`<div class="pyx-x pyx-tj"><div class="pyx-l"><span class="pyx-lbl">Tarjeta · pasa por el POS</span>${pyCardFace(p)}</div><div class="pyx-r">${pyKeys()}</div></div>`}
@@ -2847,7 +2855,8 @@ function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
   return`<footer class="pyx-foot"><div class="pyx-fac"><button class="pyx-fs ${nitOk(p)?'':'need'}" data-act="pfgo"><span>Factura</span><b>${pyFacSum(p)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <p class="err" id="perr" aria-live="polite"></p>
     <button class="pyx-go" data-act="pconfirm">${payGoLabel(p,c)}<i class="pyx-arw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></footer>`}
-function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
+function pyTipNote(p,c){if(!c.svc||!p.tipm)return'';return c.tipOut?`<p class="pyx-tipn">Cobra <b>${bs(c.due)}</b> por ${METHODS[p.method]} y la propina <b>${bs(c.svc)}</b> por <b>${METHODS[p.tipm]}</b>, aparte.</p>`:`<p class="pyx-tipn">La propina <b>${bs(c.svc)}</b> va por <b>${METHODS[p.tipm]}</b>${p.method==='mixto'?': inclúyela en esa parte':''}.</p>`}
+function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${pyTipNote(p,c)}${body}${pyFoot(p,c)}</div>`}
 /* Factura en la pantalla de cobrado: anillo que gira mientras se emite y se cierra en un check con sonido */
 let pyAC=null;
 // sonido: el audio se prepara con el primer toque (Safari lo exige) y queda APAGADO.
@@ -2889,12 +2898,12 @@ function pyDone(s){pyInvDemo(s);if(pyInvState(s)==='ok')pyDing(s,900);const chg=
 /* ===== Etapa "f": datos de la factura (se abre sola cuando el pago está completo) ===== */
 const nitOk=p=>p.sn||(/^\d{4,15}$/.test((p.nit||'').trim())&&!!(p.name||'').trim());
 function pyPaySum(p,c){const m=p.method;
-  if(m==='efectivo'){const r=p.recv===''?c.tot:+p.recv,ch=r2(r-c.tot);return`<span class="pyx-ps"><i style="--c:#2f9e5b">${PICON.efectivo}</i>Recibido <b>${bs(r)}</b>${ch>0?` · Cambio <b class="pos">${bs(ch)}</b>`:''}</span>`}
+  if(m==='efectivo'){const r=p.recv===''?c.due:+p.recv,ch=r2(r-c.due);return`<span class="pyx-ps"><i style="--c:#2f9e5b">${PICON.efectivo}</i>Recibido <b>${bs(r)}</b>${ch>0?` · Cambio <b class="pos">${bs(ch)}</b>`:''}</span>`}
   if(m==='mixto'){const v=mixVals();return`<span class="pyx-ps">${MIXK.filter(k=>v[k]>0).map(k=>`<i style="--c:${MIXC[k]}">${PICON[k]}</i><b>${bs(v[k])}</b>`).join('')}</span>`}
   if(m==='tarjeta')return`<span class="pyx-ps"><i style="--c:#6b2bff">${PICON.tarjeta}</i>Tarjeta <b>${esc(p.ca||'')} ···· ${esc(p.cb||'')}</b></span>`;
   return`<span class="pyx-ps"><i style="--c:#e0a826">${PICON.qr}</i>QR · cobra al ver el pago</span>`}
 function pyStageF(t,p,c){const fk=p.sn?'sn':String(p.dt||5),n=(p.nit||'').trim(),doc=p.dt===1?'Carnet (CI)':'NIT';
-  return`<div class="pyx-xw"><div class="pyx-x pyx-f"><div class="pyx-l">
+  return`<div class="pyx-xw">${pyTipNote(p,c)}<div class="pyx-x pyx-f"><div class="pyx-l">
     <div class="pyx-fseg" role="radiogroup" aria-label="Factura">${[['5','NIT'],['1','Carnet'],['sn','Sin datos']].map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div>
     ${p.sn?`<div class="pyx-snc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 9h4"/></svg><div><b>Sin datos</b><span>La factura sale a nombre de S/N.</span></div></div>`:`
     <div class="pyx-nit"><span class="pyx-lbl">${doc}</span><b id="pnit" class="${n?'':'phd'}">${n?esc(n):'Escribe el número'}</b><i class="pyx-caret" aria-hidden="true"></i></div>
@@ -2909,7 +2918,7 @@ function pyNitKey(v){const p=ui.pay;let s=(p.nit||'').replace(/\D/g,'');if(v==='
 /* pago completo: pasa solo a la factura (una vez por forma de pago) */
 let pyAutoT=null;
 function pyAuto(src){const p=ui.pay;clearTimeout(pyAutoT);if(!p||p.stage!=='x'||p.autoed)return;const c=payCalc();let ok=false;
-  if(p.method==='efectivo')ok=(src==='bill')&&p.recv!==''&&+p.recv>=c.tot-.005;
+  if(p.method==='efectivo')ok=(src==='bill')&&p.recv!==''&&+p.recv>=c.due-.005;
   else if(p.method==='tarjeta')ok=(p.card||'').length===8;
   else if(p.method==='mixto'){const v=mixVals(),sum=MIXK.reduce((a,k)=>a+v[k],0);ok=c.tot-sum<=.005&&(!(v.tarjeta>0)||(p.card||'').length===8)}
   if(!ok)return;
@@ -2953,14 +2962,14 @@ function pyIntro(el){
 function countUp(el,to,ms,delay){if(!el||RM)return;const t0=performance.now()+delay;const step=now=>{const k=Math.min(Math.max((now-t0)/ms,0),1),e=1-Math.pow(1-k,3);el.textContent=bs(r2(to*e));if(k<1)requestAnimationFrame(step)};el.textContent=bs(0);requestAnimationFrame(step)}
 function bump(el){if(el&&!RM)el.animate([{transform:'scale(1.06)'},{transform:'none'}],{duration:240,easing:EASE})}
 /* actualizaciones en vivo sin volver a pintar la etapa */
-function updChange(){const p=ui.pay;if(!p||p.method!=='efectivo')return;const c=payCalc(),e=$('#precv');if(!e)return;const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.tot);
-  e.textContent=p.recv===''?bs(c.tot):bs(r);e.classList.toggle('phd',p.recv==='');const w=$('#pchgw');w.className='pyx-chg '+(chg==null?'':chg<0?'neg':'pos');w.firstElementChild.textContent=chg!=null&&chg<0?'Falta':'Cambio';$('#chg').textContent=chg==null?'Bs 0,00':bs(Math.abs(chg))}
+function updChange(){const p=ui.pay;if(!p||p.method!=='efectivo')return;const c=payCalc(),e=$('#precv');if(!e)return;const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.due);
+  e.textContent=p.recv===''?bs(c.due):bs(r);e.classList.toggle('phd',p.recv==='');const w=$('#pchgw');w.className='pyx-chg '+(chg==null?'':chg<0?'neg':'pos');w.firstElementChild.textContent=chg!=null&&chg<0?'Falta':'Cambio';$('#chg').textContent=chg==null?'Bs 0,00':bs(Math.abs(chg))}
 function updMix(){const p=ui.pay;if(!p||p.method!=='mixto'||!$('#mxleft'))return;const c=payCalc(),v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum),e=$('#mxleft');
   e.innerHTML=Math.abs(left)<.005?'Completo':left>0?'Falta <b>'+bs(left)+'</b>':'Sobra <b>'+bs(-left)+'</b> · va de cambio';e.className='pyx-left '+(left<=.005?'done':'');
   MIXK.forEach(k=>{const i=$(`.pyx-bar i[data-k="${k}"]`);if(i)i.style.flexGrow=c.tot?Math.min(v[k],c.tot):0;const b=$('#mx-'+k);if(b)b.textContent=v[k]?bs(v[k]):'—'});
   const hasCard=!!$('.pyx-mcard');if(hasCard!==(v.tarjeta>0)){const cur=$('.pyx-mix>.pyx-l');if(cur){const tmp=document.createElement('div');tmp.innerHTML=pyMix(p,c);cur.replaceWith(tmp.querySelector('.pyx-l'))}}}
 function updCard(){const p=ui.pay,fc=$$('.pyx-card');if(!fc.length)return;const tmp=document.createElement('div');tmp.innerHTML=pyCardFace(p);fc.forEach(x=>x.replaceWith(tmp.firstElementChild.cloneNode(true)))}
-function updTotals(){const p=ui.pay;if(!p)return;const c=payCalc();const t=$('#ptot');if(t){t.textContent=bs(c.tot);bump(t)}const g=$('#pgo');if(g)g.textContent=bs(c.tot);const d=$('#pyctot');if(d)d.innerHTML=pyCtaTot(c);updChange();updMix()}
+function updTotals(){const p=ui.pay;if(!p)return;const c=payCalc();const t=$('#ptot');if(t){t.textContent=bs((p.stage||'m')==='m'?c.tot:c.due);bump(t)}const g=$('#pgo');if(g)g.textContent=bs(c.tot);const d=$('#pyctot');if(d)d.innerHTML=pyCtaTot(c);updChange();updMix()}
 /* teclado: escribe en el campo activo (recibido, partes del mixto o números de tarjeta) */
 function pyKey(v){const p=ui.pay;if(p&&p.stage==='f'){if(!p.sn)pyNitKey(v);return}if(!p||p.stage!=='x')return;const f=p.kf||(p.method==='efectivo'?'recv':p.method==='tarjeta'?'card1':p.method==='mixto'?'efectivo':null);if(!f)return;
   if(f==='card1'||f==='card2'){const k=f==='card1'?'ca':'cb';let x=p[k]||'';
@@ -3031,8 +3040,9 @@ function confirmPay(){
   if(!p.sn&&!/^\d{4,15}$/.test(nit)){err.textContent='Ingresa un NIT o CI válido (solo números), o elige "Sin datos (S/N)".';$('#fnit')?.focus();return}
   if(!p.sn&&!name){err.textContent='Ingresa el nombre o razón social.';$('#fname')?.focus();return}
   if(p.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())){err.textContent='El correo no es válido.';$('#fmail')?.focus();return}
-  if(p.method==='efectivo'&&!isNaN(r)&&r<c.tot){err.textContent='El monto recibido no cubre el total.';$('#recv')?.focus();return}
-  let split=null,recv=p.method==='efectivo'?(isNaN(r)?c.tot:r):c.tot,cashIn=null,meth=p.method;
+  if(c.svc>0&&!p.tipm){err.textContent='Elige a dónde va la propina.';return}
+  if(p.method==='efectivo'&&!isNaN(r)&&r<c.due){err.textContent='El monto recibido no cubre el total.';$('#recv')?.focus();return}
+  let split=null,recv=p.method==='efectivo'?(isNaN(r)?c.due:r):c.tot,cashIn=null,meth=p.method;
   if(p.method==='mixto'){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),mr=parseFloat(p.mrecv);
     if(MIXK.filter(k=>v[k]>0).length<2){err.textContent='Ingresa al menos dos métodos.';return}
     if(c.tot-sum>.005){err.textContent='Falta '+bs(r2(c.tot-sum))+' para completar el total.';return}
@@ -3042,18 +3052,22 @@ function confirmPay(){
     let over=r2(sum-c.tot);for(const k of ['efectivo','qr','tarjeta']){if(over<=.005)break;const t=Math.min(v[k],over);v[k]=r2(v[k]-t);over=r2(over-t)}
     const used=MIXK.filter(k=>v[k]>0);
     if(used.length<2){meth=used[0];recv=meth==='efectivo'?r2(given):c.tot}
-    else{split=v;cashIn=v.efectivo>0?r2(given):0;recv=r2(cashIn+v.tarjeta+v.qr)}}
+    else{split=v;cashIn=v.efectivo>0?r2(given):0;recv=r2(cashIn+v.tarjeta+v.qr)}
+    if(c.svc>0&&p.tipm&&v[p.tipm]<c.svc-.005){err.textContent=`La propina (${bs(c.svc)}) va por ${METHODS[p.tipm]}: esa parte tiene que ser de al menos ${bs(c.svc)}.`;return}}
+  // propina por otro medio: el consumo por el método elegido y la propina aparte → se guarda como pago mixto
+  if(c.tipOut>0){split={efectivo:0,tarjeta:0,qr:0};split[p.method]=c.due;split[p.tipm]=r2(split[p.tipm]+c.svc);cashIn=p.method==='efectivo'?recv:split.efectivo;recv=r2(cashIn+split.tarjeta+split.qr);meth='mixto'}
+  const tipm=c.svc>0?p.tipm:null;
   const card=(p.card||'').replace(/\D/g,'');
-  if((meth==='tarjeta'||split&&split.tarjeta>0)&&card.length!==8){err.textContent='Ingresa los 4 primeros y 4 últimos dígitos de la tarjeta (están en el voucher del POS).';$('#fcard1')?.focus();return}
+  if((meth==='tarjeta'||split&&r2(split.tarjeta-(tipm==='tarjeta'?c.svc:0))>0)&&card.length!==8){err.textContent='Ingresa los 4 primeros y 4 últimos dígitos de la tarjeta (están en el voucher del POS).';$('#fcard1')?.focus();return}
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.innerHTML='<span>Cobrando…</span>';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:0}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:0}:{}),...(tipm?{p_tip_method:tipm}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.innerHTML=payGoLabel(p,c)});
     return;
   }
-  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:meth,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
+  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:meth,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q})),sub:c.sub,disc:c.d,tip:c.svc,tipm,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
   ensureSession();sale.session=S.session.id;
   S.sales.push(sale);localJob('caja','factura',{...sale,at:sale.t});
   const tableObj={...c.t};
@@ -3122,7 +3136,7 @@ function fxViewHTML(x){const v=x.invoice||{},c=x.cust||{},d=new Date(Date.parse(
   <div class="rc"><span>Cliente: ${esc(c.name||'S/N')}</span><span>NIT/CI: ${doc}</span>${x.cashier?`<span>Cobró: ${esc(x.cashier)}</span>`:''}</div>
   <table><thead><tr><th>Cant.</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>${(x.lines||[]).map(l=>`<tr><td>${l.q}</td><td>${esc(l.n)}</td><td class="n">${bs(l.p*l.q)}</td></tr>`).join('')}</tbody></table>
   <div class="rt"><div><span>Subtotal</span><span>${bs(x.sub)}</span></div>${+x.disc?`<div><span>Descuento</span><span>−${bs(x.disc)}</span></div>`:''}${+x.tip&&!tipOut?`<div><span>Servicio</span><span>${bs(x.tip)}</span></div>`:''}<div class="g"><span>TOTAL</span><span>${bs(tipOut?r2(x.total-x.tip):x.total)}</span></div></div>
-  <div class="rp"><b>PAGO</b>${tipOut?`<div><span>Propina (no se factura)</span><span>${bs(x.tip)}</span></div>`:''}${pays.map(([k,a])=>`<div><span>${METHODS[k]||esc(k)}</span><span>${bs(a)}</span></div>${k==='tarjeta'&&c.card?`<small>Tarjeta ${cardFmt(c.card)}</small>`:''}`).join('')}${+x.change>0?`<div><span>Cambio</span><span>${bs(x.change)}</span></div>`:''}</div>
+  <div class="rp"><b>PAGO</b>${tipOut?`<div><span>Propina${x.tipm?' · '+METHODS[x.tipm]:''} (no se factura)</span><span>${bs(x.tip)}</span></div>`:''}${pays.map(([k,a])=>`<div><span>${METHODS[k]||esc(k)}</span><span>${bs(a)}</span></div>${k==='tarjeta'&&c.card?`<small>Tarjeta ${cardFmt(c.card)}</small>`:''}`).join('')}${+x.change>0?`<div><span>Cambio</span><span>${bs(x.change)}</span></div>`:''}</div>
   ${v.cuf||an.length?`<div class="ra">${v.cuf?`Cód. autorización: ${esc(v.cuf)}`:''}${an.length?`<br>Anulada${an.length>1?'s':''} antes: ${an.map(a=>'N° '+esc(a.numero)).join(', ')}`:''}</div>`:''}</div>
   <div class="nv-act">${v.url?`<a class="btn sec" href="${esc(v.url)}" target="_blank" rel="noopener">Ver en factura.bo</a>`:'<span></span>'}<button class="btn pri" data-act="pwdx">Cerrar</button></div>`}
 const dLong=ymd=>new Date(ymd+'T12:00:00').toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});
@@ -3260,12 +3274,14 @@ document.addEventListener('click',e=>{
   if(a==='kdall'){const[t0,s0]=ui.kdOpen||[];kdPend(t0,s0).forEach(k=>DB.done(k));closeSmall();render();toast(`Mesa ${t0}: entregado`);return}
   if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);const fin=()=>{render();toast(`Mesa ${k.table}: entregado`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:200,easing:EASE}).onfinish=fin}return}
   if(a==='psvc'){ui.pay.nosvc=b.dataset.v==='0';renderPay();return}
+  if(a==='ptipm'&&ui.pay){ui.pay.tipm=b.dataset.v;$$('.pyx-tipd button').forEach(x=>{const on=x.dataset.v===ui.pay.tipm;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});const e=$('#pmerr');if(e)e.textContent='';return}
+  if(a==='pmethod'&&ui.pay&&payCalc().svc>0&&!ui.pay.tipm){const e=$('#pmerr');if(e)e.textContent='Primero elige a dónde va la propina';const d=$('.pyx-tipd');if(d&&!RM)d.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return}
   if(a==='pmethod'&&ui.pay){const p=ui.pay,v=b.dataset.v;clearTimeout(pyAutoT);p.method=v;p.autoed=false;p.stage=v==='qr'?'f':'x';p.kf={efectivo:'recv',tarjeta:'card1',mixto:'efectivo'}[v]||null;renderPay(1);return}
   if(a==='pbk'&&ui.pay){const p=ui.pay;clearTimeout(pyAutoT);pySheetClose();if(p.stage==='f'&&p.method!=='qr'){p.stage='x'}else{p.stage='m';p.kf=null}renderPay(-1);return}
   if(a==='pkey'){if(!RM)b.animate([{transform:'scale(.92)'},{transform:'none'}],{duration:220,easing:EASE});pyKey(b.dataset.v);return}
   if(a==='pkf'&&ui.pay){ui.pay.kf=b.dataset.v;$$('.pyx-lane').forEach(x=>x.classList.toggle('on',x.querySelector('[data-v]')?.dataset.v===b.dataset.v));updCard();return}
   if(a==='pbill'&&ui.pay){const v=+b.dataset.v;ui.pay.recv=String(r2((+ui.pay.recv||0)+v));ui.pay.kf='recv';ui.pay.fresh=true;if(!RM)b.animate([{transform:'translateY(0)'},{transform:'translateY(-10px) rotate(-3deg)'},{transform:'none'}],{duration:320,easing:EASE});updChange();bump($('#precv'));$('#perr').textContent='';pyAuto('bill');return}
-  if(a==='pexact'&&ui.pay){ui.pay.recv=String(payCalc().tot);ui.pay.fresh=true;updChange();bump($('#precv'));$('#perr').textContent='';pyAuto('bill');return}
+  if(a==='pexact'&&ui.pay){ui.pay.recv=String(payCalc().due);ui.pay.fresh=true;updChange();bump($('#precv'));$('#perr').textContent='';pyAuto('bill');return}
   if((a==='pfacopen'||a==='pfgo')&&ui.pay){clearTimeout(pyAutoT);ui.pay.stage='f';renderPay(1);return}
   if(a==='psheetx'){pySheetClose();return}
   if(a==='pcta'&&ui.pay){pyCta();return}
@@ -3331,7 +3347,7 @@ document.addEventListener('click',e=>{
   if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;$('#perr')&&($('#perr').textContent='');if(p.stage==='f'){renderPay(0);const n=$('.pyx-l');if(n&&!RM)n.animate([{opacity:.4},{opacity:1}],{duration:220})}else{p.stage='f';renderPay(1)}return}
   if(a==='pclose'){closePay();return}
   if(a==='pconfirm'&&ui.pay){pyAudioUnlock();sndWake().catch(()=>{});sndSleep(15000);const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
-    const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&v.tarjeta>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';if(p.stage!=='x'){p.stage='x';renderPay(-1)}else updCard();$('#perr').textContent='Faltan números del voucher';shake($('.pyx-card'));return}
+    const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&r2(v.tarjeta-(p.tipm==='tarjeta'?c.svc:0))>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';if(p.stage!=='x'){p.stage='x';renderPay(-1)}else updCard();$('#perr').textContent='Faltan números del voucher';shake($('.pyx-card'));return}
     if(!nitOk(p)){if(p.stage!=='f'){p.stage='f';renderPay(1);return}const okN=/^\d{4,15}$/.test((p.nit||'').trim());$('#perr').textContent=okN?'Falta el nombre o razón social':'Escribe el '+(p.dt===1?'carnet':'NIT')+' o toca Sin datos';if(okN)$('#fname')?.focus();shake(okN?$('#fname'):$('.pyx-nit'));return}
     confirmPay();const er=$('#perr');if(er&&er.textContent&&!RM)er.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});return}
   if(a==='reset0'){ui.confirmReset=true;render();return}
