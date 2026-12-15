@@ -1936,10 +1936,10 @@ const CMX_IC={c:'<span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c.6 3 5
   b:'<span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16l-7 8.4V19h3.5v2h-9v-2H11v-6.6z"/></svg></span>'};
 function cmxPend(t){const g={c:[],b:[]};t.items.filter(i=>!i.sent).forEach(i=>{const m=M[i.mid];if(!m)return;const L=g[m.st==='c'?'c':'b'],o=L.find(x=>x.n===m.n&&x.note===(i.note||''));o?o.q+=i.q:L.push({n:m.n,q:i.q,note:i.note||''})});
   return['c','b'].filter(k=>g[k].length).map(k=>({st:k,items:g[k]}))}
-function cmxNoise(len,f0,f1,vol,type){if(!pyAC)return;try{const t=pyAC.currentTime+.02,n=Math.ceil(pyAC.sampleRate*len),b=pyAC.createBuffer(1,n,pyAC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+function cmxNoise(len,f0,f1,vol,type,r){if(!pyAC)return;if(!r){sndWake().then(()=>cmxNoise(len,f0,f1,vol,type,1),()=>{});return}sndSleep(len*1000+1500);try{const t=pyAC.currentTime+.02,n=Math.ceil(pyAC.sampleRate*len),b=pyAC.createBuffer(1,n,pyAC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
   const s=pyAC.createBufferSource(),f=pyAC.createBiquadFilter(),g=pyAC.createGain();s.buffer=b;f.type=type||'bandpass';f.Q.value=type==='lowpass'?.7:6;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+len*.25);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(pyAC.destination);s.start(t);s.stop(t+len+.05)}catch(e){}}
-function cmxShow(t,groups){if(!groups.length)return;$('#cmx')?.remove();
+function cmxShow(t,groups){if(!groups.length)return;$('#cmx')?.remove();pyAudioUnlock();sndWake().catch(()=>{});sndSleep(6000);
   const tk=g=>{const max=5,its=g.items.slice(0,max),more=g.items.slice(max).reduce((a,i)=>a+i.q,0);
     return`<div class="cmx-tk"><div class="xst">${g.st==='c'?'COCINA':'BARRA'}</div><div class="xms">MESA ${esc(t.id)}</div><div class="xmt">${new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})} · ${esc(t.waiter||'')}</div><div class="xhr"></div>${its.map(i=>`<div class="xit"><b>${i.q}×</b><span>${esc(i.n)}${i.note?`<em>» ${esc(i.note)}</em>`:''}</span></div>`).join('')}${more?`<div class="xmas">+${more} más</div>`:''}</div>`};
   const dest=groups.map(g=>g.st==='c'?'cocina':'barra').join(' y ');
@@ -2786,11 +2786,16 @@ function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
 function pyStageX(t,p,c){const body=p.method==='efectivo'?pyCash(p,c):p.method==='qr'?pyQr(p,c):p.method==='tarjeta'?pyCard(p,c):pyMix(p,c);return`<div class="pyx-xw">${body}${pyFoot(p,c)}</div>`}
 /* Factura en la pantalla de cobrado: anillo que gira mientras se emite y se cierra en un check con sonido */
 let pyAC=null;
-// sonido: iPad/Safari solo deja sonar tras un toque; 'playback' hace que suene aunque el iPad esté en silencio
-function pyAudioUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
-  try{if(!pyAC){pyAC=new(window.AudioContext||window.webkitAudioContext)();const b=pyAC.createBuffer(1,1,22050),n=pyAC.createBufferSource();n.buffer=b;n.connect(pyAC.destination);n.start(0)}if(pyAC.state!=='running')pyAC.resume()}catch(e){}}
+// sonido: el audio se prepara con el primer toque (Safari lo exige) y queda APAGADO.
+// Se enciende solo cuando hay que sonar y se apaga al terminar: así el iPhone no muestra la bocina todo el tiempo.
+// Mientras suena usa 'playback' para que se oiga aunque el teléfono esté en silencio.
+let sndOff=null;
+function sndSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+function pyAudioUnlock(){if(pyAC)return;try{sndSession('playback');pyAC=new(window.AudioContext||window.webkitAudioContext)();const b=pyAC.createBuffer(1,1,22050),n=pyAC.createBufferSource();n.buffer=b;n.connect(pyAC.destination);n.start(0);sndSleep(400)}catch(e){pyAC=null}}
+function sndWake(){clearTimeout(sndOff);if(!pyAC)return Promise.reject();sndSession('playback');return pyAC.state==='running'?Promise.resolve():pyAC.resume()}
+function sndSleep(ms){clearTimeout(sndOff);sndOff=setTimeout(()=>{if(!pyAC)return;pyAC.suspend().catch(()=>{}).finally(()=>sndSession('auto'))},ms)}
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,pyAudioUnlock,{capture:true,passive:true}));
-function pyChime(r){if(!pyAC)pyAudioUnlock();if(!pyAC)return;if(pyAC.state!=='running'&&!r){pyAC.resume().then(()=>pyChime(1),()=>{});return}try{const t=pyAC.currentTime+.03,out=pyAC.createGain();out.gain.value=.2;out.connect(pyAC.destination);
+function pyChime(r){if(!pyAC)return;if(!r){sndWake().then(()=>pyChime(1),()=>{});return}sndSleep(1800);try{const t=pyAC.currentTime+.03,out=pyAC.createGain();out.gain.value=.2;out.connect(pyAC.destination);
   [[1318.5,0],[1975.5,.12]].forEach(([f,d])=>[[f,1,1.1],[f*2,.18,.35],[f*3,.06,.2]].forEach(([hz,amp,len])=>{const o=pyAC.createOscillator(),g=pyAC.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(amp,t+d+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(out);o.start(t+d);o.stop(t+d+len+.05)}))}catch(e){}}
 function pyDing(s,ms){if(s._ding)return;s._ding=1;setTimeout(()=>pyChime(),ms)}
 function pyInvState(s){const v=s.invoice;if(!v||typeof v!=='object')return null;if(v.cuf)return'ok';if(v.estado==='ERROR')return'bad';return'wait'}
@@ -3257,7 +3262,7 @@ document.addEventListener('click',e=>{
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;$$('.pyq button').forEach(x=>x.classList.toggle('on',x===b));updChange();$('#perr').textContent='';return}
   if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;$('#perr')&&($('#perr').textContent='');if(p.stage==='f'){renderPay(0);const n=$('.pyx-l');if(n&&!RM)n.animate([{opacity:.4},{opacity:1}],{duration:220})}else{p.stage='f';renderPay(1)}return}
   if(a==='pclose'){closePay();return}
-  if(a==='pconfirm'&&ui.pay){pyAudioUnlock();const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
+  if(a==='pconfirm'&&ui.pay){pyAudioUnlock();sndWake().catch(()=>{});sndSleep(15000);const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
     const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&v.tarjeta>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';if(p.stage!=='x'){p.stage='x';renderPay(-1)}else updCard();$('#perr').textContent='Faltan números del voucher';shake($('.pyx-card'));return}
     if(!nitOk(p)){if(p.stage!=='f'){p.stage='f';renderPay(1);return}const okN=/^\d{4,15}$/.test((p.nit||'').trim());$('#perr').textContent=okN?'Falta el nombre o razón social':'Escribe el '+(p.dt===1?'carnet':'NIT')+' o toca Sin datos';if(okN)$('#fname')?.focus();shake(okN?$('#fname'):$('.pyx-nit'));return}
     confirmPay();const er=$('#perr');if(er&&er.textContent&&!RM)er.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});return}
