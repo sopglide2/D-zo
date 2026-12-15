@@ -968,6 +968,11 @@ main{max-width:1680px}
 .pyx-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .26s cubic-bezier(.23,1,.32,1)}
 .pyx-sw.on{color:var(--tx)}.pyx-sw.on i{background:#2f9e5b}.pyx-sw.on i::after{transform:translateX(14px)}
 .pyx-tag{color:#9ee6b8}
+.pyx-tip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px dashed var(--hl);background:transparent;color:var(--tm);font-weight:600;font-size:14px;transition:color .2s,background-color .2s,transform .16s}.pyx-tip:active{transform:scale(.96)}
+.pyx-tip.on{border-style:solid;border-color:#2f9e5b;color:#9ee6b8;background:rgba(47,158,91,.14)}
+.pyx-sht .pyx-kp{max-width:380px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pyx-sht .pyx-kp button{height:58px;color:var(--ink);border-color:var(--line);background:transparent}.pyx-sht .pyx-kp svg{width:26px;stroke:currentColor;fill:none;stroke-width:1.8}
+.pyx-tdisp{text-align:center;margin:6px 0 14px}.pyx-tdisp b{display:block;font:600 clamp(40px,8vw,56px)/1.1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}.pyx-tdisp b.phd{opacity:.35}.pyx-tdisp small{color:var(--mut);font-size:13px}
+.pyx-tq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}.pyx-tq button{min-width:56px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}.pyx-tq button.x{color:var(--mut)}.pyx-tq button:active{transform:scale(.96)}
 .pyx-tipd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:-6px}
 .pyx-tipd>span{color:var(--tm);font-weight:600;font-size:14px;margin-right:4px}
 .pyx-tipd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--hl);background:transparent;color:var(--tm);font-weight:600;font-size:14px;transition:background-color .2s,color .2s,border-color .2s}
@@ -2805,7 +2810,7 @@ function custLookup(){const p=ui.pay;if(!p)return;const nit=(p.nit||'').replace(
     if(c&&c.name){p.found=c.name;if(!p.name||p.autoName){p.name=c.name;p.autoName=true;const f=$('#fname');if(f)f.value=c.name}if(c.comp&&!p.comp){p.comp=c.comp;const f=$('#fcomp');if(f)f.value=c.comp}if(c.tipo===5&&p.dt!==5)p.dt=5}
     else if(p.autoName){p.name='';p.autoName=false;const f=$('#fname');if(f)f.value=''}
     paint()},320)}
-function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?0:r2(base*SVC),tot=r2(base+svc),tipOut=svc>0&&p.tipm&&p.method&&p.method!=='mixto'&&p.tipm!==p.method?svc:0,due=r2(tot-tipOut);return{t,its,sub,d,base,svc,tot,tipOut,due}}
+function payCalc(){const t=T(ui.table),p=ui.pay,its=seatItems(t,p.seat??null),sub=its.reduce((a,i)=>a+ip(i)*i.q,0),d=Math.min(Math.max(+p.disc||0,0),sub),base=r2(sub-d),svc=p.nosvc?r2(Math.max(+p.tipx||0,0)):r2(base*SVC),tot=r2(base+svc),tipOut=svc>0&&p.tipm&&p.method&&p.method!=='mixto'&&p.tipm!==p.method?svc:0,due=r2(tot-tipOut);return{t,its,sub,d,base,svc,tot,tipOut,due}}
 /* ===== Cobro a pantalla completa =====
    Etapa "m": la cifra grande y cuatro formas de pago. Etapa "x": el método elegido, con teclado propio.
    Al cobrar: un círculo se abre desde el botón y llena la pantalla. Sin la lista del pedido a la vista (queda en "Cuenta"). */
@@ -2827,7 +2832,7 @@ function pyStageM(t,p,c){
   return`<div class="pyx-m">
     ${seats}
     <div class="pyx-hero" data-flip="tot"><span class="pyx-lbl">Total a cobrar</span><b id="ptot">${bs(c.tot)}</b>
-      <div class="pyx-adj"><button class="pyx-sw ${p.nosvc?'':'on'}" data-act="psvc" data-v="${p.nosvc?1:0}" aria-pressed="${!p.nosvc}"><i></i>Servicio 10%${c.svc?` · ${bs(c.svc)}`:''}</button>${c.d?`<button class="pyx-tag" data-act="pcta">Descuento −${bs(c.d)}</button>`:''}</div></div>
+      <div class="pyx-adj"><button class="pyx-sw ${p.nosvc?'':'on'}" data-act="psvc" data-v="${p.nosvc?1:0}" aria-pressed="${!p.nosvc}"><i></i>Servicio 10%${c.svc&&!p.nosvc?` · ${bs(c.svc)}`:''}</button>${p.nosvc?`<button class="pyx-tip ${c.svc?'on':''}" data-act="ptip">${c.svc?`Propina · ${bs(c.svc)}`:'+ Propina'}</button>`:''}${c.d?`<button class="pyx-tag" data-act="pcta">Descuento −${bs(c.d)}</button>`:''}</div></div>
     ${c.svc?`<div class="pyx-tipd" role="radiogroup" aria-label="A dónde va la propina"><span>Propina ${bs(c.svc)} va a</span>${MIXK.map(k=>`<button role="radio" aria-checked="${p.tipm===k}" class="${p.tipm===k?'on':''}" style="--c:${MIXC[k]}" data-act="ptipm" data-v="${k}"><i>${PICON[k]}</i>${METHODS[k]}</button>`).join('')}</div><p class="err pyx-tiperr" id="pmerr" aria-live="polite"></p>`:''}
     <div class="pyx-ms" role="list">${PORD.map((k,i)=>`<button class="pyx-mt" role="listitem" data-act="pmethod" data-v="${k}" style="--i:${i}"><span class="pyx-ic">${PICON[k]}</span><b>${PM[k]}</b><small>${PTAG[k]}</small></button>`).join('')}</div>
   </div>`}
@@ -2971,7 +2976,7 @@ function updMix(){const p=ui.pay;if(!p||p.method!=='mixto'||!$('#mxleft'))return
 function updCard(){const p=ui.pay,fc=$$('.pyx-card');if(!fc.length)return;const tmp=document.createElement('div');tmp.innerHTML=pyCardFace(p);fc.forEach(x=>x.replaceWith(tmp.firstElementChild.cloneNode(true)))}
 function updTotals(){const p=ui.pay;if(!p)return;const c=payCalc();const t=$('#ptot');if(t){t.textContent=bs((p.stage||'m')==='m'?c.tot:c.due);bump(t)}const g=$('#pgo');if(g)g.textContent=bs(c.tot);const d=$('#pyctot');if(d)d.innerHTML=pyCtaTot(c);updChange();updMix()}
 /* teclado: escribe en el campo activo (recibido, partes del mixto o números de tarjeta) */
-function pyKey(v){const p=ui.pay;if(p&&p.stage==='f'){if(!p.sn&&v!==',')pyNitKey(v);return}if(!p||p.stage!=='x')return;const f=p.kf||(p.method==='efectivo'?'recv':p.method==='tarjeta'?'card1':p.method==='mixto'?'efectivo':null);if(!f)return;
+function pyKey(v){const p=ui.pay;if(p&&p.tipOpen){pyTipKey(v);return}if(p&&p.stage==='f'){if(!p.sn&&v!==',')pyNitKey(v);return}if(!p||p.stage!=='x')return;const f=p.kf||(p.method==='efectivo'?'recv':p.method==='tarjeta'?'card1':p.method==='mixto'?'efectivo':null);if(!f)return;
   if(f==='card1'||f==='card2'){if(v===',')return;const k=f==='card1'?'ca':'cb';let x=p[k]||'';
     if(v==='del')x=x.slice(0,-1);else if(v==='clr')x='';else x=(x+v).slice(0,4);
     p[k]=x;p.card=(p.ca||'')+(p.cb||'');if(f==='card1'&&x.length===4&&v!=='del')p.kf='card2';
@@ -2994,8 +2999,19 @@ function pyFacSheet(){const p=ui.pay,sh=$('#pysheet'),sc=$('.pyx-scrim');
 function pySheetOpen(sh,sc){sh.hidden=false;sc.hidden=false;if(!RM){sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:EASE_D});sc.animate([{opacity:0},{opacity:1}],{duration:300})}}
 function pySheetClose(){const sh=$('#pysheet'),sc=$('.pyx-scrim');if(!sh||sh.hidden)return;const fin=()=>{try{document.activeElement&&document.activeElement.blur()}catch(e){}sh.hidden=true;sc.hidden=true;sh.innerHTML='';const p=ui.pay;if(p&&p.stage==='x'){const fs=$('.pyx-fs');if(fs){fs.innerHTML=pyFacSum(p);fs.classList.toggle('need',!(p.nit||'').trim())}}};
   if(RM){fin();return}sh.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{fin();sh.getAnimations().forEach(a=>a.cancel())};sc.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).onfinish=()=>sc.getAnimations().forEach(a=>a.cancel())}
+/* hoja de propina: sin servicio, la cajera escribe lo que deja el cliente (ej. Bs 2) */
+function pyTipSheet(){const p=ui.pay,sh=$('#pysheet'),sc=$('.pyx-scrim');p.tipOpen=true;p.tipx0=p.tipx||'';
+  sh.innerHTML=`<div class="pyx-sh pyx-sht"><div class="pyx-shh"><b>Propina</b><button class="pyx-go pyx-sm" data-act="ptipok"><span>Listo</span></button></div>
+  <div class="pyx-tdisp"><b id="ptipv" class="${p.tipx?'':'phd'}">${bs(+p.tipx||0)}</b><small>Lo que deja el cliente</small></div>
+  <div class="pyx-tq">${[1,2,5,10,20].map(v=>`<button data-act="ptipq" data-v="${v}">${v}</button>`).join('')}<button data-act="ptipq" data-v="0" class="x">Sin propina</button></div>
+  ${pyKeys(1)}</div>`;
+  pySheetOpen(sh,sc)}
+function pyTipKey(v){const p=ui.pay;let s=String(p.tipx||'').replace('.',',');
+  if(v==='del')s=s.slice(0,-1);else if(v==='clr')s='';else if(v===','){if(s.includes(','))return;s=(s||'0')+','}else{if(s.length>=7||/,\d\d$/.test(s))return;s=s==='0'?v:s+v}
+  p.tipx=s===''?'':s.replace(',','.');const e=$('#ptipv');if(e){e.textContent=bs(+p.tipx||0);e.classList.toggle('phd',!p.tipx);bump(e)}}
+function pyTipDone(){const p=ui.pay;p.tipOpen=false;if(!(+p.tipx>0))p.tipx='';pySheetClose();renderPay()}
 /* hoja de cuenta: productos, servicio y descuento */
-function pyCtaTot(c){return`<div><span>Subtotal</span><b>${bs(c.sub)}</b></div>${c.d?`<div><span>Descuento</span><b class="neg">−${bs(c.d)}</b></div>`:''}${c.svc?`<div><span>Servicio 10%</span><b>${bs(c.svc)}</b></div>`:''}<div class="g"><span>Total</span><b>${bs(c.tot)}</b></div>`}
+function pyCtaTot(c){return`<div><span>Subtotal</span><b>${bs(c.sub)}</b></div>${c.d?`<div><span>Descuento</span><b class="neg">−${bs(c.d)}</b></div>`:''}${c.svc?`<div><span>${ui.pay&&ui.pay.nosvc?'Propina':'Servicio 10%'}</span><b>${bs(c.svc)}</b></div>`:''}<div class="g"><span>Total</span><b>${bs(c.tot)}</b></div>`}
 function pyCta(){const p=ui.pay,c=payCalc(),sh=$('#pysheet'),sc=$('.pyx-scrim');
   sh.innerHTML=`<div class="pyx-sh pyx-shc"><div class="pyx-shh"><b>Cuenta</b><button class="pyx-go pyx-sm" data-act="psheetx"><span>Listo</span></button></div>
   <ul class="pyx-its" data-lenis-prevent>${c.its.map(i=>`<li><i>${i.q}</i><span>${esc(M[i.mid].n)}${i.note?`<small>${esc(i.note)}</small>`:''}</span><b>${bs(ip(i)*i.q)}</b></li>`).join('')}</ul>
@@ -3062,7 +3078,7 @@ function confirmPay(){
   if(LIVE){
     if(!c.t.order){err.textContent='Sincronizando la cuenta, intenta otra vez en un segundo.';reload();return}
     const btn=$('[data-act="pconfirm"]');btn.disabled=true;btn.innerHTML='<span>Cobrando…</span>';
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:0}:{}),...(tipm?{p_tip_method:tipm}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:c.svc}:{}),...(tipm?{p_tip_method:tipm}:{})})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.innerHTML=payGoLabel(p,c)});
     return;
@@ -3080,7 +3096,7 @@ function receiptHTML(s){
   return `<div class="rcpt" id="rcpt"><div class="rh"><img class="rlogo" src="${LOGO}" alt="DŌZO"><span>Resto bar</span><span>Nota de venta N° ${s.id}</span><span>${f} · Mesa ${esc(s.table)}${s.seat!=null?' · '+seatLbl(s.seat):''} · ${esc(s.waiter)}</span></div>
   <div class="rc"><span>Cliente: ${esc(s.cust.name)}</span><span>NIT/CI: ${esc(s.cust.nit)}${s.cust.comp?'-'+esc(s.cust.comp):''}</span></div>
   <table><thead><tr><th>Cant.</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td>${l.q}</td><td>${esc(l.n)}</td><td class="n">${bs(l.p*l.q)}</td></tr>`).join('')}</tbody></table>
-  <div class="rt"><div><span>Subtotal</span><span>${bs(s.sub)}</span></div>${s.disc?`<div><span>Descuento</span><span>−${bs(s.disc)}</span></div>`:''}${+s.tip?`<div><span>Servicio 10%</span><span>${bs(s.tip)}</span></div>`:''}<div class="g"><span>TOTAL</span><span>${bs(s.total)}</span></div>
+  <div class="rt"><div><span>Subtotal</span><span>${bs(s.sub)}</span></div>${s.disc?`<div><span>Descuento</span><span>−${bs(s.disc)}</span></div>`:''}${+s.tip?`<div><span>${Math.abs(s.tip-r2((s.sub-s.disc)*SVC))<.01?'Servicio 10%':'Propina'}</span><span>${bs(s.tip)}</span></div>`:''}<div class="g"><span>TOTAL</span><span>${bs(s.total)}</span></div>
   ${s.method==='mixto'?MIXK.filter(k=>part(s,k)>0).map(k=>`<div><span>${METHODS[k]}</span><span>${bs(part(s,k))}</span></div>`).join('')+(s.change>0?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''):`<div><span>${METHODS[s.method]}</span><span>${bs(s.recv)}</span></div>${s.method==='efectivo'?`<div><span>Cambio</span><span>${bs(s.change)}</span></div>`:''}`}</div>
   <div class="rinv" id="rinv">${invHTML(s)}</div><p class="rf">Gracias por su visita · Sistema PayPos</p></div>`;
 }
@@ -3273,7 +3289,10 @@ document.addEventListener('click',e=>{
   if(a==='kdone1'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);toast(`Mesa ${k.table}: pedido entregado`);const[t0,s0]=ui.kdOpen;if(kdPend(t0,s0).length)openKd(t0,s0,true);else{closeSmall();render()}}return}
   if(a==='kdall'){const[t0,s0]=ui.kdOpen||[];kdPend(t0,s0).forEach(k=>DB.done(k));closeSmall();render();toast(`Mesa ${t0}: entregado`);return}
   if(a==='done'){const k=S.kds.find(x=>x.id===+b.dataset.k);if(k){DB.done(k);const fin=()=>{render();toast(`Mesa ${k.table}: entregado`)};const c=b.closest('.kd');if(RM||!c)fin();else c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px) scale(.9)'}],{duration:200,easing:EASE}).onfinish=fin}return}
-  if(a==='psvc'){ui.pay.nosvc=b.dataset.v==='0';renderPay();return}
+  if(a==='psvc'){ui.pay.nosvc=b.dataset.v==='0';if(!ui.pay.nosvc)ui.pay.tipx='';renderPay();return}
+  if(a==='ptip'&&ui.pay){pyTipSheet();return}
+  if(a==='ptipq'&&ui.pay){ui.pay.tipx=b.dataset.v==='0'?'':b.dataset.v;pyTipDone();return}
+  if(a==='ptipok'&&ui.pay){pyTipDone();return}
   if(a==='ptipm'&&ui.pay){ui.pay.tipm=b.dataset.v;$$('.pyx-tipd button').forEach(x=>{const on=x.dataset.v===ui.pay.tipm;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});const e=$('#pmerr');if(e)e.textContent='';return}
   if(a==='pmethod'&&ui.pay&&payCalc().svc>0&&!ui.pay.tipm){const e=$('#pmerr');if(e)e.textContent='Primero elige a dónde va la propina';const d=$('.pyx-tipd');if(d&&!RM)d.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return}
   if(a==='pmethod'&&ui.pay){const p=ui.pay,v=b.dataset.v;clearTimeout(pyAutoT);p.method=v;p.autoed=false;p.stage=v==='qr'?'f':'x';p.kf={efectivo:'recv',tarjeta:'card1',mixto:'efectivo'}[v]||null;renderPay(1);return}
@@ -3283,7 +3302,7 @@ document.addEventListener('click',e=>{
   if(a==='pbill'&&ui.pay){const v=+b.dataset.v;ui.pay.recv=String(r2((+ui.pay.recv||0)+v));ui.pay.kf='recv';ui.pay.fresh=true;if(!RM)b.animate([{transform:'translateY(0)'},{transform:'translateY(-10px) rotate(-3deg)'},{transform:'none'}],{duration:320,easing:EASE});updChange();bump($('#precv'));$('#perr').textContent='';pyAuto('bill');return}
   if(a==='pexact'&&ui.pay){ui.pay.recv=String(payCalc().due);ui.pay.fresh=true;updChange();bump($('#precv'));$('#perr').textContent='';pyAuto('bill');return}
   if((a==='pfacopen'||a==='pfgo')&&ui.pay){clearTimeout(pyAutoT);ui.pay.stage='f';renderPay(1);return}
-  if(a==='psheetx'){pySheetClose();return}
+  if(a==='psheetx'){if(ui.pay&&ui.pay.tipOpen){pyTipDone();return}pySheetClose();return}
   if(a==='pcta'&&ui.pay){pyCta();return}
   if(a==='prcpt'){const r=$('#pyrc');if(r){r.hidden=!r.hidden;b.textContent=r.hidden?'Ver nota':'Ocultar nota';if(!r.hidden&&!RM)r.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE})}return}
   if(a==='pdopen'){ui.pay.discOpen=true;ui.pay.focusDisc=true;renderPay();return}
