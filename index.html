@@ -568,6 +568,8 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 .bk-vt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bk-vt div{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.bk-vt span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.bk-vt b{font-size:18px}.bk-vt .tipc{color:#2f9e5b}
 .bk-r{display:grid;justify-items:end;gap:2px}.bk-r small{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.cx-gt{margin-bottom:16px}.cx-gt .seg{display:flex;gap:6px;flex-wrap:wrap}.cx-gt .chip{padding:6px 14px;min-height:38px;white-space:nowrap}.cx-gt .cx-hrow{flex-wrap:wrap;gap:8px}.cx-gt .chip.on{background:var(--ink,#211b17);color:#fff;border-color:transparent}
+.cx-gt .gt-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--line)}.cx-gt .gt-tot b{font-size:24px}.cx-gt .gt-tot small{color:var(--mut)}
 .cx-tipm,.cx-tipw{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cx-tipm{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.cx-tipm li{display:grid;justify-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;text-align:center}.cx-tipm li span:not(.bk-ic){font-size:13px;color:var(--mut)}.cx-tipm b{font-size:16px}.cx-tipw li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line)}.cx-tipw small{color:var(--mut)}.cx-tipn{font-size:12px;color:var(--mut);margin:10px 0 0}
 .cx-meth li{display:grid;grid-template-columns:12px 1fr auto 44px minmax(110px,auto);align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:17px}
 .cx-meth li:last-child{border-bottom:0}
@@ -2099,6 +2101,7 @@ function vCaja(){
    </div>
    <ul class="bk-acc">${bm.map(([k,v])=>`<li><span class="bk-ic" style="--c:${MC[k]}">${MI[k]}</span><div><span>${METHODS[k]}</span><small>${d.cnt[k]||0} cobro${(d.cnt[k]||0)===1?'':'s'} · ${gt?Math.round(v/gt*100):0}%</small></div><b>${bs(v)}</b></li>`).join('')}</ul>
   </section>
+  ${gtHTML(d,MC,MI)}
   <section class="cx-sec cx-mv" aria-label="Movimientos de efectivo">
    <div class="cx-hrow"><h3 class="cx-h">Movimientos</h3>${d.mv.length?`<span class="cx-net ${mvNet>=0?'pos':'neg2'}">${mvNet>=0?'+':'−'}${bs(Math.abs(mvNet))}</span>`:''}</div>
    <div class="mv-acts"><button class="mv-b out" data-act="mvopen" data-v="out"><span>−</span>Gasto</button><button class="mv-b in" data-act="mvopen" data-v="in"><span>+</span>Ingreso</button></div>
@@ -2118,6 +2121,21 @@ function vCaja(){
   </div>
   ${histHTML()}${footHTML()}`;
 }
+/* Total general de DŌZO por medio de pago (incluye propina): turno, hoy o mes */
+function gtRange(r){const t=fxDay();if(r==='hoy')return[fxStart(t),Date.now()+6e4];const d=new Date(t+'T12:00:00');return[fxStart(t.slice(0,8)+'01'),Date.now()+6e4]}
+async function gtLoad(r){ui.gt={r,rows:null};render();
+  try{const [a,b]=gtRange(r);let rows;
+    if(LIVE){rows=(await q(sb.from('pos_sales').select('id,method,split,total,svc,created_at').gte('created_at',new Date(a).toISOString()).lt('created_at',new Date(b).toISOString()).limit(20000))).map(mapSale)}
+    else rows=S.sales.filter(x=>x.t>=a&&x.t<b);
+    if(ui.gt&&ui.gt.r===r){ui.gt.rows=rows;ui.gt.at=Date.now();render()}}
+  catch(e){ui.gt={r:'turno'};toast(errMsg(e));render()}}
+function gtHTML(d,MC,MI){const g=ui.gt||{r:'turno'},rows=g.r==='turno'?d.sl:g.rows;
+  const lab={turno:'Esta caja',hoy:'Hoy',mes:'Este mes'};
+  const by={efectivo:0,tarjeta:0,qr:0};(rows||[]).forEach(x=>MIXK.forEach(k=>{by[k]=r2(by[k]+part(x,k))}));
+  const tot=r2(MIXK.reduce((a,k)=>a+by[k],0)),tip=r2((rows||[]).reduce((a,x)=>a+(+x.tip||0),0));
+  return`<section class="cx-sec cx-tip cx-gt" aria-label="Total general DŌZO"><div class="cx-hrow"><h3 class="cx-h">Total general DŌZO</h3><div class="seg">${Object.entries(lab).map(([k,l])=>`<button class="chip ${g.r===k?'on':''}" data-act="gtr" data-v="${k}">${l}</button>`).join('')}</div></div>
+  ${rows?`<ul class="cx-tipm">${['efectivo','tarjeta','qr'].map(k=>`<li><span class="bk-ic sm" style="--c:${MC[k]}">${MI[k]}</span><span>${METHODS[k]}</span><b>${bs(by[k])}</b></li>`).join('')}</ul>
+  <div class="gt-tot"><div><span>Total ${g.r==='turno'?'de esta caja':g.r==='hoy'?'de hoy (desde 06:00)':'del mes'}</span><br><small>${rows.length} cobro${rows.length===1?'':'s'}${tip?` · incluye propina ${bs(tip)}`:''}</small></div><b>${bs(tot)}</b></div>`:`<div class="cx-empty">Cargando…</div>`}</section>`}
 function histHTML(){if(!S.closings.length)return'';return`<div class="panel"><h3>Cierres anteriores</h3><div class="scroll"><table><thead><tr><th>N°</th><th>Cierre</th><th class="n">Total cobrado</th><th class="n">Diferencia</th><th></th></tr></thead><tbody>${S.closings.slice().reverse().map(c=>`<tr><td>${c.id}</td><td>${dt(c.closed)}</td><td class="n">${bs(c.gross)}</td><td class="n"><b class="${Math.abs(c.diffTotal)<.005?'pos':c.diffTotal<0?'neg2':'warn2'}">${c.diffTotal>0?'+':''}${bs(c.diffTotal)}</b></td><td><button class="lnk" data-act="chist" data-id="${c.id}">Ver</button></td></tr>`).join('')}</tbody></table></div></div>`}
 function footHTML(){return`<div class="foot"><span>DŌZO · Sistema PayPos</span></div>`}
 /* cierre (misma superficie a pantalla completa que el cobro) */
@@ -3016,6 +3034,7 @@ document.addEventListener('click',e=>{
   if(a==='fxreload'){fxLoad();return}
   if(a==='fxq'){const f=fxF();f.from=b.dataset.a;f.to=b.dataset.b;ui.fxRows=null;render();fxLoad();return}
   if(a==='fxst'){fxF().st=b.dataset.v;render();return}
+  if(a==='gtr'){const v=b.dataset.v;if(v==='turno'){ui.gt={r:'turno'};render()}else gtLoad(v);return}
   if(a==='fxview'){const x=fxSale(+b.dataset.id);if(x){ui.small='fxv';smallOpen('fxvm',fxViewHTML(x))}return}
   if(a==='invfix'){if(!isAdmin()){toast('Solo administración puede anular facturas');return}openInvFix(+b.dataset.id);return}
   if(a==='ivfm'&&ui.ivf){ui.ivf.motivo=+b.dataset.v;ivfRender();return}
