@@ -1186,6 +1186,17 @@ main{max-width:1680px}
   .pyx-sheet{border-radius:22px 22px 0 0}.pyx-sheet .pyx-go.pyx-sm{width:auto;min-height:48px}
 }
 /* fondo bloqueado mientras se cobra: nada del menú asoma al deslizar o al abrir el teclado */
+/* asistente del cobro: barra fija arriba, un solo color (vidrio café + acento violeta del cobro) */
+.pyast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;width:min(600px,calc(100% - 560px));min-width:340px;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;background:rgba(33,27,23,.86);border:1px solid rgba(169,139,255,.38);box-shadow:0 16px 36px -16px rgba(0,0,0,.75),0 0 22px -8px rgba(107,43,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f4eee6;pointer-events:none}
+.pyast p{margin:0;flex:1;min-width:0;font:500 15px/1.35 Inter,sans-serif;color:#e9e1d6;min-height:20px}.pyast p b{color:#fff;font-weight:700;white-space:nowrap}
+.pyast-o{position:relative;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9c8ff,#8b5cff 45%,#4b16c9);box-shadow:0 0 14px rgba(139,92,255,.85);animation:pyab 2.4s ease-in-out infinite}
+.pyast-o::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(169,139,255,.5);animation:pyar 2.4s ease-out infinite}
+@keyframes pyab{50%{transform:scale(.9)}}@keyframes pyar{from{transform:scale(.8);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.pyast.bad{border-color:rgba(169,139,255,.9);box-shadow:0 16px 36px -16px rgba(0,0,0,.75),0 0 0 3px rgba(169,139,255,.25),0 0 26px -4px rgba(107,43,255,.8)}
+.pyast.bad p{color:#fff}
+.modal.pyx.done .pyast{background:rgba(40,12,110,.55);border-color:rgba(255,255,255,.3)}
+@media(max-width:1000px){.pyast{left:12px;right:12px;width:auto;min-width:0;transform:none;top:70px;padding:8px 12px 8px 8px}.pyast p{font-size:14px}.pyast-o{width:24px;height:24px}.modal.pyx .pyx-top{margin-bottom:62px}}
+@media(prefers-reduced-motion:reduce){.pyast-o,.pyast-o::after{animation:none}}
 html.pyx-lock,html.pyx-lock body{overflow:hidden;overscroll-behavior:none;background:#211b17;height:100%}
 html.pyx-lock body>*:not(#ov):not(.toast):not(#print){visibility:hidden}
 html.pyx-lock #ov{background:#211b17}
@@ -3091,6 +3102,43 @@ function pyIntro(el){
   el.querySelectorAll('.pyx-mt').forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:520,delay:220+i*60,easing:EASE,fill:'backwards'}));
 }
 function countUp(el,to,ms,delay){if(!el||RM)return;const t0=performance.now()+delay;const step=now=>{const k=Math.min(Math.max((now-t0)/ms,0),1),e=1-Math.pow(1-k,3);el.textContent=bs(r2(to*e));if(k<1)requestAnimationFrame(step)};el.textContent=bs(0);requestAnimationFrame(step)}
+/* ===== Asistente del cobro: barra fija arriba que guía cada paso y avisa si algo está mal (solo en el cobro) ===== */
+function pyAskMsg(){const p=ui.pay;if(!p)return null;
+  const who=p.seat!=null?seatLbl(p.seat)+': ':'',M_=k=>METHODS[k]||PM[k]||k;
+  if(p.step===3){const s=p.sale||{};if(!s.total)return['Cobrado ✓','ok'];
+    const pt=s.method==='mixto'?MIXK.filter(k=>+(s.split||{})[k]>0).map(k=>`${M_(k)} <b>${bs(+s.split[k])}</b>`).join(' · '):`${M_(s.method)} <b>${bs(+s.total)}</b>`;
+    return[`Cobrado ✓ ${pt}.${+s.tip&&s.tipm?` La propina quedó en <b>${M_(s.tipm)}</b>.`:''}`,'ok']}
+  const er=($('#perr')?.textContent||$('#pmerr')?.textContent||'').trim();if(er)return(p.stage==='f'&&!p.sn)?[er,'']:['Revisa: '+er,'bad'];
+  const c=payCalc(),st=p.stage||'m',tip=c.svc>0;
+  if(st==='m'){if(tip&&!p.tipm)return[`${who}Total <b>${bs(c.tot)}</b>. Primero: ¿por dónde pagan la propina (<b>${bs(c.svc)}</b>)? Si alguien paga en efectivo, elige Efectivo.`,''];
+    return[`${who}${tip?`Propina → <b>${M_(p.tipm)}</b> ✓ `:`Total <b>${bs(c.tot)}</b>. `}Ahora: ¿cómo pagan? Si pagan en partes, toca <b>Mixto</b>.`,'']}
+  if(st==='f'){const n=(p.nit||'').trim();if(p.sn)return['Factura sin datos. Toca <b>Cobrar</b>.',''];return n?['Revisa el nombre y toca <b>Cobrar</b>.','']:[`Factura: escribe el ${p.dt===1?'carnet':'NIT'} del cliente. Si no pide, toca <b>Sin datos</b>.`,'']}
+  const card=(p.card||'').length,cardMsg=card<8?(card>=4?'Faltan los <b>4 últimos</b> números del voucher.':'Copia los <b>4 primeros</b> y los <b>4 últimos</b> números del voucher.'):null;
+  if(c.tipOut>0)return[`Cobra <b>${bs(c.due)}</b> por ${M_(p.method)} y la propina <b>${bs(c.svc)}</b> por ${M_(p.tipm)}, aparte.`,''];
+  if(p.method==='efectivo'){const r=p.recv===''?NaN:+p.recv;if(isNaN(r)||p.fresh)return[`Escribe cuánto te dieron, o toca un billete. Son <b>${bs(c.due)}</b>.`,''];
+    const ch=r2(r-c.due);return ch<-.005?[`Revisa: faltan <b>${bs(-ch)}</b>. El cliente dio menos.`,'bad']:[`Cambio <b>${bs(ch)}</b> ✓ Entrega el cambio y toca <b>Cobrar</b>.`,'']}
+  if(p.method==='qr')return[`Revisa en el banco que llegó <b>${bs(c.due)}</b> y toca <b>Cobrar</b>.`,''];
+  if(p.method==='tarjeta')return cardMsg?[cardMsg,'']:['Voucher ✓ Toca <b>Cobrar</b>.',''];
+  const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=r2(c.tot-sum);
+  if(!sum)return[`Escribe cuánto paga cada uno. Total <b>${bs(c.tot)}</b>.`,''];
+  if(tip&&p.tipm&&v[p.tipm]<c.svc-.005&&left<=.005)return[`Revisa: la propina (<b>${bs(c.svc)}</b>) va a ${M_(p.tipm)}, pero ${v[p.tipm]?'esa parte es menor':'nadie paga en '+M_(p.tipm).toLowerCase()}. Toca ‹ y cámbiala.`,'bad'];
+  if(left>.005)return[`${MIXK.filter(k=>v[k]).map(k=>`${M_(k)} <b>${bs(v[k])}</b> ✓`).join(' · ')} Falta <b>${bs(left)}</b>: toca <b>Resto</b> donde corresponda.`,''];
+  if(left<-.005&&!v.efectivo)return[`Revisa: sobra <b>${bs(-left)}</b>. La suma pasa el total.`,'bad'];
+  if(v.tarjeta>0&&cardMsg)return[`Montos ✓ ${cardMsg}`,''];
+  return[`Todo cuadra ✓ ${MIXK.filter(k=>v[k]).map(k=>`${M_(k)} <b>${bs(v[k])}</b>`).join(' + ')}. Toca <b>Cobrar</b>.`,'']}
+let pyAskT=0,pyAskTy=0;
+function pyAsk(){const m=$('#modal');let a=$('#pyast');
+  if(!ui.pay||!m||!m.classList.contains('pyx')){if(a)a.remove();return}
+  const r=pyAskMsg();if(!r)return;const[h,k]=r;
+  if(!a){a=document.createElement('div');a.id='pyast';a.className='pyast';a.setAttribute('role','status');a.setAttribute('aria-live','polite');a.innerHTML='<span class="pyast-o" aria-hidden="true"></span><p></p>';m.appendChild(a);
+    if(!RM)a.animate([{opacity:0,translate:'0 -12px'},{opacity:1,translate:'0 0'}],{duration:420,easing:EASE})}
+  else if(a.parentNode!==m||a!==m.lastElementChild)m.appendChild(a);
+  if(a.dataset.h===h)return;a.dataset.h=h;const tx=a.querySelector('p'),was=a.classList.contains('bad');a.classList.toggle('bad',k==='bad');
+  if(k==='bad'&&!was&&!RM)a.animate([{translate:'0 0'},{translate:'-8px 0'},{translate:'7px 0'},{translate:'-4px 0'},{translate:'0 0'}],{duration:420,easing:'ease-out'});
+  clearInterval(pyAskTy);if(RM){tx.innerHTML=h;return}
+  const plain=h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');let i=0;tx.textContent='';pyAskTy=setInterval(()=>{i+=3;if(i>=plain.length){clearInterval(pyAskTy);tx.innerHTML=h}else tx.textContent=plain.slice(0,i)},16)}
+/* se actualiza solo con cualquier cambio en el cobro (pantallas, teclas, errores) */
+new MutationObserver(ms=>{if(ms.every(x=>x.target.closest&&x.target.closest('#pyast')||x.target.parentElement&&x.target.parentElement.closest&&x.target.parentElement.closest('#pyast')))return;cancelAnimationFrame(pyAskT);pyAskT=requestAnimationFrame(pyAsk)}).observe(document.getElementById('modal'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
 function bump(el){if(el&&!RM)el.animate([{transform:'scale(1.06)'},{transform:'none'}],{duration:240,easing:EASE})}
 /* actualizaciones en vivo sin volver a pintar la etapa */
 function updChange(){const p=ui.pay;if(!p||p.method!=='efectivo')return;const c=payCalc(),e=$('#precv');if(!e)return;const r=p.recv===''?NaN:+p.recv,chg=isNaN(r)?null:r2(r-c.due);
