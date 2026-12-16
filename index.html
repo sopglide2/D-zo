@@ -2587,14 +2587,44 @@ async function ivAddSave(){const ini=ivIniVals(),add=ivAddVals(),pr=ivPrVals();i
 function openIvClose(){const k=ivCntVals(),n=inv().items.length;ui.small='iv';
   smallOpen('nv-item',`<header class="kmh"><div><h2>Cerrar el día</h2><span>${dt(Date.now())}</span></div>${xBtn()}</header>
   <p class="nv-cx">${k.length?`Contaste <b>${k.length}</b> de ${n} productos. Lo contado pasa a ser el <b>Inicio de mañana</b>; los que no contaste quedan con su Total del sistema.`:`No contaste nada: el <b>Total</b> de cada producto pasa a ser el <b>Inicio de mañana</b>.`}</p>
+  ${k.length?`<p class="nv-cx">Se descarga un <b>PDF</b>: Inicio − Contado = vendido, comparado con lo que vendió el sistema.</p>`:''}
   <p class="nv-cx">Mañana la columna <b>Nuevo stock</b> empieza vacía para anotar lo que llegue.</p>
   ${ivAddVals().length||ivIniVals().length||ivPrVals().length?'<p class="nv-cx warn">Tienes cambios sin guardar en Inicio, Nuevo stock o Precio: guárdalos antes de cerrar.</p>':''}
   <p class="err" id="iverr"></p><div class="nv-act"><button class="btn sec" data-act="pwdx">Cancelar</button><button class="btn pri" data-act="ivclosego">Cerrar el día</button></div>`)}
-async function ivCloseDay(btn){const lines=ivCntVals();btn.disabled=true;
+// Cuadre del cierre: Vendido según conteo = Inicio + Nuevo stock − Merma − Contado; se compara con lo vendido que registró el sistema.
+function ivCloseData(){const cn=ivCntVals(),cm={};cn.forEach(l=>cm[l.item]=l.counted);
+  const rows=inv().items.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(i=>{const d=ivDay(i),ini=ivIni0(i),ent=+d.e||0,mer=Math.abs(+d.m||0),vs=+d.v||0,c=cm[i.id];
+    if(c==null)return{n:i.n,u:i.u,ini,ent,mer,vs,c:null};const vc=Math.round((ini+ent-mer-c)*1000)/1000,df=Math.round((vc-vs)*1000)/1000;return{n:i.n,u:i.u,ini,ent,mer,vs,c,vc,df}});
+  const ct=rows.filter(r=>r.c!=null);return{at:Date.now(),by:uname(),rows,ok:ct.filter(r=>!r.df).length,bad:ct.filter(r=>r.df).length,nc:rows.length-ct.length}}
+const ivQ=v=>String(Math.round((+v||0)*100)/100).replace('.',',');
+async function ivClosePDF(D){
+  await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJS('vendor/jspdf.plugin.autotable.min.js');
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=12,INK=[33,27,23],MUT=[120,110,100],VI=[107,43,255],LINE=[228,224,216],SOFT=[246,244,240],OK=[47,158,91],BAD=[192,57,43];let y=14;
+  try{doc.addImage(LOGO,'PNG',M,y,30,8)}catch(e){}
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...INK);doc.text('Cierre de inventario',W-M,y+4,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(rpT(`${rpDay(D.at)} ${rpHM(D.at)}  ·  ${D.by||''}`),W-M,y+9.5,{align:'right'});
+  y+=15;doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(M,y,W-M,y);y+=5;
+  const bw=(W-2*M-8)/3,box=(x,c,t,v)=>{doc.setFillColor(...c);doc.roundedRect(x,y,bw,16,3,3,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(t,x+4,y+6);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(v),x+4,y+13)};
+  box(M,OK,'CUADRAN',D.ok);box(M+bw+4,D.bad?BAD:MUT,'NO CUADRAN',D.bad);box(M+2*(bw+4),INK,'SIN CONTAR',D.nc);y+=21;
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(rpT('Vendido por conteo = Inicio + Entró - Merma - Contado.  Debe ser igual a lo vendido en el sistema.'),M,y);y+=3;
+  const rows=D.rows.filter(r=>r.c!=null).sort((a,b)=>(b.df?1:0)-(a.df?1:0)||a.n.localeCompare(b.n));
+  const res=r=>!r.df?'Cuadra':r.df>0?'Falta '+ivQ(r.df):'Sobra '+ivQ(-r.df);
+  doc.autoTable({startY:y,head:[['Producto','Inicio','Entró','Merma','Contado','Vendido\npor conteo','Vendido\nsistema','Resultado']],
+    body:rows.map(r=>[rpT(r.n),ivQ(r.ini),r.ent?ivQ(r.ent):'-',r.mer?ivQ(r.mer):'-',ivQ(r.c),ivQ(r.vc),ivQ(r.vs),res(r)]),
+    margin:{left:M,right:M},theme:'plain',styles:{font:'helvetica',fontSize:9,cellPadding:{top:1.8,bottom:1.8,left:1.6,right:1.6},textColor:INK,lineColor:LINE,lineWidth:{bottom:.2},valign:'middle'},
+    headStyles:{fillColor:INK,textColor:255,fontStyle:'bold',fontSize:8},columnStyles:{0:{cellWidth:'auto'},1:{halign:'center',cellWidth:15},2:{halign:'center',cellWidth:14},3:{halign:'center',cellWidth:14},4:{halign:'center',cellWidth:17},5:{halign:'center',cellWidth:20},6:{halign:'center',cellWidth:18},7:{halign:'center',cellWidth:24,fontStyle:'bold'}},
+    didParseCell:h=>{if(h.section==='head'&&h.column.index>0)h.cell.styles.halign='center';if(h.section==='body'){const r=rows[h.row.index];if(h.column.index===7)h.cell.styles.textColor=r.df?BAD:OK;if(r.df)h.cell.styles.fillColor=[252,238,236];if(h.column.index===5||h.column.index===6)h.cell.styles.fontStyle='bold'}}});
+  y=doc.lastAutoTable.finalY+6;
+  const nc=D.rows.filter(r=>r.c==null);if(nc.length){if(y>270){doc.addPage();y=16}doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...INK);doc.text('Sin contar',M,y);y+=4.5;doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+    doc.splitTextToSize(rpT(nc.map(r=>r.n).join(', ')),W-2*M).forEach(l=>{if(y>285){doc.addPage();y=16}doc.text(l,M,y);y+=4});y+=2}
+  doc.setFontSize(8);doc.setTextColor(...MUT);doc.text(rpT('Generado '+rpDay(D.at)+' '+rpHM(D.at)+' · Sistema PayPos'),M,Math.min(y,290));
+  const d=new Date(D.at-4*3600e3);doc.save(`DOZO-cierre-inventario-${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}-${rpHM(D.at).replace(':','')}.pdf`)}
+async function ivCloseDay(btn){const lines=ivCntVals(),D=ivCloseData();btn.disabled=true;
   try{let r=null;if(LIVE){r=await rpc('pos_inv_close_day',{p_pin:ui.user.token,p_lines:lines,p_note:'Cierre del día'});await loadAll(true)}
     else{if(lines.length)r=await stkDB.count(lines,'Cierre del día');inv().items.forEach(i=>{i.ini=i.stock;i.iniAt=Date.now()});save()}
     ui.ivCnt={};ui.ivAdd={};ui.ivIni={};closeSmall();ui.ivTab='stock';render();toast('Día cerrado: lo contado es el Inicio de mañana');
-    if(r&&r.lines&&r.lines.length)setTimeout(()=>openIvRep({id:r.id,t:r.t||Date.now(),by:r.by,lines:r.lines,note:'Cierre del día'}),300)}catch(e){btn.disabled=false;onErr(e,$('#iverr'))}}
+    if(lines.length)ivClosePDF(D).catch(e=>toast('No se pudo crear el PDF: '+errMsg(e)));
+  }catch(e){btn.disabled=false;onErr(e,$('#iverr'))}}
 const MVT={venta:['Venta','#8b7e71'],devolucion:['Devolución','#2f9e5b'],entrada:['Entrada','#2f9e5b'],merma:['Merma','#c0392b'],ajuste:['Ajuste','#e0a826'],conteo:['Conteo','#6b2bff']};
 function vInv(){const iv=inv(),tab=ui.ivTab||'stock',out=iv.items.filter(i=>stkLvl(i)==='out').length,low=iv.items.filter(i=>stkLvl(i)==='low').length,val=iv.items.reduce((a,i)=>a+Math.max(i.stock,0)*i.cost,0);
   const tabs=[['stock','Stock'],['carta','Carta'],['rec','Recetas'],['mov','Movimientos'],['cnt','Conteos']];
