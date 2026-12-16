@@ -2391,12 +2391,14 @@ function closeViewHTML(r){
 function closeReportHTML(r){
   const row=(a,b,cl='')=>`<div class="${cl}"><span>${a}</span><span>${b}</span></div>`;
   const dl=v=>{const[,l]=dLbl(v);return l};
+  const tb=r.tipBy||{},tE=+tb.efectivo||0,tK=+tb.tarjeta||0,tQ=+tb.qr||0,tT=r2(tE+tK+tQ),hasT=!!r.tipBy&&tT>0,sale=r2((+r.by.efectivo||0)+(+r.by.tarjeta||0)+(+r.by.qr||0)),cobr=hasT?r2(sale+tT):r.gross;
+  const tp=(l,t)=>hasT?row('+ Propina '+l,bs(t)):'',ex=(v,t)=>hasT?r2(v+t):v;
   return`<div class="rcpt" id="rcpt"><div class="rh"><img class="rlogo" src="${LOGO}" alt="DŌZO"><span>Cierre de caja N° ${r.id}</span><span>Apertura: ${dt(r.opened)}</span><span>Cierre: ${dt(r.closed)}</span></div>
-  <div class="rt">${row('Tickets',r.tickets)}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${(+r.svc?row('Servicio 10%',bs(r.svc)):'')}${row('TOTAL COBRADO',bs(r.gross),'g')}</div>
+  <div class="rt">${row('Tickets',r.tickets)}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${hasT?row('+ Propina',bs(tT)):(+r.svc?row('Servicio 10%',bs(r.svc)):'')}${row('TOTAL COBRADO',bs(cobr),'g')}</div>
   <div class="rt">${row('Efectivo ('+r.cnt.efectivo+')',bs(r.by.efectivo))}${row('Tarjeta ('+r.cnt.tarjeta+')',bs(r.by.tarjeta))}${row('QR ('+r.cnt.qr+')',bs(r.by.qr))}</div>
-  <div class="rt">${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas efectivo',bs(r.by.efectivo))}${row('+ Ingresos',bs(r.ins))}${row('− Salidas',bs(r.outs))}${row('Efectivo esperado',bs(r.expCash),'g')}${row('Efectivo contado',bs(r.cash))}${row('Diferencia efectivo',dl(r.dc))}</div>
-  <div class="rt">${row('Tarjeta esperada',bs(r.by.tarjeta),'g')}${row('Tarjeta contada',bs(r.card))}${row('Diferencia tarjeta',dl(r.dk))}</div>
-  <div class="rt">${row('QR esperado',bs(r.by.qr),'g')}${row('QR contado',bs(r.qr))}${row('Diferencia QR',dl(r.dq))}</div>
+  <div class="rt">${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas efectivo',bs(r.by.efectivo))}${tp('efectivo',tE)}${row('+ Ingresos',bs(r.ins))}${row('− Salidas',bs(r.outs))}${row('Efectivo esperado',bs(ex(r.expCash,tE)),'g')}${row('Efectivo contado',bs(r.cash))}${row('Diferencia efectivo',dl(r.dc))}</div>
+  <div class="rt">${hasT?row('Ventas tarjeta',bs(r.by.tarjeta))+tp('tarjeta',tK):''}${row('Tarjeta esperada',bs(ex(r.by.tarjeta,tK)),'g')}${row('Tarjeta contada',bs(r.card))}${row('Diferencia tarjeta',dl(r.dk))}</div>
+  <div class="rt">${hasT?row('Ventas QR',bs(r.by.qr))+tp('QR',tQ):''}${row('QR esperado',bs(ex(r.by.qr,tQ)),'g')}${row('QR contado',bs(r.qr))}${row('Diferencia QR',dl(r.dq))}</div>
   <div class="rt">${row('RESULTADO',Math.abs(r.diffTotal)<.005?'CUADRADO':dl(r.diffTotal),'g')}</div>
   ${r.moves.length?`<div class="rt"><span style="text-align:center">Movimientos</span>${r.moves.map(m=>row(hm(m.t)+' '+esc(m.motivo),(m.type==='in'?'+':'−')+bs(m.amt))).join('')}</div>`:''}
   <div class="rt"><span style="text-align:center">Conteo de efectivo</span>${DENOMS.filter(v=>r.denoms[v]).map(v=>row(r.denoms[v]+' × Bs '+String(v).replace('.',','),bs(r2(v*r.denoms[v])))).join('')||row('Sin efectivo','')}</div>
