@@ -154,8 +154,27 @@ Deno.serve(async (req) => {
 
   // papel en caja: con factura si salió; si falló, la nota de venta solo la primera vez
   if (invoice.cuf || firstTry) {
-    // la factura impresa muestra solo lo consumido; el pago sigue mostrando lo que se cobró
-    const fx = invoice.cuf ? { svc: 0, tip: 0, total: r2(+sale.sub - (+sale.disc || 0)), propina: r2(+sale.svc || 0) } : {};
+    // la factura impresa muestra solo lo consumido: sin propina ni en el detalle ni en el pago
+    let fx: Record<string, unknown> = {};
+    if (invoice.cuf) {
+      const tp = +sale.svc || 0, ft = r2(+sale.sub - (+sale.disc || 0));
+      // de qué medio sale la propina: el que declaró la cajera; si no, primero efectivo y el resto proporcional
+      const tipOf = (k: string) => {
+        if (!tp) return 0;
+        if (tipK) return k === tipK ? tp : 0;
+        if (sale.method !== 'mixto') return sale.method === k ? tp : 0;
+        const te = Math.min(tp, partOf('efectivo'));
+        if (k === 'efectivo') return te;
+        const o = partOf('tarjeta') + partOf('qr');
+        return o ? r2((tp - te) * partOf(k) / o) : 0;
+      };
+      const sp: Record<string, number> = {};
+      for (const k of ['efectivo', 'tarjeta', 'qr']) sp[k] = r2(Math.max(partOf(k) - tipOf(k), 0));
+      const used = Object.keys(sp).filter((k) => sp[k] > 0.005);
+      fx = used.length > 1
+        ? { svc: 0, tip: 0, total: ft, method: 'mixto', split: sp, recv: r2(ft + (sp.efectivo > 0 ? (+sale.change || 0) : 0)), change: sp.efectivo > 0 ? (+sale.change || 0) : 0 }
+        : { svc: 0, tip: 0, total: ft, method: used[0] || sale.method, split: null, recv: r2(ft + (used[0] === 'efectivo' ? (+sale.change || 0) : 0)), change: used[0] === 'efectivo' ? (+sale.change || 0) : 0 };
+    }
     const payload = { ...sale, ...fx, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
     await db.from('pos_print_jobs').insert({ target: 'caja', kind: 'factura', payload });
   }

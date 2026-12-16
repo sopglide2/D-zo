@@ -323,7 +323,6 @@ export function renderTicket(job, opts = {}) {
         for (const k of ['efectivo', 'qr', 'tarjeta']) if (+p.split[k] > 0) d.lines(lr(M[k] || k, money(p.split[k])));
       } else d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
       if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
-      if (+p.propina > 0) d.lines(lr('Propina (no se factura)', money(p.propina)));
       d.hr();
       d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY'), { align: 'center' });
       d.feed(1);
