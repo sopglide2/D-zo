@@ -382,25 +382,31 @@ export function renderTicket(job, opts = {}) {
 
   if (job.kind === 'cierre') {
     const r = p, by = r.by || {}, cnt = r.cnt || {};
+    // propina por método (tipBy): lo esperado = ventas + propina, igual que en pantalla
+    const tb = r.tipBy || {}, tE = +tb.efectivo || 0, tK = +tb.tarjeta || 0, tQ = +tb.qr || 0, tT = tE + tK + tQ, hasT = !!r.tipBy && tT > 0.005;
+    const r2 = (n) => Math.round(n * 100) / 100, sale = r2((+by.efectivo || 0) + (+by.tarjeta || 0) + (+by.qr || 0));
     const dl = (v) => Math.abs(+v || 0) < 0.005 ? 'Cuadra' : (+v > 0 ? 'Sobra ' : 'Falta ') + money(Math.abs(+v));
     head(d, 'CIERRE DE CAJA N ' + (r.id || ''), p);
     d.line('Apertura: ' + when(r.opened, tz), { align: 'center' });
     d.line('Cierre:   ' + when(r.closed, tz), { align: 'center' });
     d.st().hr();
     [['Tickets', String(r.tickets ?? 0)], ...(+r.disc ? [['Descuentos', '-' + money(r.disc)]] : [])].forEach(([a, b]) => d.lines(lr(a, b)));
-    d.lines(lr('VENTA REAL', money(r.gross)), { em: true }).st();
+    if (hasT) { d.lines(lr('Ventas', money(sale))); d.lines(lr('+ Propina', money(tT))); }
+    d.lines(lr(hasT ? 'TOTAL COBRADO' : 'VENTA REAL', money(hasT ? r2(sale + tT) : r.gross)), { em: true }).st();
     d.hr();
     [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta'], ['qr', 'QR']].forEach(([k, l]) => d.lines(lr(`${l} (${cnt[k] || 0})`, money(by[k]))));
     d.hr();
-    [['Fondo inicial', money(r.fondo)], ['+ Ventas efectivo', money(by.efectivo)], ['+ Ingresos', money(r.ins)], ['- Salidas', money(r.outs)],
-     ['Efectivo esperado', money(r.expCash)], ['Efectivo contado', money(r.cash)], ['Diferencia efectivo', dl(r.dc)],
+    [['Fondo inicial', money(r.fondo)], ['+ Ventas efectivo', money(by.efectivo)], ...(hasT ? [['+ Propina efectivo', money(tE)]] : []), ['+ Ingresos', money(r.ins)], ['- Salidas', money(r.outs)],
+     ['Efectivo esperado', money(hasT ? r2((+r.expCash || 0) + tE) : r.expCash)], ['Efectivo contado', money(r.cash)], ['Diferencia efectivo', dl(r.dc)],
 ]
       .forEach(([a, b]) => d.lines(lr(a, b)));
     d.hr();
-    d.lines(lr('Tarjeta esperada', money(by.tarjeta)), { em: true }); d.st();
+    if (hasT) { d.lines(lr('Ventas tarjeta', money(by.tarjeta))); d.lines(lr('+ Propina tarjeta', money(tK))); }
+    d.lines(lr('Tarjeta esperada', money(hasT ? r2((+by.tarjeta || 0) + tK) : by.tarjeta)), { em: true }); d.st();
     [['Tarjeta contada', money(r.card)], ['Diferencia tarjeta', dl(r.dk)]].forEach(([a, b]) => d.lines(lr(a, b)));
     d.hr();
-    d.lines(lr('QR esperado', money(by.qr)), { em: true }); d.st();
+    if (hasT) { d.lines(lr('Ventas QR', money(by.qr))); d.lines(lr('+ Propina QR', money(tQ))); }
+    d.lines(lr('QR esperado', money(hasT ? r2((+by.qr || 0) + tQ) : by.qr)), { em: true }); d.st();
     [['QR contado', money(r.qr)], ['Diferencia QR', dl(r.dq)]].forEach(([a, b]) => d.lines(lr(a, b)));
     d.hr();
     d.lines(lr('RESULTADO', dl(r.diffTotal)), { em: true }).st();

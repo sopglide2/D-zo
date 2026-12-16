@@ -664,6 +664,7 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .chx.dok{background:#e3f4e8;color:#1d7a3e}.chx.dbad{background:#fde3da;color:#b3361b}.chx.dover{background:#fff1cc;color:#8a5a00}
 .crv .crm>div{grid-template-columns:1fr auto;align-items:center}.crv .crm .chx{grid-row:auto;grid-column:auto}
 .crv .crm .crq{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.crv .crm .crsum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:4px}.crv .crm .crsum b{font-size:13px;color:var(--ink,#211b17)}.crv .crtip{display:block;color:rgba(255,255,255,.78);font-size:13px;margin-top:2px}
 .crv .crm .crq span{display:grid;gap:1px;font-size:13px;color:var(--mut)}.crv .crm .crq b{font-size:15px;color:var(--ink,#211b17)}
 /* celular: Caja sin scroll horizontal */
 @media(max-width:640px){
@@ -2373,13 +2374,16 @@ function confirmClose(){
 }
 function closeViewHTML(r){
   const row=(a,b,cl='')=>`<div class="crr ${cl}"><span>${a}</span><span>${b}</span></div>`,chip=v=>{const[k,l]=dLbl(v);return`<span class="chx ${k}">${l}</span>`};
-  const meth=[['Efectivo',r.expCash,r.cash,r.dc,r.cnt.efectivo],['Tarjeta',r.by.tarjeta,r.card,r.dk,r.cnt.tarjeta],['QR',r.by.qr,r.qr,r.dq,r.cnt.qr]];
+  const tb=r.tipBy||{},tE=+tb.efectivo||0,tK=+tb.tarjeta||0,tQ=+tb.qr||0,tT=r2(tE+tK+tQ),hasT=!!r.tipBy&&tT>0;
+  // tipBy (propina por método) lo guarda el servidor; by y expCash vienen sin propina, lo contado viene con propina
+  const sale=r2((+r.by.efectivo||0)+(+r.by.tarjeta||0)+(+r.by.qr||0)),cobr=hasT?r2(sale+tT):r.gross;
+  const meth=[['Efectivo',r.expCash,tE,r.cash,r.dc],['Tarjeta',r.by.tarjeta,tK,r.card,r.dk],['QR',r.by.qr,tQ,r.qr,r.dq]];
   const den=DENOMS.filter(v=>r.denoms[v]);
   return`<div class="crv">
-  <div class="crh"><small>Total cobrado</small><div class="crt">${bs(r.gross)}</div><small>${r.tickets} ticket${r.tickets===1?'':'s'}</small>${chip(r.diffTotal).replace('chx','chx').replace('Cuadrado','✓ Cuadrado')}</div>
-  <div class="crc"><h4>Por medio de pago</h4><div class="crm">${meth.map(([n,e,c,d,k])=>`<div><b>${n}</b>${chip(d)}<div class="crq"><span>${n==='Efectivo'?'Debía haber':'Esperado'}<b>${bs(e)}</b></span><span>Contado<b>${bs(c)}</b></span></div></div>`).join('')}</div></div>
-  <div class="crc"><h4>Ventas</h4>${row('Efectivo ('+r.cnt.efectivo+')',bs(r.by.efectivo))}${row('Tarjeta ('+r.cnt.tarjeta+')',bs(r.by.tarjeta))}${row('QR ('+r.cnt.qr+')',bs(r.by.qr))}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${+r.svc?row('Servicio',bs(r.svc)):''}${row('Total cobrado',bs(r.gross),'t')}</div>
-  <div class="crc"><h4>Efectivo en caja</h4>${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas en efectivo',bs(r.by.efectivo))}${row('+ Ingresos',bs(r.ins))}${row('− Gastos',bs(r.outs))}${row('Debía haber',bs(r.expCash),'t')}${row('Se contó',bs(r.cash))}</div>
+  <div class="crh"><small>Total cobrado</small><div class="crt">${bs(cobr)}</div>${hasT?`<small class="crtip">Ventas ${bs(sale)} + propina ${bs(tT)}</small>`:''}<small>${r.tickets} ticket${r.tickets===1?'':'s'}</small>${chip(r.diffTotal).replace('chx','chx').replace('Cuadrado','✓ Cuadrado')}</div>
+  <div class="crc"><h4>Por medio de pago</h4><div class="crm">${meth.map(([n,v,t,c,d])=>`<div><b>${n}</b>${chip(d)}${hasT?`<div class="crsum"><span>${n==='Efectivo'&&(r.fondo||r.ins||r.outs)?'Fondo + ventas':'Ventas'} <b>${bs(v)}</b></span><span>+ Propina <b>${bs(t)}</b></span></div>`:''}<div class="crq"><span>${n==='Efectivo'?'Debía haber':'Esperado'}<b>${bs(hasT?r2(v+t):v)}</b></span><span>Contado<b>${bs(c)}</b></span></div></div>`).join('')}</div></div>
+  <div class="crc"><h4>Ventas</h4>${row('Efectivo ('+r.cnt.efectivo+')',bs(r.by.efectivo))}${row('Tarjeta ('+r.cnt.tarjeta+')',bs(r.by.tarjeta))}${row('QR ('+r.cnt.qr+')',bs(r.by.qr))}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${hasT?row('+ Propina',bs(tT)):+r.svc?row('Servicio',bs(r.svc)):''}${row('Total cobrado',bs(cobr),'t')}</div>
+  <div class="crc"><h4>Efectivo en caja</h4>${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas en efectivo',bs(r.by.efectivo))}${hasT?row('+ Propina en efectivo',bs(tE)):''}${row('+ Ingresos',bs(r.ins))}${row('− Gastos',bs(r.outs))}${row('Debía haber',bs(hasT?r2(r.expCash+tE):r.expCash),'t')}${row('Se contó',bs(r.cash))}</div>
   ${r.moves.length?`<div class="crc"><h4>Movimientos</h4>${r.moves.map(m=>row(hm(m.t)+' · '+esc(m.motivo),(m.type==='in'?'+':'−')+bs(m.amt))).join('')}</div>`:''}
   ${den.length?`<div class="crc"><h4>Conteo de billetes y monedas</h4>${den.map(v=>row(r.denoms[v]+' × Bs '+String(v).replace('.',','),bs(r2(v*r.denoms[v])))).join('')}</div>`:''}
   ${r.note?`<div class="crc"><h4>Observación</h4><p style="margin:0">${esc(r.note)}</p></div>`:''}
@@ -2387,12 +2391,14 @@ function closeViewHTML(r){
 function closeReportHTML(r){
   const row=(a,b,cl='')=>`<div class="${cl}"><span>${a}</span><span>${b}</span></div>`;
   const dl=v=>{const[,l]=dLbl(v);return l};
+  const tb=r.tipBy||{},tE=+tb.efectivo||0,tK=+tb.tarjeta||0,tQ=+tb.qr||0,tT=r2(tE+tK+tQ),hasT=!!r.tipBy&&tT>0,sale=r2((+r.by.efectivo||0)+(+r.by.tarjeta||0)+(+r.by.qr||0)),cobr=hasT?r2(sale+tT):r.gross;
+  const tp=(l,t)=>hasT?row('+ Propina '+l,bs(t)):'',ex=(v,t)=>hasT?r2(v+t):v;
   return`<div class="rcpt" id="rcpt"><div class="rh"><img class="rlogo" src="${LOGO}" alt="DŌZO"><span>Cierre de caja N° ${r.id}</span><span>Apertura: ${dt(r.opened)}</span><span>Cierre: ${dt(r.closed)}</span></div>
-  <div class="rt">${row('Tickets',r.tickets)}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${(+r.svc?row('Servicio 10%',bs(r.svc)):'')}${row('TOTAL COBRADO',bs(r.gross),'g')}</div>
+  <div class="rt">${row('Tickets',r.tickets)}${row('Ventas (sin servicio)',bs(r.net))}${r.disc?row('Descuentos','−'+bs(r.disc)):''}${hasT?row('+ Propina',bs(tT)):(+r.svc?row('Servicio 10%',bs(r.svc)):'')}${row('TOTAL COBRADO',bs(cobr),'g')}</div>
   <div class="rt">${row('Efectivo ('+r.cnt.efectivo+')',bs(r.by.efectivo))}${row('Tarjeta ('+r.cnt.tarjeta+')',bs(r.by.tarjeta))}${row('QR ('+r.cnt.qr+')',bs(r.by.qr))}</div>
-  <div class="rt">${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas efectivo',bs(r.by.efectivo))}${row('+ Ingresos',bs(r.ins))}${row('− Salidas',bs(r.outs))}${row('Efectivo esperado',bs(r.expCash),'g')}${row('Efectivo contado',bs(r.cash))}${row('Diferencia efectivo',dl(r.dc))}</div>
-  <div class="rt">${row('Tarjeta esperada',bs(r.by.tarjeta),'g')}${row('Tarjeta contada',bs(r.card))}${row('Diferencia tarjeta',dl(r.dk))}</div>
-  <div class="rt">${row('QR esperado',bs(r.by.qr),'g')}${row('QR contado',bs(r.qr))}${row('Diferencia QR',dl(r.dq))}</div>
+  <div class="rt">${row('Fondo inicial',bs(r.fondo))}${row('+ Ventas efectivo',bs(r.by.efectivo))}${tp('efectivo',tE)}${row('+ Ingresos',bs(r.ins))}${row('− Salidas',bs(r.outs))}${row('Efectivo esperado',bs(ex(r.expCash,tE)),'g')}${row('Efectivo contado',bs(r.cash))}${row('Diferencia efectivo',dl(r.dc))}</div>
+  <div class="rt">${hasT?row('Ventas tarjeta',bs(r.by.tarjeta))+tp('tarjeta',tK):''}${row('Tarjeta esperada',bs(ex(r.by.tarjeta,tK)),'g')}${row('Tarjeta contada',bs(r.card))}${row('Diferencia tarjeta',dl(r.dk))}</div>
+  <div class="rt">${hasT?row('Ventas QR',bs(r.by.qr))+tp('QR',tQ):''}${row('QR esperado',bs(ex(r.by.qr,tQ)),'g')}${row('QR contado',bs(r.qr))}${row('Diferencia QR',dl(r.dq))}</div>
   <div class="rt">${row('RESULTADO',Math.abs(r.diffTotal)<.005?'CUADRADO':dl(r.diffTotal),'g')}</div>
   ${r.moves.length?`<div class="rt"><span style="text-align:center">Movimientos</span>${r.moves.map(m=>row(hm(m.t)+' '+esc(m.motivo),(m.type==='in'?'+':'−')+bs(m.amt))).join('')}</div>`:''}
   <div class="rt"><span style="text-align:center">Conteo de efectivo</span>${DENOMS.filter(v=>r.denoms[v]).map(v=>row(r.denoms[v]+' × Bs '+String(v).replace('.',','),bs(r2(v*r.denoms[v])))).join('')||row('Sin efectivo','')}</div>
