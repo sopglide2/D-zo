@@ -299,12 +299,18 @@ export function renderTicket(job, opts = {}) {
       d.line(`Mesa ${p.table_id || p.table || ''}${p.seat ? ' · Persona ' + p.seat : ''}${(p.waiter_name || p.waiter) ? ' · ' + (p.waiter_name || p.waiter) : ''}`);
       d.hr();
       d.line('DETALLE', { align: 'center', em: true });
-      d.st();
-      for (const l of p.lines || []) {
-        d.lines(wrap(l.n), { em: true }); d.st();
-        d.lines(lr(`${l.q} x ${money(l.p).replace('Bs ', '')} - 0,00`, money(l.p * l.q).replace('Bs ', '')));
-      }
-      if (+(p.svc ?? p.tip)) { d.lines(wrap('Servicio 10%'), { em: true }); d.st(); d.lines(lr(`1 x ${money(p.svc ?? p.tip).replace('Bs ', '')} - 0,00`, money(p.svc ?? p.tip).replace('Bs ', ''))); }
+      // tabla: CANT | DESCRIPCIÓN | P.U. | TOTAL (el nombre largo sigue en la línea de abajo)
+      const DW = W - 25, num = (v) => money(v).replace('Bs ', '');
+      const row = (q, n, pu, t) => String(q).padEnd(5) + String(n).padEnd(DW) + String(pu).padStart(9) + String(t).padStart(11);
+      d.line(row('CANT', 'DESCRIPCIÓN', 'P.U.', 'TOTAL'), { em: true });
+      d.hr();
+      const item = (q, n, pu) => {
+        const ns = wrap(n, DW - 1);
+        d.line(row(q, ns[0], num(pu), num(pu * q)));
+        for (const x of ns.slice(1)) d.line(' '.repeat(5) + x);
+      };
+      for (const l of p.lines || []) item(l.q, l.n, l.p);
+      if (+(p.svc ?? p.tip)) item(1, 'Servicio 10%', +(p.svc ?? p.tip));
       const ftot = +p.total || 0;
       d.hr();
       const sub = (+p.sub || 0) + (+(p.svc ?? p.tip) || 0);
@@ -324,15 +330,17 @@ export function renderTicket(job, opts = {}) {
       } else d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
       if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
       d.hr();
-      d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY'), { align: 'center' });
-      d.feed(1);
-      d.lines(wrap('Ley N° 453: El proveedor debe brindar atención sin discriminación, con respeto, calidez y cordialidad a los usuarios y consumidores.'), { align: 'center' });
-      d.feed(1);
-      d.lines(wrap('"Este documento es la Representación Gráfica de un Documento Fiscal Digital emitido en una modalidad de facturación en línea"'), { align: 'center' });
+      // leyendas del SIAT juntas y en letra chica (fuente B, 64 columnas), como en las facturas de otros negocios
+      const WB = Math.round(W * 4 / 3);
+      d.raw([ESC, 0x4d, 1]);
+      d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY', WB), { align: 'center', em: true });
+      d.lines(wrap('Ley N° 453: El proveedor debe brindar atención sin discriminación, con respeto, calidez y cordialidad a los usuarios y consumidores.', WB), { align: 'center' });
+      d.lines(wrap('"Este documento es la Representación Gráfica de un Documento Fiscal Digital emitido en una modalidad de facturación en línea"', WB), { align: 'center', em: true });
+      d.raw([ESC, 0x4d, 0]);
       const qrUrl = e.nit && p.qr_base ? `${p.qr_base}?nit=${e.nit}&cuf=${inv.cuf}&numero=${inv.numero}&t=2` : inv.url;
       if (qrUrl && d.qr) { d.feed(1); d.qr(qrUrl); }
       if (inv.env === 'sandbox') d.line('*** PRUEBA - SIN VALOR LEGAL ***', { align: 'center', em: true });
-      d.line('Gracias por su visita · Sistema PayPos', { align: 'center' });
+      d.line('Factura generada por sopglide', { align: 'center' });
       return d.xmlBody();
     }
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
