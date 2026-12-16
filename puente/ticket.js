@@ -324,11 +324,13 @@ export function renderTicket(job, opts = {}) {
       } else d.lines(lr(M[p.method] || p.method || 'Pago', money(p.recv)));
       if (+p.change > 0) d.lines(lr('Cambio', money(p.change)));
       d.hr();
-      d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY'), { align: 'center' });
-      d.feed(1);
-      d.lines(wrap('Ley N° 453: El proveedor debe brindar atención sin discriminación, con respeto, calidez y cordialidad a los usuarios y consumidores.'), { align: 'center' });
-      d.feed(1);
-      d.lines(wrap('"Este documento es la Representación Gráfica de un Documento Fiscal Digital emitido en una modalidad de facturación en línea"'), { align: 'center' });
+      // leyendas del SIAT juntas y en letra chica (fuente B, 64 columnas), como en las facturas de otros negocios
+      const WB = Math.round(W * 4 / 3);
+      d.raw([ESC, 0x4d, 1]);
+      d.lines(wrap('ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO SERÁ SANCIONADO PENALMENTE DE ACUERDO A LEY', WB), { align: 'center', em: true });
+      d.lines(wrap('Ley N° 453: El proveedor debe brindar atención sin discriminación, con respeto, calidez y cordialidad a los usuarios y consumidores.', WB), { align: 'center' });
+      d.lines(wrap('"Este documento es la Representación Gráfica de un Documento Fiscal Digital emitido en una modalidad de facturación en línea"', WB), { align: 'center', em: true });
+      d.raw([ESC, 0x4d, 0]);
       const qrUrl = e.nit && p.qr_base ? `${p.qr_base}?nit=${e.nit}&cuf=${inv.cuf}&numero=${inv.numero}&t=2` : inv.url;
       if (qrUrl && d.qr) { d.feed(1); d.qr(qrUrl); }
       if (inv.env === 'sandbox') d.line('*** PRUEBA - SIN VALOR LEGAL ***', { align: 'center', em: true });
