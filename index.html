@@ -354,6 +354,76 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .cqt.dok{background:var(--okk);color:var(--ok)}.cqt.dbad{background:#fbe1d6;color:var(--alert)}.cqt.dover{background:var(--musk);color:var(--mus)}
 .rcpt .rt+.rt{margin-top:6px}
 .cls.s2{overflow:auto}.cls.s2>.rcpt{max-width:440px;margin:26px auto 18px}.cls.s2>.pact{max-width:440px}
+/* ===== Cierre de caja, conteo (ckx): escenario café del cobro, billetes de colores con − y +, tarjeta y QR grandes ===== */
+.modal.ckx{--st0:#3b322b;--st1:#211b17;--tx:#f4eee6;--tm:#b6a99b;--hl:rgba(255,255,255,.1);--gl:rgba(255,255,255,.05);--vi:#6b2bff;--okc:#7fe0a8;--bdc:#ff9b85;--ovc:#f3c770;
+  background:radial-gradient(120% 90% at 30% -10%,var(--st0),var(--st1) 62%,#1b1714);color:var(--tx);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:none}
+.ckx .ck-top{display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,32px) 6px;flex:none}
+.ckx .pyx-tt em{font:italic 700 clamp(26px,3vw,34px)/1 "Cormorant Garamond",Georgia,serif}
+.ck-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:24px;padding:6px clamp(16px,3vw,32px) 24px;width:100%;max-width:1240px;margin:0 auto;flex:1}
+.ck-h{font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--tm);margin:10px 0 12px}
+.ck-bills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ck-b,.ck-c{border-radius:18px;border:1px solid rgba(255,255,255,.08);background:var(--gl);transition:background-color .25s,border-color .25s,opacity .25s}
+.ck-b{padding:12px 10px 10px;display:grid;gap:10px;opacity:.62}
+.ck-b.on,.ck-c.on{opacity:1;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.16)}
+.ck-stk{position:relative;height:84px;border:0;background:none;padding:0;margin:0 4px;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ck-note{position:absolute;inset:0;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--b) 88%,#fff),var(--b) 55%,color-mix(in srgb,var(--b) 68%,#000));box-shadow:0 0 0 1px rgba(255,255,255,.16) inset,0 10px 20px -8px rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:space-between;padding:8px 11px;color:#fff;font-style:normal;overflow:hidden}
+.ck-note::after{content:"";position:absolute;inset:5px;border:1px dashed rgba(255,255,255,.35);border-radius:8px;pointer-events:none}
+.ck-note.u1{transform:translate(4px,-4px) rotate(2deg);filter:brightness(.82)}.ck-note.u2{transform:translate(8px,-8px) rotate(4deg);filter:brightness(.65)}
+.ck-note span{font:700 clamp(20px,2.2vw,26px)/1 Outfit,sans-serif;position:relative}.ck-note small{font:700 11px Inter;opacity:.85;position:relative}
+.ck-gh{pointer-events:none}
+.ck-badge{position:absolute;top:-9px;right:-9px;z-index:3;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:var(--tx);color:var(--st1);font:700 15px/30px Outfit,sans-serif;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+.ck-st{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+.ck-st button{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--tx);font:500 22px/1 Outfit,sans-serif;display:grid;place-items:center;transition:background-color .2s,transform .16s cubic-bezier(.23,1,.32,1)}
+.ck-st button:active,.ck-stk:active,.ck-coin:active,.ck-go:active{transform:scale(.94)}
+.ckx .ck-st input{width:100%;min-width:0;height:44px;border:0;border-radius:10px;background:transparent;color:var(--tx);text-align:center;font:600 24px Outfit,sans-serif;font-variant-numeric:tabular-nums;padding:0;-moz-appearance:textfield;appearance:textfield;transition:background-color .2s}
+.ckx .ck-st input::-webkit-outer-spin-button,.ck-st input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ckx .ck-st input::placeholder{color:rgba(244,238,230,.4)}
+.ckx .ck-st input:focus{outline:0;background:rgba(107,43,255,.22);box-shadow:0 0 0 2px rgba(155,110,255,.7)}
+.ck-sum{font-style:normal;text-align:center;font-size:12px;color:var(--tm);font-variant-numeric:tabular-nums}
+.ck-coins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ck-c{padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;opacity:.75}
+.ck-c .ck-st{justify-self:end;width:100%;max-width:150px}
+.ck-coin{width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font:700 14px Outfit,sans-serif;color:#3d2c10;background:radial-gradient(circle at 35% 30%,#f4e2b0,#c9a14d 55%,#8f6c25);box-shadow:inset 0 -3px 6px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.5),0 6px 14px -6px rgba(0,0,0,.6);transition:transform .16s}
+.ck-coin.s{color:#38342e;background:radial-gradient(circle at 35% 30%,#f4f1ea,#b9b4aa 55%,#7d786f)}
+.ck-tot{margin-top:20px;border-radius:22px;padding:16px 22px;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;transition:border-color .3s}
+.ck-tot>div:first-child{display:grid;gap:3px;min-width:0}.ck-tot>div:first-child>span{font-size:14px;color:var(--tm)}.ck-tot small{font-size:12px;color:var(--tm)}
+.ck-tr{display:flex;align-items:center;gap:14px;margin-left:auto}
+.ck-tot b{font:700 clamp(32px,4vw,44px)/1 Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-tot.ok,.ck-m.ok{border-color:rgba(127,224,168,.35)}.ck-tot.bad,.ck-m.bad{border-color:rgba(255,155,133,.35)}
+.ckx .ck-pill{flex:none;width:auto;font-size:12px;display:inline-flex;align-items:center;min-height:28px;padding:0 11px;border-radius:99px;font:600 12px Inter,sans-serif;white-space:nowrap;background:rgba(255,255,255,.07);color:var(--tm)}
+.ck-pill:empty{display:none}
+.ck-pill.ok{background:rgba(127,224,168,.14);color:var(--okc)}.ck-pill.bad{background:rgba(255,155,133,.14);color:var(--bdc)}.ck-pill.over{background:rgba(243,199,112,.14);color:var(--ovc)}
+.ck-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ck-m{display:grid;gap:4px;border-radius:24px;padding:16px 18px 14px;border:1px solid rgba(255,255,255,.1);background:var(--gl);cursor:text;transition:border-color .25s,background-color .25s,box-shadow .3s}
+.ck-m:focus-within{border-color:rgba(155,110,255,.75);background:rgba(107,43,255,.11);box-shadow:0 0 0 4px rgba(107,43,255,.18),0 18px 40px -16px rgba(107,43,255,.65)}
+.ck-mh{display:flex;align-items:center;gap:12px}
+.ck-m .ck-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.ck-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ck-mh b{display:block;font:600 17px Outfit,sans-serif;color:var(--tx)}.ck-mh small{display:block;font-size:12px;color:var(--tm)}.ck-m span{font-size:inherit;font-weight:inherit;color:inherit}
+.ck-val{display:flex;align-items:baseline;gap:8px;margin:6px 0 4px}
+.ck-val em{font:600 22px Outfit,sans-serif;font-style:normal;color:var(--tm)}
+.ckx .ck-val input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--tx);font:700 clamp(34px,4vw,46px)/1.1 Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;padding:0;caret-color:#9b6eff}
+.ckx .ck-val input:focus{outline:0}.ckx .ck-val input::placeholder{color:rgba(244,238,230,.28)}
+.ck-chk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)}
+.ck-chk small{flex:1;min-width:0;font-size:13px;color:var(--tm);font-variant-numeric:tabular-nums}
+.ck-tp{font-size:12px;color:var(--tm)}.ck-tp:empty{display:none}
+.ck-sum2{border-radius:18px;padding:12px 16px;border:1px solid rgba(255,255,255,.08);display:grid;gap:6px}
+.ck-sum2 .r{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--tm)}.ck-sum2 .r b{color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-sum2 .ck-res{border-top:1px dashed rgba(255,255,255,.12);padding-top:8px;font-weight:600}.ck-sum2 .ck-res b{font:700 18px Outfit,sans-serif}
+.ck-res.dok b{color:var(--okc)}.ck-res.dbad b{color:var(--bdc)}.ck-res.dover b{color:var(--ovc)}
+.ck-obs{position:static;display:block;width:100%;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--tx);font:500 15px Inter,sans-serif;box-shadow:none}
+.ck-obs::placeholder{color:rgba(244,238,230,.4)}.ck-obs:focus{outline:0;border-color:rgba(155,110,255,.7)}
+.ck-warn{margin:0;border-radius:12px;padding:10px 14px;background:rgba(243,199,112,.14);color:var(--ovc);font-weight:600;font-size:14px}
+.ck-err{margin:0;color:var(--bdc)}.ck-err:empty{display:none}
+.ck-go{margin-top:auto;min-height:64px;border:0;border-radius:20px;background:linear-gradient(180deg,#7d45ff,#6224f2);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 24px;font:600 19px Outfit,sans-serif;box-shadow:0 14px 40px -10px rgba(107,43,255,.7),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .16s,filter .2s}
+.ck-go i{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.ck-go svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ck-go:disabled{filter:saturate(.5) brightness(.8)}
+@media(hover:hover){.ck-st button:hover{background:rgba(255,255,255,.12)}.ck-go:hover{filter:brightness(1.08)}}
+@media(max-width:1000px){.ck-grid{grid-template-columns:minmax(0,1fr)}.ck-go{margin-top:6px}}
+@media(max-width:760px){.ck-tot b{font-size:32px}.ck-tr{margin-left:0;width:100%;justify-content:space-between}.ck-bills{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-coins{grid-template-columns:minmax(0,1fr)}.ck-c .ck-st{max-width:170px}.ck-tot{padding:14px 16px}.ckx .ck-top{padding:12px 14px 4px}}
+@media(min-width:761px) and (max-width:1000px){.ck-bills{grid-template-columns:repeat(3,minmax(0,1fr))}.ck-coins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.ck-b,.ck-c,.ck-m,.ck-st button,.ck-go{transition:none}}
 @media(max-width:1100px){.mvf{grid-template-columns:1fr 1fr}.mvf .seg{grid-column:1/-1}}
 @media(max-width:760px){.frow2{grid-template-columns:1fr}}
 /* ===== Ingreso (pantalla completa, sin tarjeta): mismo escenario café de noche que el cobro ===== */
@@ -2221,42 +2291,62 @@ function renderClose(dir=0){
   const c=ui.close,m=$('#modal');m.className='modal pay cls s'+c.step;
   const head=`<header class="ph"><div class="pht">${c.step===1?'<button class="back" data-act="cback" aria-label="Volver a caja">‹</button>':c.hist?'<button class="back" data-act="cdone" aria-label="Volver a caja">‹</button>':''}<div><h2>${c.step===1?'Cierre de caja':c.hist?'Cierre N° '+c.report.id:'Caja cerrada'}</h2><span>${c.step===2&&c.report?`${dt(c.report.opened)} → ${hm(c.report.closed)}`:'Abierta '+dt(S.session?S.session.opened:c.report.opened)}</span></div></div><span class="biz" role="img" aria-label="DŌZO"><i class="dzlogo"></i></span></header><ol class="steps"><li class="on"><i>1</i>Conteo</li><li class="${c.step>=2?'on':''}"><i>2</i>Reporte</li></ol>`;
   if(c.step===2){m.classList.toggle('hist',!!c.hist);m.innerHTML=head+closeViewHTML(c.report)+`<div hidden>${closeReportHTML(c.report)}</div><div class="pact"><button class="btn sec" data-act="cprint">Imprimir</button><button class="btn pri" data-act="cdone">${c.hist?'‹ Volver a caja':'Listo'}</button></div>`}
-  else{const k=closeCalc(),d=k.d;
-  m.innerHTML=head+`<div class="pgrid">
-  <section class="fform ccount"><h3>Cuenta el efectivo de la caja</h3><div class="cl-tip">Cuenta <b>todo el cajón tal cual</b> (con la propina). No restes nada: el sistema descuenta solo la propina en efectivo${k.tp.efectivo?` (<b>${bs(k.tp.efectivo)}</b>)`:''}.</div><p class="sub2">Escribe cuántos billetes y monedas hay de cada valor. El sistema suma solo.</p>
-   <div class="dgrid">${DENOMS.map(v=>`<label class="den"><span>${v>=10?'Billete':'Moneda'} <b>Bs ${String(v).replace('.',',')}</b></span><input type="number" inputmode="numeric" min="0" step="1" data-den="${v}" value="${c.cnt[v]||''}" placeholder="0"><em id="dsum${String(v).replace('.','_')}">${bs(v*(+c.cnt[v]||0))}</em></label>`).join('')}</div>
-   <div class="ctot"><span>Efectivo contado</span><b id="ccash">${bs(k.cash)}</b></div>${k.tp.efectivo?`<small class="cl-calc" id="ccashr"></small>`:''}
-   <h3 style="margin-top:8px">Pagos que no son efectivo</h3>
-   <p class="sub2">Escribe el total <b>tal cual</b> como sale en el cierre del POS y en el banco (con propina). El sistema le resta la propina de cada método.</p>
-   <div class="frow2"><label>Tarjeta: total del lote del POS (Bs)<input id="ccard" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.card)}" placeholder="${bs(d.by.tarjeta)}"><small class="cl-calc" id="ccardr"></small></label><label>QR: total del banco (Bs)<input id="cqr" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.qr)}" placeholder="${bs(d.by.qr)}"><small class="cl-calc" id="cqrr"></small></label></div>
-   <label>Observaciones (opcional)<input id="cnote" maxlength="160" value="${esc(c.note)}" placeholder="Ej. faltó un billete de 10"></label>
+  else{const k=closeCalc(),d=k.d;m.classList.add('ckx');
+  const BILL={200:'#8c5c36',100:'#c6423e',50:'#8c50b8',20:'#de7a2e',10:'#3c7cc0'};
+  const dk=v=>String(v).replace('.','_'),dl=v=>String(v).replace('.',',');
+  const step=v=>`<div class="ck-st"><button type="button" data-act="cden" data-v="${v}" data-d="-1" aria-label="Quitar uno de Bs ${dl(v)}">−</button><input class="xl" type="number" inputmode="numeric" min="0" step="1" data-den="${v}" value="${c.cnt[v]||''}" placeholder="0" aria-label="Cantidad de Bs ${dl(v)}"><button type="button" data-act="cden" data-v="${v}" data-d="1" aria-label="Sumar uno de Bs ${dl(v)}">+</button></div>`;
+  const meth=(id,ic,col,t,sub,val,ph)=>`<label class="ck-m" style="--c:${col}"><span class="ck-mh"><span class="ck-ic">${ic}</span><span><b>${t}</b><small>${sub}</small></span></span><span class="ck-val"><em>Bs</em><input class="xl" id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" placeholder="0,00"></span><span class="ck-chk"><small id="${id}e"></small><span class="ck-pill" id="${id}p"></span></span><small class="ck-tp" id="${id}r"></small></label>`;
+  m.innerHTML=`<header class="ck-top"><button class="pyx-ib" data-act="cback" aria-label="Volver a caja"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pyx-tt"><em>Cierre de caja</em><span>Abierta ${dt(S.session?S.session.opened:c.report.opened)}</span></div></header>
+  <div class="ck-grid"><section class="ck-cash">
+   <h4 class="ck-h">Billetes</h4>
+   <div class="ck-bills">${DENOMS.filter(v=>v>=10).map(v=>`<div class="ck-b" data-dc="${dk(v)}" style="--b:${BILL[v]}"><button type="button" class="ck-stk" data-act="cden" data-v="${v}" data-d="1" aria-label="Sumar un billete de Bs ${v}"></button>${step(v)}<em class="ck-sum" id="dsum${dk(v)}"></em></div>`).join('')}</div>
+   <h4 class="ck-h">Monedas</h4>
+   <div class="ck-coins">${DENOMS.filter(v=>v<10).map(v=>`<div class="ck-c" data-dc="${dk(v)}"><button type="button" class="ck-coin${v<1?' s':''}" data-act="cden" data-v="${v}" data-d="1" aria-label="Sumar una moneda de Bs ${dl(v)}">${dl(v)}</button>${step(v)}</div>`).join('')}</div>
+   <div class="ck-tot"><div><span>Efectivo contado</span><small id="ccashe"></small><small class="ck-tp" id="ccashr"></small></div><div class="ck-tr"><span class="ck-pill" id="ccashp"></span><b id="ccash">${bs(k.cash)}</b></div></div>
   </section>
-  <section class="pside"><div class="cq">
-   <h3>Cuadre</h3>
-   <div class="cqb"><div class="r"><span>Fondo inicial</span><b>${bs(d.fondo)}</b></div><div class="r"><span>+ Ventas en efectivo (${d.cnt.efectivo})</span><b>${bs(r2(d.by.efectivo-k.tp.efectivo))}</b></div><div class="r"><span>+ Ingresos</span><b>${bs(d.ins)}</b></div><div class="r"><span>− Salidas / gastos</span><b>${bs(d.outs)}</b></div>
-   <div class="r t"><span>Efectivo esperado</span><b>${bs(k.vC)}</b></div><div class="r"><span>Efectivo (cajón − propina)</span><b id="qcash">${bs(k.cash)}</b></div><div class="r dif" id="xdc"></div></div>
-   <div class="cqb"><div class="r"><span>Tarjeta esperada (${d.cnt.tarjeta})</span><b>${bs(k.vK)}</b></div><div class="r"><span>Tarjeta (lote − propina)</span><b id="qcard">${bs(k.card)}</b></div><div class="r dif" id="xdk"></div></div>
-   <div class="cqb"><div class="r"><span>QR esperado (${d.cnt.qr})</span><b>${bs(k.vQ)}</b></div><div class="r"><span>QR (banco − propina)</span><b id="qqr">${bs(k.qr)}</b></div><div class="r dif" id="xdq"></div></div>
-   <div class="cqt" id="xdt"></div>
-   <div class="cqb tipq" id="xtip"></div>
-  </div>
-  ${S.tables.some(t=>t.items.length)?'<p class="warnb">Hay mesas con consumo sin cobrar. Cóbralas antes de cerrar.</p>':''}
-  <p class="err" id="cerr"></p>
-  <button class="btn pri go" data-act="cconfirm">Confirmar cierre de caja</button>
-  <p class="fine">Al confirmar se guarda el reporte y la caja queda cerrada. Para seguir vendiendo, abre una caja nueva.</p></section></div>`;
+  <section class="ck-side">
+   ${meth('ccard','<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>','#8fb8ff','Tarjeta','Total del lote del POS',c.card)}
+   ${meth('cqr','<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>','#c3a0ff','QR','Total del banco',c.qr)}
+   <div class="ck-sum2"><div class="r"><span>Fondo inicial</span><b>${bs(d.fondo)}</b></div>${d.ins?`<div class="r"><span>+ Ingresos</span><b>${bs(d.ins)}</b></div>`:''}${d.outs?`<div class="r"><span>− Salidas</span><b>${bs(d.outs)}</b></div>`:''}<div class="r ck-res" id="xdt"></div></div>
+   <input class="ck-obs" id="cnote" maxlength="160" value="${esc(c.note)}" placeholder="Observación (opcional)" aria-label="Observación">
+   ${S.tables.some(t=>t.items.length)?'<p class="ck-warn">Hay mesas sin cobrar. Cóbralas antes de cerrar.</p>':''}
+   <p class="err ck-err" id="cerr"></p>
+   <button class="ck-go" data-act="cconfirm"><span>Cerrar caja</span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+  </section></div>`;
+  DENOMS.forEach(v=>ckStack(v,0));
   updClose();}
   if(dir&&!RM)[...m.children].slice(2).forEach(el=>el.animate([{opacity:0,transform:`translateX(${dir*60}px)`},{opacity:1,transform:'none'}],{duration:230,easing:EASE}));
 }
+const CKX={};
+function ckStack(v,dir){const k=String(v).replace('.','_'),el=$(`[data-dc="${k}"]`);if(!el)return;const n=+ui.close.cnt[v]||0;
+  el.classList.toggle('on',n>0);
+  if(v>=10){const st=el.querySelector('.ck-stk'),show=Math.max(1,Math.min(n,3));
+    st.innerHTML=Array.from({length:show},(_,i)=>`<i class="ck-note${i<show-1?' u'+(show-1-i):''}"></i>`).join('').replace(/<\/i>$/,`<span>${v}</span><small>Bs</small></i>`)+(n?`<b class="ck-badge">${n}</b>`:'');
+    if(!RM&&dir>0){const top=st.querySelector('.ck-note:last-of-type');top&&top.animate([{transform:'translateY(-34px) rotate(-8deg) scale(1.04)',opacity:0},{transform:'translateY(3px) rotate(1deg)',opacity:1,offset:.7},{transform:'none'}],{duration:380,easing:EASE});}
+    if(!RM&&dir<0&&n>=0){const ghost=document.createElement('i');ghost.className='ck-note ck-gh';st.appendChild(ghost);ghost.animate([{transform:'none',opacity:.9},{transform:'translate(26px,-18px) rotate(10deg)',opacity:0}],{duration:300,easing:EASE}).onfinish=()=>ghost.remove()}
+    const bd=st.querySelector('.ck-badge');if(!RM&&dir&&bd)bd.animate([{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:320,easing:EASE});
+  }else if(!RM&&dir){const cn=el.querySelector('.ck-coin');cn.animate([{transform:dir>0?'translateY(-10px) rotateY(180deg)':'scale(.85)'},{transform:'none'}],{duration:360,easing:EASE})}
+  const e=$('#dsum'+k);if(e)e.textContent=bs(r2(v*n));
+}
+function ckCount(el,to){if(!el)return;const from=+el.dataset.v||0;el.dataset.v=to;if(RM||Math.abs(to-from)<.005){el.textContent=bs(to);return}
+  cancelAnimationFrame(+el.dataset.raf||0);const t0=performance.now(),D=420;const f=t=>{const p=Math.min(1,(t-t0)/D),q=1-Math.pow(1-p,3);el.textContent=bs(r2(from+(to-from)*q));if(p<1)el.dataset.raf=requestAnimationFrame(f)};el.dataset.raf=requestAnimationFrame(f)}
+function ckPill(id,typed,dif){const p=$('#'+id);if(!p)return;const[c,l]=!typed?['w','Sin escribir']:Math.abs(dif)<.005?['ok','✓ Cuadra']:dif<0?['bad','Falta '+bs(-dif)]:['over','Sobra '+bs(dif)];
+  const prev=p.dataset.s;p.className='ck-pill '+c;p.textContent=l;p.dataset.s=c;
+  const box=p.closest('.ck-m,.ck-tot');if(box){box.classList.toggle('ok',c==='ok');box.classList.toggle('bad',c==='bad'||c==='over')}
+  if(!RM&&prev!==undefined&&prev!==c&&c==='ok'){p.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none'}],{duration:420,easing:EASE});box&&box.animate([{boxShadow:'0 0 0 0 rgba(47,191,113,.55)'},{boxShadow:'0 0 0 14px rgba(47,191,113,0)'}],{duration:700,easing:'ease-out'})}}
 function updClose(){
-  const k=closeCalc();
-  DENOMS.forEach(v=>{const e=$('#dsum'+String(v).replace('.','_'));if(e)e.textContent=bs(r2(v*(+ui.close.cnt[v]||0)))});
-  const cr=$('#ccardr'),qr2=$('#cqrr'),c0=ui.close;
-  if(cr)cr.innerHTML=c0.card===''?(k.tp.tarjeta?`Propina en tarjeta: ${bs(k.tp.tarjeta)}`:''):`${bs(k.cardLote)} − propina ${bs(k.tp.tarjeta)} = <b>${bs(k.card)}</b> venta real`;
-  if(qr2)qr2.innerHTML=c0.qr===''?(k.tp.qr?`Propina en QR: ${bs(k.tp.qr)}`:''):`${bs(k.qrBanco)} − propina ${bs(k.tp.qr)} = <b>${bs(k.qr)}</b> venta real`;
-  $('#ccash').textContent=bs(k.cash);$('#qcash').textContent=bs(k.cashNet);const ccr=$('#ccashr');if(ccr)ccr.innerHTML=`${bs(k.cash)} − propina en efectivo ${bs(k.tp.efectivo)} = <b>${bs(k.cashNet)}</b> venta real`;$('#qcard').textContent=bs(k.card);$('#qqr').textContent=bs(k.qr);
-  [['xdc',k.dc],['xdk',k.dk],['xdq',k.dq]].forEach(([id,v])=>{const[c,l]=dLblV(v);$('#'+id).innerHTML=`<span>Diferencia</span><b class="${c}">${l}</b>`});
-  const bad=[k.dc,k.dk,k.dq].some(v=>Math.abs(v)>.005);$('#xdt').className='cqt '+(bad?'dbad':'dok');$('#xdt').innerHTML=`<span>Resultado del cierre</span><b>${!bad?'Cuadrada ✓':k.dt<-.005?'Faltante '+bs(-k.dt):k.dt>.005?'Sobrante '+bs(k.dt):'Revisar métodos'}</b>`;
-  const t=$('#xtip');if(t){t.hidden=!(k.dt>.005);t.innerHTML=k.dt>.005?`<div class="r"><span>Sobrante</span><b class="dover">${bs(k.dt)}</b></div>`:''}
+  const k=closeCalc(),c0=ui.close,d=k.d;
+  DENOMS.forEach(v=>{const e=$('#dsum'+String(v).replace('.','_'));if(e)e.textContent=bs(r2(v*(+c0.cnt[v]||0)))});
+  const counted=DENOMS.some(v=>+c0.cnt[v]>0);
+  ckCount($('#ccash'),k.cash);
+  const ce=$('#ccashe');if(ce)ce.textContent='Sistema espera '+bs(r2(k.vC+k.tp.efectivo));
+  const ccr=$('#ccashr');if(ccr)ccr.textContent=k.tp.efectivo?`Incluye propina ${bs(k.tp.efectivo)}: se resta sola`:'';
+  ckPill('ccashp',counted||!(k.vC+k.tp.efectivo),k.dc);
+  [['ccard',c0.card,k.dk,d.by.tarjeta,k.tp.tarjeta],['cqr',c0.qr,k.dq,d.by.qr,k.tp.qr]].forEach(([id,v,dif,exp,tp])=>{
+    const e=$('#'+id+'e');if(e)e.textContent='Sistema '+bs(exp);const r=$('#'+id+'r');if(r)r.textContent=tp?`Propina ${bs(tp)}: se resta sola`:'';
+    ckPill(id+'p',v!=='',dif)});
+  const bad=[k.dc,k.dk,k.dq].some(v=>Math.abs(v)>.005),x=$('#xdt');
+  if(x){x.className='r ck-res '+(bad?(k.dt>.005?'dover':'dbad'):'dok');x.innerHTML=`<span>Resultado</span><b>${!bad?'Cuadrada ✓':k.dt<-.005?'Faltante '+bs(-k.dt):k.dt>.005?'Sobrante '+bs(k.dt):'Revisar métodos'}</b>`}
 }
 function openClose(){
   if(!S.session)return;ui.close={step:1,cnt:{},card:'',qr:'',note:''};
@@ -2272,10 +2362,10 @@ function confirmClose(){
   const c=ui.close,k=closeCalc(),d=k.d;
   if(c.card===''&&d.by.tarjeta>0){$('#cerr').textContent='Escribe el monto de tarjeta según el cierre del POS (aunque sea 0).';$('#ccard').focus();return}
   if(c.qr===''&&d.by.qr>0){$('#cerr').textContent='Escribe el monto de QR según la app del banco (aunque sea 0).';$('#cqr').focus();return}
-  if(LIVE){const btn=$('[data-act="cconfirm"]');btn.disabled=true;btn.textContent='Cerrando…';
+  if(LIVE){const btn=$('[data-act="cconfirm"]');btn.disabled=true;(btn.querySelector('span')||btn).textContent='Cerrando…';
     rpc('pos_close_session',{p_pin:ui.user.token,p_denoms:Object.fromEntries(DENOMS.map(v=>[String(v),+c.cnt[v]||0])),p_card:k.cardLote,p_qr:k.qrBanco,p_note:[c.note.trim(),`Caja ${k.dt<-.005?'faltante '+bs(-k.dt):k.dt>.005?'cuadrada · sobrante '+bs(k.dt):'cuadrada'}`].filter(Boolean).join(' · ').slice(0,300)})
       .then(r=>{c.report=r;c.step=2;renderClose(1);toast('Caja cerrada');reload()})
-      .catch(e=>{onErr(e,$('#cerr'));btn.disabled=false;btn.textContent='Confirmar cierre de caja'});
+      .catch(e=>{onErr(e,$('#cerr'));btn.disabled=false;btn.querySelector('span')?btn.querySelector('span').textContent='Cerrar caja':btn.textContent='Cerrar caja'});
     return;
   }
   const rep={id:S.cseq++,opened:S.session.opened,closed:Date.now(),fondo:d.fondo,tickets:d.sl.length,net:d.net,svc:d.svc,disc:d.disc,gross:d.gross,by:d.by,cnt:d.cnt,ins:d.ins,outs:d.outs,moves:d.mv.map(m=>({t:m.t,type:m.type,amt:m.amt,motivo:m.motivo})),expCash:d.expCash,cash:k.cash,card:k.card,qr:k.qr,dc:k.dc,dk:k.dk,dq:k.dq,diffTotal:k.dt,denoms:Object.fromEntries(DENOMS.map(v=>[v,+c.cnt[v]||0])),note:c.note.trim()};
@@ -3411,6 +3501,7 @@ if(a==='mvchip'){const m=$('#mmot');if(m){m.value=b.dataset.v;$$('.mv-chips butt
   if(a==='cierre'){openClose();return}
   if(a==='cback'){exitClose();return}
   if(a==='cconfirm'){confirmClose();return}
+  if(a==='cden'&&ui.close){const v=+b.dataset.v,dd=+b.dataset.d,c=ui.close,n=Math.max(0,(+c.cnt[v]||0)+dd);if(n===(+c.cnt[v]||0))return;c.cnt[v]=n;const inp=$(`[data-den="${v}"]`);if(inp)inp.value=n||'';ckStack(v,dd);updClose();$('#cerr').textContent='';return}
   if(a==='cprint'){printReceipt();return}
   if(a==='cdone'){exitClose();return}
   if(a==='chist'){const r=S.closings.find(c=>c.id===+b.dataset.id);if(r){ui.close={step:2,hist:true,report:r,cnt:{},card:'',qr:'',note:''};const ov=$('#ov');ov.classList.add('full');ov.hidden=false;renderClose();if(!RM)$('#modal').animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE_D})}return}
@@ -3436,7 +3527,7 @@ document.addEventListener('input',e=>{
   else if(id.startsWith('mx-')&&ui.pay){ui.pay.split[id.slice(3)]=e.target.value;updMix();$('#perr').textContent=''}
   else if(id==='mrecv'&&ui.pay){ui.pay.mrecv=e.target.value;updMix();$('#perr').textContent=''}
   else if(id==='recv'){ui.pay.recv=e.target.value;updChange();$('#perr').textContent=''}
-  else if(ui.close&&e.target.dataset.den){ui.close.cnt[e.target.dataset.den]=Math.max(0,Math.floor(+e.target.value||0));updClose();$('#cerr').textContent=''}
+  else if(ui.close&&e.target.dataset.den){const v=e.target.dataset.den,o=+ui.close.cnt[v]||0,n=Math.max(0,Math.floor(+e.target.value||0));ui.close.cnt[v]=n;ckStack(+v,Math.sign(n-o));updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='ccard'){ui.close.card=e.target.value;updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='cqr'){ui.close.qr=e.target.value;updClose();$('#cerr').textContent=''}
   else if(ui.close&&id==='cnote'){ui.close.note=e.target.value}
