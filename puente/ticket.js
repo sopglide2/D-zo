@@ -149,12 +149,12 @@ export function renderTicket(job, opts = {}) {
       d.logo();
       d.line(at, { align: 'center' });
       d.feed(1);
-      const C = 6, NW = W - C - 2;
-      d.st({ em: true }).line('CANT'.padEnd(C) + 'PRODUCTO');
+      const C = 6, NW = W - C - 4;
+      d.st({ em: true }).line('CANT'.padEnd(C) + '| PRODUCTO');
       d.st().line('- '.repeat(Math.floor(W / 2)));
       for (const i of p.items || []) {
         const ls = wrap(i.n, NW);
-        d.lines(ls.map((l, k) => (k ? '' : ' ' + String(i.q)).padEnd(C) + l), { em: true, dh: true });
+        d.lines(ls.map((l, k) => (k ? '' : ' ' + String(i.q)).padEnd(C) + '| ' + l), { em: true, dh: true });
         d.st().line('- '.repeat(Math.floor(W / 2)));
       }
       d.st();
