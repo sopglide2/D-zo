@@ -150,14 +150,14 @@ export function renderTicket(job, opts = {}) {
       d.line(at, { align: 'center' });
       d.feed(1);
       const C = 6, NW = W - C - 2;
-      d.st({ em: true }).line('CANT'.padEnd(C - 1) + ': PRODUCTO');
+      d.st({ em: true }).line('CANT'.padEnd(C) + 'PRODUCTO');
       d.st().line('- '.repeat(Math.floor(W / 2)));
       for (const i of p.items || []) {
         const ls = wrap(i.n, NW);
-        d.lines(ls.map((l, k) => (k ? '' : ' ' + String(i.q)).padEnd(C - 1) + ': ' + l), { em: true, dh: true });
+        d.lines(ls.map((l, k) => (k ? '' : ' ' + String(i.q)).padEnd(C) + l), { em: true, dh: true });
+        d.st().line('- '.repeat(Math.floor(W / 2)));
       }
       d.st();
-      d.line('- '.repeat(Math.floor(W / 2)));
       const N = { efectivo: 'Efectivo', qr: 'QR', tarjeta: 'Tarjeta', mixto: 'Mixto' }, sp = p.split || {};
       const parts = p.pagado === 'mixto' ? ['efectivo', 'qr', 'tarjeta'].filter((k) => +sp[k] > 0).map((k) => N[k] + ' ' + money(+sp[k])) : [];
       d.lines(wrap('Pagado: ' + (parts.length ? parts.join(' + ') : (N[p.pagado] || p.pagado)), W), { align: 'center', em: true });
