@@ -1395,7 +1395,7 @@ let MENU=[
 let M=Object.fromEntries(MENU.map(m=>[m.id,m]));let PRODS=MENU;
 let WAITERS=['Ana','Luis','Carla'];
 /* Salón por ticket: la caja cobra al momento, sin factura, y sale un ticket para la barra */
-let SALON={ticket:true};const salonTk=t=>!!(t&&t.zone==='Salón'&&SALON.ticket);
+let SALON={ticket:true};const salonTk=t=>!!(t&&t.id==='SV'&&SALON.ticket);
 /* SV = venta directa del salón: la cajera elige productos y cobra sin escoger mesa (no aparece en el plano) */
 const SV='SV',vis=t=>t.id!==SV,tName=id=>id===SV?'Venta rápida':'Mesa '+id;
 const ZONES_DEF=[['Salón','S',8],['Terraza','T',8]];let ZONES=ZONES_DEF;
