@@ -143,6 +143,22 @@ export function renderTicket(job, opts = {}) {
       d.line('ANULADO - no preparar', { align: 'center', em: true });
       return d.xmlBody();
     }
+    if (p.pagado) {
+      // Salón por ticket: ya está cobrado, el mesero lo lleva a la barra (no es factura)
+      const N = { efectivo: 'Efectivo', qr: 'QR', tarjeta: 'Tarjeta', mixto: 'Mixto' };
+      d.logo();
+      d.line('SALON - PAGADO', { align: 'center', em: true, dw: true, dh: true });
+      d.feed(1);
+      d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
+      d.line(at, { align: 'center' });
+      d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
+      d.hr();
+      itemTable(d, p.items, false);
+      d.hr();
+      d.line(`Ticket #${p.ticket || ''} - ${N[p.pagado] || p.pagado} ${money(+p.total || 0)}`, { align: 'center' });
+      d.line(`${p.by || ''} - No es factura`, { align: 'center' });
+      return d.xmlBody();
+    }
     d.logo();
     d.feed(1);
     d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
