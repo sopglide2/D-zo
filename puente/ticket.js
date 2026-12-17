@@ -144,19 +144,24 @@ export function renderTicket(job, opts = {}) {
       return d.xmlBody();
     }
     if (p.pagado) {
-      // Salón por ticket: ya está cobrado, el mesero lo lleva a la barra (no es factura)
-      const N = { efectivo: 'Efectivo', qr: 'QR', tarjeta: 'Tarjeta', mixto: 'Mixto' };
+      // Salón por ticket: solo logo, fecha y hora, y CANT | PRODUCTO con línea al medio
+      if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
       d.logo();
-      d.line('SALON - PAGADO', { align: 'center', em: true, dw: true, dh: true });
-      d.feed(1);
-      d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
       d.line(at, { align: 'center' });
-      d.line(`Mesero: ${p.waiter || '-'}`, { align: 'center' });
-      d.hr();
-      itemTable(d, p.items, false);
-      d.hr();
-      d.line(`Ticket #${p.ticket || ''} - ${N[p.pagado] || p.pagado} ${money(+p.total || 0)}`, { align: 'center' });
-      d.line(`${p.by || ''} - No es factura`, { align: 'center' });
+      d.feed(1);
+      const C = 6, NW = W - C - 4;
+      d.st({ em: true }).line('CANT'.padEnd(C) + '| PRODUCTO');
+      d.st().line('- '.repeat(Math.floor(W / 2)));
+      for (const i of p.items || []) {
+        const ls = wrap(i.n, NW);
+        d.lines(ls.map((l, k) => (k ? '' : ' ' + String(i.q)).padEnd(C) + '| ' + l), { em: true, dh: true });
+        d.st().line('- '.repeat(Math.floor(W / 2)));
+      }
+      d.st();
+      const N = { efectivo: 'Efectivo', qr: 'QR', tarjeta: 'Tarjeta', mixto: 'Mixto' }, sp = p.split || {};
+      const parts = p.pagado === 'mixto' ? ['efectivo', 'qr', 'tarjeta'].filter((k) => +sp[k] > 0).map((k) => N[k] + ' ' + money(+sp[k])) : [];
+      d.lines(wrap('Pagado: ' + (parts.length ? parts.join(' + ') : (N[p.pagado] || p.pagado)), W), { align: 'center', em: true });
+      d.feed(1);
       return d.xmlBody();
     }
     d.logo();
