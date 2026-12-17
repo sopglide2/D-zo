@@ -10,7 +10,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 Deno.serve(async (req) => {
-  let saleId = 0, dry = false;
+  let saleId = 0, dry = false, fixed = false;
   try { const b = await req.json(); saleId = Number(b.sale) || 0; dry = b.dry === true; } catch { /* */ }
   if (!saleId) return json({ ok: false, error: 'venta no indicada' }, 400);
 
@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
       await db.from('pos_sales').update({ invoice: { estado: 'ANULADA', anuladas } }).eq('id', sale.id);
       return json({ ok: true, anulada: prev.numero });
     }
+    fixed = true; // factura corregida: no se imprime sola, la caja elige "Imprimir" o "Listo"
     const dd = inv.data || {};
     await db.from('pos_sales').update({
       disc: dd.disc, svc: dd.svc, total: dd.total, recv: dd.total, change: 0, method: dd.method, split: dd.split ?? null,
@@ -176,7 +177,10 @@ Deno.serve(async (req) => {
         : { svc: 0, tip: 0, total: ft, method: used[0] || sale.method, split: null, recv: r2(ft + (used[0] === 'efectivo' ? (+sale.change || 0) : 0)), change: used[0] === 'efectivo' ? (+sale.change || 0) : 0 };
     }
     const payload = { ...sale, ...fx, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
-    await db.from('pos_print_jobs').insert({ target: 'caja', kind: 'factura', payload });
+    // corregida: queda guardada sin imprimir (printed_by 'retenida'); pos_print_invoice la manda a la impresora
+    await db.from('pos_print_jobs').insert(fixed
+      ? { target: 'caja', kind: 'factura', payload, printed_at: new Date().toISOString(), printed_by: 'retenida' }
+      : { target: 'caja', kind: 'factura', payload });
   }
   return json({ ok: !!invoice.cuf, invoice });
 });
