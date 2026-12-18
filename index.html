@@ -1327,6 +1327,9 @@ html.pyx-lock #ov{background:#211b17}
 .vt-l .q{font-weight:700;font-variant-numeric:tabular-nums;color:var(--red)}.vt-l .n{min-width:0;overflow-wrap:anywhere}.vt-l .v{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vt-g .vt-s{display:flex;justify-content:space-between;padding:9px 14px;border-top:1px solid var(--line);font-weight:700;background:var(--bg)}
 .vt-nt{font-size:12.5px;color:var(--mut);margin:0}
+.vt-f{display:grid;gap:10px}.vt-f .nv-f{margin:0;flex-wrap:wrap}.vt-f .chip{min-height:44px}.vt-d{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vt-d input{width:100%;min-height:44px;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.cj-vt2{display:block;width:100%;max-width:560px;margin:-8px auto 22px}
+.vt-tot b{white-space:nowrap}@media(max-width:420px){.vt-tot b{font-size:24px}}
 .vt-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px calc(20px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.vt-act .btn{min-height:50px;grid-column:auto}
 .cqb.tipq[hidden]{display:none}
 </style>
@@ -2258,7 +2261,8 @@ function vCaja(){
   const openT=S.tables.filter(t=>t.items.length),pend=openT.reduce((a,t)=>a+tTotal(t),0);
   if(!S.session)return`<section class="cj-open panel"><h2>Abrir caja</h2><p>Ingresa el dinero en efectivo con el que empieza la caja (fondo de cambio). Las ventas que se cobren desde ahora se suman a esta caja hasta que la cierres.</p>
     <label class="fl">Fondo inicial en efectivo (Bs)<input id="fondo" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0,00"></label><p class="err" id="ferr"></p>
-    <button class="btn pri" data-act="openses">Abrir caja</button></section>${histHTML()}${footHTML()}`;
+    <button class="btn pri" data-act="openses">Abrir caja</button></section>
+    <button class="btn sec cj-vt cj-vt2" data-act="vtopen">Ventas por producto</button>${histHTML()}${footHTML()}`;
   const d=sesData(),n=d.sl.length;
   const MC={efectivo:'#2f9e5b',tarjeta:'#6b2bff',qr:'#e0a826',mixto:'#8b7e71'};
   // propina (servicio 10%) por método: en mixtos se reparte según lo pagado con cada método
@@ -2605,27 +2609,45 @@ async function rpGo(b){if(rpBusy)return;const [y,m]=$('#rpmes').value.split('-')
   catch(e){err.textContent=errMsg(e)}finally{rpBusy=false;b.disabled=false;b.textContent=t}}
 
 /* ================= VENTAS POR PRODUCTO (lo que salió en esta caja, por categoría) ================= */
-function vtData(){const d=sesData(),cat={},by={};
-  d.sl.forEach(x=>(x.lines||[]).forEach(l=>{const m=MENU.find(y=>y.n===l.n)||PRODS.find(y=>y.n===l.n),c=m?m.c:'Otros',k=c+'\u0001'+l.n;
+function vtData(sl,lbl,fn){sl=sl||sesData().sl;const cat={},by={},disc=r2(sl.reduce((a,x)=>a+(+x.disc||0),0));
+  sl.forEach(x=>(x.lines||[]).forEach(l=>{const m=MENU.find(y=>y.n===l.n)||PRODS.find(y=>y.n===l.n),c=m?m.c:'Otros',k=c+'\u0001'+l.n;
     by[k]=by[k]||{c,n:l.n,q:0,v:0};by[k].q+=+l.q;by[k].v=r2(by[k].v+(+l.p)*(+l.q))}));
   Object.values(by).forEach(p=>{(cat[p.c]=cat[p.c]||{c:p.c,q:0,v:0,ps:[]}).ps.push(p);cat[p.c].q+=p.q;cat[p.c].v=r2(cat[p.c].v+p.v)});
   const cs=Object.values(cat).sort((a,b)=>(CATS.indexOf(a.c)+1||99)-(CATS.indexOf(b.c)+1||99)||a.c.localeCompare(b.c));cs.forEach(c=>c.ps.sort((a,b)=>b.q-a.q||a.n.localeCompare(b.n)));
-  return{cs,q:cs.reduce((a,c)=>a+c.q,0),v:r2(cs.reduce((a,c)=>a+c.v,0)),disc:d.disc,n:d.sl.length,opened:S.session?.opened||Date.now(),at:Date.now()}}
-function vtOpen(){const D=vtData();ui.small='vt';
-  smallOpen('vtm',`<header class="kmh"><div><h2>Ventas por producto</h2><span>Esta caja · ${hm(D.opened)} → ${hm(D.at)}</span></div>${xBtn()}</header>
-  ${D.cs.length?`<div class="vt-tot"><div><span>Total vendido</span><br><span>${D.q} producto${D.q===1?'':'s'} · ${D.n} cobro${D.n===1?'':'s'}</span></div><b>${bs(D.v)}</b></div>
+  const at=Date.now(),op=S.session?.opened||at;
+  return{cs,q:cs.reduce((a,c)=>a+c.q,0),v:r2(cs.reduce((a,c)=>a+c.v,0)),disc,n:sl.length,at,
+    lbl:lbl||`Caja abierta ${rpDay(op)} ${rpHM(op)} · hasta ${rpHM(at)}`,fn:fn||(()=>{const d=new Date(at-4*3600e3);return`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}-${rpHM(at).replace(':','')}`})()}}
+/* elegir fechas: "Esta caja" (si está abierta) o días de trabajo de 06:00 a 06:00 */
+function vtF(){if(!ui.vt){const t=fxDay();ui.vt=S.session?{k:'caja',from:t,to:t}:{k:'hoy',from:t,to:t}}return ui.vt}
+function vtCur(){const f=vtF();if(f.k==='caja')return vtData();if(!f.rows)return null;
+  const lb=f.from===f.to?dLong(f.from):`${dLong(f.from)} → ${dLong(f.to)}`;
+  return vtData(f.rows,`${f.from===f.to?'Día':'Del'} ${f.from.split('-').reverse().join('/')}${f.from===f.to?'':' al '+f.to.split('-').reverse().join('/')} · 06:00 a 06:00`,f.from===f.to?f.from:f.from+'-al-'+f.to.slice(5))}
+let vtSeq=0;
+async function vtLoad(){const f=vtF(),my=++vtSeq;f.rows=null;f.err='';vtPaint();if(f.k==='caja')return;
+  const a=fxStart(f.from),b=fxStart(fxAdd(f.to,1));
+  try{const r=LIVE?(await rpPaged(()=>sb.from('pos_sales').select('id,created_at,lines,disc').gte('created_at',new Date(a).toISOString()).lt('created_at',new Date(b).toISOString()).order('id'))).map(x=>({t:Date.parse(x.created_at),lines:x.lines||[],disc:+x.disc||0})):(S.sales||[]).filter(x=>x.t>=a&&x.t<b);
+    if(my===vtSeq)f.rows=r}catch(e){if(my===vtSeq){f.rows=[];f.err=errMsg(e)}}
+  if(my===vtSeq&&ui.small==='vt')vtPaint()}
+function vtOpen(){ui.vt=null;const f=vtF();ui.small='vt';smallOpen('vtm','');vtPaint();if(f.k!=='caja')vtLoad()}
+function vtPaint(){if(ui.small!=='vt')return;const m=$('#modal');if(!m)return;const f=vtF(),D=vtCur(),t=fxDay();
+  const quick=[...(S.session?[['caja','Esta caja',t,t]]:[]),['hoy','Hoy',t,t],['ayer','Ayer',fxAdd(t,-1),fxAdd(t,-1)],['7','7 días',fxAdd(t,-6),t],['30','30 días',fxAdd(t,-29),t]];
+  const sc=m.scrollTop;
+  m.innerHTML=`<header class="kmh"><div><h2>Ventas por producto</h2><span>${f.k==='caja'?'Esta caja':f.from===f.to?dLong(f.from):`${dLong(f.from)} → ${dLong(f.to)}`}</span></div>${xBtn()}</header>
+  <div class="vt-f"><div class="seg nv-f">${quick.map(([k,l,a,b])=>`<button class="chip ${f.k===k?'on':''}" data-act="vtq" data-k="${k}" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
+  <div class="vt-d"><label class="fx-d">Desde<input type="date" id="vtfrom" value="${f.from}" max="${t}"></label><label class="fx-d">Hasta<input type="date" id="vtto" value="${f.to}" max="${t}"></label></div></div>
+  ${!D?`<div class="cx-empty">Cargando…</div>`:D.cs.length?`<div class="vt-tot"><div><span>Total vendido</span><br><span>${D.q} producto${D.q===1?'':'s'} · ${D.n} cobro${D.n===1?'':'s'}</span></div><b>${bs(D.v)}</b></div>
   <div class="vt-cats">${D.cs.map(c=>`<span>${esc(c.c)}<b>${bs(c.v)}</b></span>`).join('')}</div>
   ${D.cs.map(c=>`<section class="vt-g"><h3>${esc(c.c)}<small>${c.q} vendido${c.q===1?'':'s'}</small></h3><ul class="vt-l">${c.ps.map(p=>`<li><span class="q">×${p.q}</span><span class="n">${esc(p.n)}</span><span class="v">${bs(p.v)}</span></li>`).join('')}</ul><div class="vt-s"><span>Total ${esc(c.c)}</span><span>${bs(c.v)}</span></div></section>`).join('')}
   <p class="vt-nt">Precio de carta, sin propina.${D.disc?' Descuentos aparte: −'+bs(D.disc)+'.':''}</p>
   <p class="err" id="vterr"></p><div class="vt-act"><button class="btn sec" data-act="vtgo" data-v="xlsx">Descargar Excel</button><button class="btn pri" data-act="vtgo" data-v="pdf">Descargar PDF</button></div>`
-  :`<div class="cx-empty">Todavía no hay cobros en esta caja.</div>`}`)}
-const vtName=(D,ext)=>{const d=new Date(D.at-4*3600e3);return`DOZO-ventas-${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}-${rpHM(D.at).replace(':','')}.${ext}`};
+  :`<div class="cx-empty">${f.err?esc(f.err):f.k==='caja'?'Todavía no hay cobros en esta caja.':'No hay ventas en esas fechas.'}</div>`}`;m.scrollTop=sc}
+const vtName=(D,ext)=>`DOZO-ventas-${D.fn}.${ext}`;
 async function vtPDF(D){
   await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJS('vendor/jspdf.plugin.autotable.min.js');
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=14,INK=[33,27,23],MUT=[120,110,100],VI=[107,43,255],LINE=[228,224,216],SOFT=[246,244,240];let y=14;
   try{doc.addImage(LOGO,'PNG',M,y,30,8)}catch(e){}
   doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...INK);doc.text('Ventas por producto',W-M,y+4,{align:'right'});
-  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(rpT(`Caja abierta ${rpDay(D.opened)} ${rpHM(D.opened)}  ·  hasta ${rpHM(D.at)}`),W-M,y+9.5,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(rpT(D.lbl),W-M,y+9.5,{align:'right'});
   y+=15;doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(M,y,W-M,y);y+=5;
   doc.setFillColor(...VI);doc.roundedRect(M,y,W-2*M,16,3,3,'F');doc.setTextColor(255,255,255);doc.setFontSize(8);doc.text('TOTAL VENDIDO',M+5,y+6);doc.text(rpT(`${D.q} productos  ·  ${D.n} cobros`),M+5,y+11.5);
   doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(rpT(rpBs(D.v)),W-M-5,y+10.5,{align:'right'});y+=22;
@@ -2642,7 +2664,7 @@ async function vtXLSX(D){
   await rpLoadJS('vendor/exceljs.min.js');const wb=new ExcelJS.Workbook();wb.creator='Sistema PayPos';const ws=wb.addWorksheet('Ventas',{views:[{state:'frozen',ySplit:3}]});
   const ink='FF211B17',soft='FFF6F4F0',vi='FF6B2BFF',money='#,##0.00';ws.columns=[{width:20},{width:36},{width:10},{width:16}];
   ws.mergeCells('A1:D1');ws.getCell('A1').value='DŌZO · Ventas por producto';ws.getCell('A1').font={bold:true,size:15,color:{argb:ink}};ws.getRow(1).height=24;
-  ws.mergeCells('A2:D2');ws.getCell('A2').value=`Caja abierta ${rpDay(D.opened)} ${rpHM(D.opened)} · hasta ${rpHM(D.at)} · ${D.n} cobros`;ws.getCell('A2').font={color:{argb:'FF786E64'}};
+  ws.mergeCells('A2:D2');ws.getCell('A2').value=`${D.lbl} · ${D.n} cobros`;ws.getCell('A2').font={color:{argb:'FF786E64'}};
   const hd=ws.getRow(3);['Categoría','Producto','Cantidad','Total (Bs)'].forEach((h,i)=>{const c=hd.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:ink}};c.alignment={horizontal:i>1?'right':'left'}});
   let r=4;const fill=(row,argb,white)=>{for(let i=1;i<=4;i++){const c=row.getCell(i);c.fill={type:'pattern',pattern:'solid',fgColor:{argb}};c.font={bold:true,color:{argb:white?'FFFFFFFF':ink}}}};
   D.cs.forEach(c=>{c.ps.forEach(p=>{const row=ws.getRow(r++);row.values=[c.c,p.n,p.q,p.v];row.getCell(4).numFmt=money});const row=ws.getRow(r++);row.values=['Total '+c.c,'',c.q,c.v];row.getCell(4).numFmt=money;fill(row,soft)});
@@ -2653,7 +2675,7 @@ async function vtXLSX(D){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=vtName(D,'xlsx');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 let vtBusy=false;
 async function vtGo(b){if(vtBusy)return;const t=b.textContent,err=$('#vterr');vtBusy=true;err.textContent='';b.disabled=true;b.textContent='Preparando…';
-  try{const D=vtData();if(b.dataset.v==='pdf')await vtPDF(D);else await vtXLSX(D);toast('Ventas descargadas')}catch(e){err.textContent=errMsg(e)}finally{vtBusy=false;b.disabled=false;b.textContent=t}}
+  try{const D=vtCur();if(!D||!D.cs.length)throw new Error('No hay ventas.');if(b.dataset.v==='pdf')await vtPDF(D);else await vtXLSX(D);toast('Ventas descargadas')}catch(e){err.textContent=errMsg(e)}finally{vtBusy=false;b.disabled=false;b.textContent=t}}
 
 /* ================= INVENTARIO ================= */
 const UNITS={u:'u',kg:'kg',g:'g',l:'L',ml:'ml'};
@@ -3584,6 +3606,7 @@ document.addEventListener('click',e=>{
   if(a==='rpgo'){rpGo(b);return}
   if(a==='vtopen'){vtOpen();return}
   if(a==='vtgo'){vtGo(b);return}
+  if(a==='vtq'){const f=vtF();f.k=b.dataset.k;f.from=b.dataset.a;f.to=b.dataset.b;vtLoad();return}
   if(a==='fxq'){const f=fxF();f.from=b.dataset.a;f.to=b.dataset.b;ui.fxRows=null;render();fxLoad();return}
   if(a==='fxst'){fxF().st=b.dataset.v;render();return}
   if(a==='gtr'){const v=b.dataset.v;if(v==='turno'){ui.gt={r:'turno'};render()}else gtLoad(v);return}
@@ -3631,6 +3654,7 @@ document.addEventListener('input',e=>{
   else if(id==='chq'&&ui.chg){ui.chg.q=e.target.value;chBody()}
   else if(e.target.classList&&e.target.classList.contains('planin')&&ui.plan){const k=e.target.dataset.k,f=e.target.dataset.f,v=ui.plan[k];if(v){if(f==='recv')v.recv=e.target.value===''?undefined:+e.target.value;else{v.split=v.split||{};if(e.target.value==='')delete v.split[f];else v.split[f]=+e.target.value}planRefresh(k)}}
   else if(id==='fxq'){fxF().q=e.target.value;const p=e.target.selectionStart;render();const x=$('#fxq');if(x){x.focus();x.setSelectionRange(p,p)}}
+  else if((id==='vtfrom'||id==='vtto')&&e.target.value){const f=vtF();f[id==='vtfrom'?'from':'to']=e.target.value;if(f.from>f.to){if(id==='vtfrom')f.to=f.from;else f.from=f.to}f.k='r';vtLoad()}
   else if((id==='fxfrom'||id==='fxto')&&e.target.value){const f=fxF();f[id==='fxfrom'?'from':'to']=e.target.value;if(f.from>f.to){if(id==='fxfrom')f.to=f.from;else f.from=f.to}ui.fxRows=null;render();fxLoad()}
   else if(e.target.classList.contains('ivf')&&ui.ivf){const k=e.target.dataset.k,v=e.target.value;if(k.startsWith('s_'))ui.ivf.split[k.slice(2)]=v;else ui.ivf[k]=v;
     if(k==='svc'||k==='disc'){const t=$('#ivftot');if(t)t.textContent='Nueva factura: '+bs(ivfTot())}}
