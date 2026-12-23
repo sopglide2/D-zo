@@ -753,7 +753,7 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.mv-b.out:hover{background:color-mix(in srgb,var(--alert) 7%,var(--card))}.mv-b.in:hover{background:color-mix(in srgb,var(--ok) 7%,var(--card))}}
 .mvm{width:min(440px,100%);display:grid;gap:16px}
 /* inventario */
-.nv-acts{display:flex;gap:8px}.nv-acts .btn{min-height:46px}
+.nv-acts{display:flex;flex-wrap:wrap;gap:8px}.nv-acts .btn{min-height:46px}
 .nv-alert{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.nv-alert span{font-weight:700;font-size:13px;padding:7px 12px;border-radius:99px}.nv-alert .out{background:#fdecea;color:#c0392b}.nv-alert .low{background:#fff4d6;color:#9a6a00}
 .nv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto;scrollbar-width:none}.nv-tabs::-webkit-scrollbar{display:none}
 .nv-tabs button{flex:none;border:0;background:none;padding:12px 14px;font:600 15px Inter,sans-serif;color:var(--mut);border-bottom:2.5px solid transparent;margin-bottom:-1px}.nv-tabs button.on{color:var(--ink,#1f1a16);border-bottom-color:#6b2bff}
@@ -2677,6 +2677,87 @@ let vtBusy=false;
 async function vtGo(b){if(vtBusy)return;const t=b.textContent,err=$('#vterr');vtBusy=true;err.textContent='';b.disabled=true;b.textContent='Preparando…';
   try{const D=vtCur();if(!D||!D.cs.length)throw new Error('No hay ventas.');if(b.dataset.v==='pdf')await vtPDF(D);else await vtXLSX(D);toast('Ventas descargadas')}catch(e){err.textContent=errMsg(e)}finally{vtBusy=false;b.disabled=false;b.textContent=t}}
 
+/* ================= FACTURAS DETALLADAS (las fechas elegidas en Facturas): cada factura vigente con lo consumido, servicio aparte y pago ================= */
+function fxdData(){const f=fxF(),rows=(ui.fxRows||[]).filter(x=>!(x.cust&&x.cust.salon)&&x.invoice&&x.invoice.cuf&&x.invoice.estado!=='ANULADA').slice().sort((a,b)=>a.t-b.t);
+  const by={efectivo:0,tarjeta:0,qr:0};
+  const fs=rows.map(x=>{const v=x.invoice,c=x.cust||{},t=Date.parse(v.fecha)||x.t,tip=+x.tip||0;
+    // facturas viejas llevaban el servicio dentro; las nuevas no
+    const tipIn=tip>0&&Math.abs((+v.total||0)-x.total)<0.01,fac=r2(+v.total||(x.total-tip));
+    const pays=x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>[k,part(x,k)]):[[x.method,+x.total]];
+    pays.forEach(([k,a])=>{if(k in by)by[k]=r2(by[k]+a)});
+    return{n:v.numero,t,mesa:x.table,cli:c.nit&&c.nit!=='0'?(c.name||'S/N'):'Sin datos',nit:c.nit&&c.nit!=='0'?String(c.nit)+(c.comp?'-'+c.comp:''):'0',
+      lines:(x.lines||[]).map(l=>({n:l.n,q:+l.q,p:+l.p,v:r2(l.p*l.q)})),disc:+x.disc||0,fac,tip,tipIn,total:+x.total,pays}});
+  const fac=r2(fs.reduce((a,x)=>a+x.fac,0)),tip=r2(fs.reduce((a,x)=>a+(x.tipIn?0:x.tip),0)),tot=r2(fs.reduce((a,x)=>a+x.total,0));
+  const d1=f.from.split('-').reverse().join('/'),d2=f.to.split('-').reverse().join('/');
+  return{fs,fac,tip,tot,by,at:Date.now(),lbl:(f.from===f.to?'Día '+d1:'Del '+d1+' al '+d2)+' · 06:00 a 06:00',fn:f.from===f.to?f.from:f.from+'-al-'+f.to.slice(5)}}
+const fxdName=(D,ext)=>`DOZO-facturas-detalle-${D.fn}.${ext}`;
+const fxdPay=x=>x.pays.map(([k,a])=>(METHODS[k]||k)+' '+rpBs(a)).join(' + ');
+function fxdOpen(){const D=fxdData();ui.small='fxd';
+  smallOpen('fxdm',`<header class="kmh"><div><h2>Descargar detalle</h2><span>${esc(D.lbl)}</span></div>${xBtn()}</header>
+  <div class="vt-tot"><div><span>Facturado</span><br><span>${D.fs.length} factura${D.fs.length===1?'':'s'} vigente${D.fs.length===1?'':'s'}</span></div><b>${bs(D.fac)}</b></div>
+  <p class="vt-nt">Cada factura con lo consumido, el servicio aparte y cómo pagó.</p>
+  <p class="err" id="fxderr"></p><div class="nv-act"><button class="btn sec" data-act="fxdgo" data-v="xlsx">Descargar Excel</button><button class="btn pri" data-act="fxdgo" data-v="pdf">Descargar PDF</button></div>`)}
+async function fxdPDF(D){
+  await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJS('vendor/jspdf.plugin.autotable.min.js');
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=14,INK=[33,27,23],MUT=[120,110,100],VI=[107,43,255],LINE=[228,224,216],SOFT=[246,244,240];let y=14;
+  const head=()=>{try{doc.addImage(LOGO,'PNG',M,14,30,8)}catch(e){}
+    doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...INK);doc.text('Facturas detalladas',W-M,18,{align:'right'});
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(rpT(D.lbl),W-M,23.5,{align:'right'});
+    doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(M,29,W-M,29);return 34};
+  const room=h=>{if(y+h>H-16){doc.addPage();y=head()}};
+  y=head();
+  doc.setFillColor(...VI);doc.roundedRect(M,y,W-2*M,20,3,3,'F');doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('TOTAL FACTURADO',M+5,y+5.5);doc.text(rpT(`${D.fs.length} facturas vigentes`),M+5,y+16.5);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(rpT(rpBs(D.fac)),M+5,y+12.5);
+  [['SERVICIO',D.tip],['TOTAL COBRADO',D.tot]].forEach(([l,v],i)=>{const x=W-M-5-(1-i)*48;doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(l,x,y+5.5,{align:'right'});doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(rpT(rpBs(v)),x,y+12.5,{align:'right'})});
+  y+=27;
+  const cs={1:{halign:'center',cellWidth:18},2:{halign:'right',cellWidth:28},3:{halign:'right',cellWidth:30}};
+  D.fs.forEach(x=>{const lab=(t,v,mut)=>[{content:t,colSpan:3,mut},v],foot=[];
+    if(x.disc)foot.push(lab('Descuento',rpT('-'+rpBs(x.disc)),1));
+    foot.push(lab('Facturado',rpT(rpBs(x.fac))));
+    foot.push(lab(x.tipIn?'Servicio (incluido en la factura)':'Servicio (no se factura)',x.tip?rpT(rpBs(x.tip)):'-',1));
+    foot.push([{content:rpT('Pagó: '+fxdPay(x)),colSpan:2,pay:1},'Total cobrado',rpT(rpBs(x.total))]);
+    room(Math.min(120,16+6.5*(x.lines.length+foot.length)));
+    doc.setFillColor(...INK);doc.rect(M,y,W-2*M,7.5,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(rpT('Factura N° '+(x.n??'-')),M+3,y+5);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(rpT(`${rpDay(x.t).slice(0,5)} ${rpHM(x.t)}  ·  Mesa ${x.mesa}  ·  ${x.cli}  ·  NIT ${x.nit}`),M+33,y+5);y+=7.5;
+    doc.autoTable({startY:y,head:[['PRODUCTO','CANT.','P.U.','TOTAL']],body:x.lines.map(l=>[rpT(l.n),String(l.q),rpT(rpBs(l.p)),rpT(rpBs(l.v))]),foot,showFoot:'lastPage',showHead:'everyPage',margin:{left:M,right:M,top:34},theme:'plain',
+      styles:{font:'helvetica',fontSize:9,cellPadding:{top:1.6,bottom:1.6,left:3,right:3},textColor:INK,lineColor:LINE,lineWidth:{bottom:.2}},headStyles:{fillColor:SOFT,textColor:MUT,fontStyle:'bold',fontSize:7.5,lineWidth:0},footStyles:{fillColor:[255,255,255],textColor:INK,fontStyle:'bold',lineWidth:0},columnStyles:cs,
+      didParseCell:h=>{if(h.section==='body')return;const r=h.row.raw,c0=r[0]||{};h.cell.styles.halign=h.section==='head'&&h.column.index===1?'center':h.column.index===0&&!c0.pay&&h.section==='head'?'left':'right';
+        if(h.section==='foot'){if(c0.pay&&h.column.index===0){h.cell.styles.halign='left';h.cell.styles.fontStyle='normal'}if(c0.mut){h.cell.styles.fontStyle='normal';h.cell.styles.textColor=MUT}}},
+      didDrawPage:d=>{if(d.pageNumber>1)head()}});
+    y=doc.lastAutoTable.finalY+7});
+  room(40);
+  doc.autoTable({startY:y,head:[['Resumen por forma de pago','Total']],body:MIXK.slice().sort((a,b)=>['efectivo','tarjeta','qr'].indexOf(a)-['efectivo','tarjeta','qr'].indexOf(b)).map(k=>[METHODS[k],rpT(rpBs(D.by[k]))]),foot:[['TOTAL COBRADO',rpT(rpBs(D.tot))]],showFoot:'lastPage',margin:{left:M,right:M,top:34},theme:'plain',
+    styles:{font:'helvetica',fontSize:9.5,cellPadding:2.2,textColor:INK,lineColor:LINE,lineWidth:{bottom:.2}},headStyles:{fillColor:VI,textColor:255,fontStyle:'bold'},footStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},
+    columnStyles:{1:{halign:'right',cellWidth:40}},didDrawPage:d=>{if(d.pageNumber>1)head()},didParseCell:h=>{if(h.column.index===1)h.cell.styles.halign='right'}});
+  const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUT);
+    doc.text(rpT('Servicio no va en la factura. Generado '+rpDay(D.at)+' '+rpHM(D.at)+' · Sistema PayPos'),M,H-9);doc.text(`Pagina ${i} de ${n}`,W-M,H-9,{align:'right'})}
+  doc.save(fxdName(D,'pdf'))}
+async function fxdXLSX(D){
+  await rpLoadJS('vendor/exceljs.min.js');const wb=new ExcelJS.Workbook();wb.creator='Sistema PayPos';
+  const ink='FF211B17',soft='FFF6F4F0',vi='FF6B2BFF',money='#,##0.00';
+  const sheet=(name,cols,title)=>{const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:3}]});ws.columns=cols.map(([,w])=>({width:w}));const L=String.fromCharCode(64+cols.length);
+    ws.mergeCells('A1:'+L+'1');ws.getCell('A1').value='DŌZO · '+title;ws.getCell('A1').font={bold:true,size:15,color:{argb:ink}};ws.getRow(1).height=24;
+    ws.mergeCells('A2:'+L+'2');ws.getCell('A2').value=D.lbl+' · '+D.fs.length+' facturas vigentes';ws.getCell('A2').font={color:{argb:'FF786E64'}};
+    const hd=ws.getRow(3);cols.forEach(([h],i)=>{const c=hd.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:ink}}});return ws};
+  const fill=(row,n,argb,white)=>{for(let i=1;i<=n;i++){const c=row.getCell(i);c.fill={type:'pattern',pattern:'solid',fgColor:{argb}};c.font={bold:true,color:{argb:white?'FFFFFFFF':ink}}}};
+  const dt=t=>rpDay(t)+' '+rpHM(t);
+  // hoja 1: una fila por factura
+  const a=sheet('Facturas',[['Factura',10],['Fecha',17],['Mesa',8],['Cliente',26],['NIT',14],['Facturado',13],['Servicio',12],['Efectivo',12],['Tarjeta',12],['QR',12],['Total cobrado',14]],'Facturas detalladas');let r=4;
+  D.fs.forEach(x=>{const p=k=>r2(x.pays.filter(([m])=>m===k).reduce((s,[,v])=>s+v,0));const row=a.getRow(r++);row.values=[x.n,dt(x.t),x.mesa,x.cli,x.nit,x.fac,x.tipIn?0:x.tip,p('efectivo'),p('tarjeta'),p('qr'),x.total];for(let i=6;i<=11;i++)row.getCell(i).numFmt=money});
+  const tr=a.getRow(r);tr.values=['TOTAL','','','','',D.fac,D.tip,D.by.efectivo,D.by.tarjeta,D.by.qr,D.tot];for(let i=6;i<=11;i++)tr.getCell(i).numFmt=money;fill(tr,11,vi,1);
+  a.getCell('A'+(r+2)).value='Servicio no va en la factura. Generado '+dt(D.at)+' · Sistema PayPos';a.getCell('A'+(r+2)).font={italic:true,color:{argb:'FF786E64'}};
+  // hoja 2: lo consumido en cada factura
+  const b=sheet('Consumo',[['Factura',10],['Fecha',17],['Mesa',8],['Cliente',26],['Producto',34],['Cant.',8],['P.U.',12],['Total',13]],'Consumo por factura');r=4;
+  D.fs.forEach(x=>{x.lines.forEach(l=>{const row=b.getRow(r++);row.values=[x.n,dt(x.t),x.mesa,x.cli,l.n,l.q,l.p,l.v];row.getCell(7).numFmt=money;row.getCell(8).numFmt=money});
+    if(x.disc){const row=b.getRow(r++);row.values=[x.n,'','','','Descuento','','',-x.disc];row.getCell(8).numFmt=money}
+    const row=b.getRow(r++);row.values=['Factura '+x.n,'','','','Pagó: '+fxdPay(x),'','Facturado',x.fac];row.getCell(8).numFmt=money;fill(row,8,soft)});
+  const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=fxdName(D,'xlsx');document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove()},2000)}
+let fxdBusy=false;
+async function fxdGo(b){if(fxdBusy)return;const t=b.textContent,err=$('#fxderr');fxdBusy=true;err.textContent='';b.disabled=true;b.textContent='Preparando…';
+  try{const D=fxdData();if(!D.fs.length)throw new Error('No hay facturas vigentes en esas fechas.');if(b.dataset.v==='pdf')await fxdPDF(D);else await fxdXLSX(D);toast('Detalle descargado')}catch(e){err.textContent=errMsg(e)}finally{fxdBusy=false;b.disabled=false;b.textContent=t}}
+
 /* ================= INVENTARIO ================= */
 const UNITS={u:'u',kg:'kg',g:'g',l:'L',ml:'ml'};
 const fq=(n,u)=>{n=+n||0;const s=Math.abs(n)>=100||Number.isInteger(n)?String(Math.round(n*100)/100):String(Math.round(n*1000)/1000);return s.replace('.',',')+' '+(UNITS[u]||u)};
@@ -3364,7 +3445,7 @@ function vFact(){const f=fxF(),all=ui.fxRows&&ui.fxRows.filter(x=>!(x.cust&&x.cu
   const em=all.filter(x=>fxSt(x)==='ok'),nAn=all.reduce((a,x)=>a+(x.invoice?.anuladas||[]).length,0),sin=all.filter(x=>['err','none','anul'].includes(fxSt(x))).length;
   const tF=em.reduce((a,x)=>a+(+x.invoice.total||+x.total),0),tC=all.reduce((a,x)=>a+x.total,0),t=fxDay();
   const quick=[['Hoy',t,t],['Ayer',fxAdd(t,-1),fxAdd(t,-1)],['7 días',fxAdd(t,-6),t],['30 días',fxAdd(t,-29),t]];
-  return`<div class="cj-head"><div><h2>Facturas</h2><span>${f.from===f.to?dLong(f.from):`${dLong(f.from)} → ${dLong(f.to)}`} · día de trabajo de 06:00 a 06:00</span></div><div class="nv-acts"><button class="btn pri" data-act="rpopen">Reporte contador</button><button class="btn sec" data-act="fxreload">${ui.fxBusy?'Cargando…':'Actualizar'}</button></div></div>
+  return`<div class="cj-head"><div><h2>Facturas</h2><span>${f.from===f.to?dLong(f.from):`${dLong(f.from)} → ${dLong(f.to)}`} · día de trabajo de 06:00 a 06:00</span></div><div class="nv-acts"><button class="btn sec" data-act="fxdopen">Descargar detalle</button><button class="btn pri" data-act="rpopen">Reporte contador</button><button class="btn sec" data-act="fxreload">${ui.fxBusy?'Cargando…':'Actualizar'}</button></div></div>
   <div class="fx-kpi"><div><span>Cobrado</span><b>${bs(tC)}</b><small>${all.length} cuenta${all.length===1?'':'s'}</small></div><div><span>Facturado</span><b>${bs(tF)}</b><small>${em.length} factura${em.length===1?'':'s'} vigente${em.length===1?'':'s'}</small></div><div><span>Anuladas</span><b>${nAn}</b><small>reemplazadas o anuladas</small></div><div class="${sin?'warn':''}"><span>Sin factura</span><b>${sin}</b><small>${sin?'revisar':'todo facturado'}</small></div></div>
   <div class="fx-bar"><div class="seg nv-f">${quick.map(([l,a,b])=>`<button class="chip ${f.from===a&&f.to===b?'on':''}" data-act="fxq" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
    <label class="fx-d">Desde<input type="date" id="fxfrom" value="${f.from}" max="${t}"></label><label class="fx-d">Hasta<input type="date" id="fxto" value="${f.to}" max="${t}"></label>
@@ -3603,6 +3684,8 @@ document.addEventListener('click',e=>{
   if(a==='pdt'&&ui.pay){ui.pay.dt=+b.dataset.v;renderPay();return}
   if(a==='fxreload'){fxLoad();return}
   if(a==='rpopen'){rpOpen();return}
+  if(a==='fxdopen'){if(!ui.fxRows){toast('Cargando…');return}fxdOpen();return}
+  if(a==='fxdgo'){fxdGo(b);return}
   if(a==='rpgo'){rpGo(b);return}
   if(a==='vtopen'){vtOpen();return}
   if(a==='vtgo'){vtGo(b);return}
