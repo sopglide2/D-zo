@@ -219,6 +219,7 @@ html,body,button,a,input,select,label,textarea{touch-action:manipulation}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
 .tot{display:flex;justify-content:space-between;font-family:Outfit;font-size:26px;font-weight:700;padding:14px 0}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts .btn.gift{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#f0b08f,#e08c66);color:#2a1c14;border:0;font-weight:700;box-shadow:0 10px 24px -14px #e08c66}.acts .btn.gift svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn{border:0;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:600}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .pri{background:var(--red);color:#fff;grid-column:1/-1;font-size:18px}
@@ -2111,6 +2112,17 @@ function sendOrder(t){
   st.forEach(x=>{const kk=[...S.kds].reverse().find(k=>k.table===t.id&&(k.st==='c')===(x==='cocina'));if(kk)localJob(x,'comanda',{ticket:kk.id,station:x,table:t.id,waiter:t.waiter,pax:t.pax,by:uname(),at:kk.t,items:kk.items})});
   nw.forEach(i=>{i.sent=true;stkLocal(i.mid,i.q)});ui.note=null;save();toast(`Mesa ${t.id}: comanda enviada a `+st.join(' y '));
 }
+/* Cortesía de admin: la comanda sale a barra/cocina y esos productos desaparecen del pedido.
+   No se cobra ni se registra; el inventario sí se descuenta (servidor: pos_gift_send). */
+function giftSend(t){
+  const nw=t.items.filter(i=>!i.sent);if(!nw.length)return;
+  const g=cmxPend(t),n=nw.reduce((a,i)=>a+i.q,0),nm=tName(t.id);
+  if(LIVE){const pin=ui.user.token;
+    remote(async()=>{const o=t.order||(await q(sb.from('pos_orders').select('id').eq('table_id',t.id).eq('status','open').limit(1)))[0]?.id;if(!o)throw new Error('Sincronizando la cuenta, intenta otra vez');return rpc('pos_gift_send',{p_pin:pin,p_order:o})})}
+  else{const st=[];['c','b'].forEach(x=>{const its=nw.filter(i=>M[i.mid].st===x);if(!its.length)return;const k={id:S.kseq++,table:t.id,st:x,t:Date.now(),done:false,items:its.map(i=>({n:M[i.mid].n,q:i.q,note:i.note}))};S.kds.push(k);localJob(x==='c'?'cocina':'barra','comanda',{ticket:k.id,station:x==='c'?'cocina':'barra',table:t.id,waiter:t.waiter,pax:t.pax,by:uname(),at:k.t,items:k.items})});
+    nw.forEach(i=>stkLocal(i.mid,i.q))}
+  t.items=t.items.filter(i=>i.sent);if(!t.items.length)Object.assign(t,{items:[],bill:false,opened:0,pax:2});
+  ui.note=null;if(!LIVE)save();render();cmxShow(t,g);toast(`${nm}: cortesía enviada · ${n} producto${n===1?'':'s'}`)}
 function slideIn(d){if(RM)return;$('#main').animate([{opacity:0,transform:`translateX(${d*50}px)`},{opacity:1,transform:'none'}],{duration:250,easing:EASE});if(d<0)stagger('.oc2',0,14,40)}
 function vPedido(){
   const t=ui.table&&T(ui.table);
@@ -2127,7 +2139,7 @@ function vPedido(){
   <div class="tkh"><b>Pedido</b><span>${cnt} producto${cnt===1?'':'s'}</span></div>
   ${t.items.length?`<ul class="lines">${lines2}</ul>`:'<div class="tkempty"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9.5 3.5h5v2h-5zM8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><p>Toca los productos para agregarlos al pedido.</p></div>'}
   <div class="tkf">${hasSeats(t)?`<div class="psum">${seatGroups(t).map(([k,v])=>`<span class="${k?'':'na'}"><b>${k?'P'+k:'Sin asignar'}</b>${bs(r2(v*(1+SVC)))}${planOf(t,String(k))?` · ${PM[planOf(t,String(k)).m]}`:''}</span>`).join('')}</div>`:''}<div class="tkrow"><span>Subtotal</span><b>${bs(tot)}</b></div>${SVC&&!salonTk(t)?`<div class="tkrow s"><span>Servicio 10% (al cobrar)</span><span>${bs(r2(tot*SVC))}</span></div>`:''}
-  <div class="acts">${salonTk(t)?(isCaja()?`<p class="mnote sltk"><b>Salón · ticket</b> Sin factura. Al cobrar sale el ticket para la barra.</p><button class="btn pri" data-act="pay" ${t.items.length?'':'disabled'}>Cobrar ${bs(tot)}</button>`:`<p class="mnote">Salón: lo cobra la caja y entrega el ticket para la barra.</p>`):`<button class="btn ${pend?'pri':'sec'}" data-act="send" ${pend?'':'disabled'}>Enviar comanda${pend?` (${pend})`:''}</button><button class="btn sec ${t.bill?'on':''}" data-act="bill" ${t.items.length?'':'disabled'}>${t.bill?'Cuenta pedida '+ICO.check:'Pedir cuenta'}</button>${isCaja()?`<button class="btn ${pend?'sec':'pri'}" data-act="pay" ${t.items.length?'':'disabled'}>Cobrar ${bs(r2(tot*1.1))}</button>`:`<p class="mnote">Solo la caja puede cobrar. Al pedir la cuenta se imprime la precuenta en barra.</p>`}`}</div></div></aside>
+  <div class="acts">${isAdmin()&&pend?`<button class="btn gift" data-act="gift"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v8h14v-8M12 8.5v12M12 8.5C10.5 5 7 4.5 7 6.8 7 8.5 12 8.5 12 8.5zM12 8.5c1.5-3.5 5-4 5-1.7 0 1.7-5 1.7-5 1.7z"/></svg>Cortesía (${pend})</button>`:''}${salonTk(t)?(isCaja()?`<p class="mnote sltk"><b>Salón · ticket</b> Sin factura. Al cobrar sale el ticket para la barra.</p><button class="btn pri" data-act="pay" ${t.items.length?'':'disabled'}>Cobrar ${bs(tot)}</button>`:`<p class="mnote">Salón: lo cobra la caja y entrega el ticket para la barra.</p>`):`<button class="btn ${pend?'pri':'sec'}" data-act="send" ${pend?'':'disabled'}>Enviar comanda${pend?` (${pend})`:''}</button><button class="btn sec ${t.bill?'on':''}" data-act="bill" ${t.items.length?'':'disabled'}>${t.bill?'Cuenta pedida '+ICO.check:'Pedir cuenta'}</button>${isCaja()?`<button class="btn ${pend?'sec':'pri'}" data-act="pay" ${t.items.length?'':'disabled'}>Cobrar ${bs(r2(tot*1.1))}</button>`:`<p class="mnote">Solo la caja puede cobrar. Al pedir la cuenta se imprime la precuenta en barra.</p>`}`}</div></div></aside>
   <button class="obar ${cnt?'':'empty'}" data-act="sheet" aria-expanded="${!!ui.sheet}" aria-label="Ver pedido de la mesa ${esc(t.id)}"><span class="oc">${cnt}</span><b>${bs(tot)}</b>${pend?`<span class="pn"><i></i>${pend} nuevo${pend===1?'':'s'}</span>`:''}<span class="arr" aria-hidden="true">${ICO.up}</span></button></div>`;
 }
 function mergeItems(ks){const m=new Map();ks.forEach(k=>k.items.forEach(i=>{const x=m.get(i.n);if(x)x.q+=i.q;else m.set(i.n,{n:i.n,q:i.q})}));return[...m.values()]}
@@ -3616,6 +3628,7 @@ document.addEventListener('click',e=>{
   if((a==='ntok'||a==='ntdel')&&ui.nt&&t){const c=ui.nt,l=t.items[c.ix];if(l&&l.mid===c.mid&&!l.sent){const v=a==='ntdel'?'':ntValue();DB.noteN(t,c.ix,a==='ntdel'?l.q:c.n,v);toast(v?`${M[c.mid].n}: ${v}`:'Nota quitada')}ui.nt=null;closeSmall();render();return}
   if(a==='note'&&t){openNote(t,+b.dataset.i);return}
   if(a==='note_old'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
+  if(a==='gift'&&t&&isAdmin()){giftSend(t);return}
   if(a==='send'&&t){const g=cmxPend(t);DB.send(t);render();cmxShow(t,g);return}
   if(a==='bill'&&t){if(!t.bill){openPlan(t);return}DB.bill(t);render();return}
   if(a==='planm'&&ui.plan){const k=b.dataset.k;if(ui.plan[k]&&ui.plan[k].m===b.dataset.v)delete ui.plan[k];else ui.plan[k]={m:b.dataset.v};planRefresh(k);return}
