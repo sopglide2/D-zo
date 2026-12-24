@@ -164,14 +164,19 @@ export function renderTicket(job, opts = {}) {
       d.feed(1);
       return d.xmlBody();
     }
+    // cortesía de admin: el servidor pone la nota "CORTESÍA" en cada producto → título grande y sin repetirla en la nota
+    const GIFT = /^\s*cortes[ií]a\s*(·\s*)?/i;
+    const gift = (p.items || []).length > 0 && p.items.every((i) => GIFT.test(i.note || ''));
+    const items = gift ? p.items.map((i) => ({ ...i, note: String(i.note || '').replace(GIFT, '') })) : p.items;
     d.logo();
     d.feed(1);
-    d.line('MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
+    d.line(p.table === 'SV' ? 'VENTA RÁPIDA' : 'MESA ' + (p.table || ''), { align: 'center', em: true, dw: true, dh: true });
+    if (gift) { d.feed(1); d.line('*** CORTESÍA ***', { align: 'center', em: true, dw: true, dh: true }); }
     d.feed(1);
     d.line(at, { align: 'center' });
     d.line(`Mesero: ${p.waiter || '-'}${p.pax ? ' - ' + p.pax + ' pers.' : ''}`, { align: 'center' });
     d.hr();
-    itemTable(d, p.items);
+    itemTable(d, items);
     d.hr();
     d.line(`Comanda #${p.ticket || ''} - ${p.by || ''}`, { align: 'center' });
     return d.xmlBody();
