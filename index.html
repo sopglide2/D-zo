@@ -2854,7 +2854,7 @@ const stkDB={
   async save(o){if(LIVE){await rpc('pos_inv_save_item',{p_pin:ui.user.token,p_id:o.id||null,p_name:o.n,p_unit:o.u,p_min:o.min,p_cost:o.cost,p_stock:o.id?null:(o.stock||0)});return reload()}
     const iv=inv();if(o.id){Object.assign(stkI(o.id),{n:o.n,u:o.u,min:o.min,cost:o.cost})}else{const id='i'+Date.now().toString(36);iv.items.push({id,n:o.n,u:o.u,stock:0,min:o.min,cost:o.cost});if(o.stock)stkDB._mv(id,'entrada',o.stock,'Stock inicial')}save()},
   _mv(id,type,d,note){const iv=inv(),i=stkI(id);i.stock=Math.round((i.stock+d)*1000)/1000;iv.moves.unshift({id:iv.mseq++,t:Date.now(),item:id,type,qty:d,after:i.stock,note:note||'',by:uname()})},
-  async move(id,type,qty,note){const d=type==='entrada'?Math.abs(qty):type==='merma'?-Math.abs(qty):qty;
+  async move(id,type,qty,note){const d=type==='entrada'?qty:type==='merma'?-Math.abs(qty):qty;
     if(LIVE){await rpc('pos_inv_move',{p_pin:ui.user.token,p_item:id,p_type:type,p_qty:qty,p_note:note});return reload()}stkDB._mv(id,type,d,note);save()},
   async recipe(mid,lines){if(LIVE){await rpc('pos_inv_set_recipe',{p_pin:ui.user.token,p_product:mid,p_lines:lines});return reload()}inv().rec[mid]=lines.filter(l=>l.qty>0&&stkI(l.item));save()},
   async simple(mid,stock,min){if(LIVE){await rpc('pos_inv_simple',{p_pin:ui.user.token,p_product:mid,p_stock:stock,p_min:min});return reload()}
@@ -3084,6 +3084,13 @@ const MVT={venta:['Venta','#8b7e71'],devolucion:['Devolución','#2f9e5b'],entrad
 // lo escrito en Almacén queda guardado en el equipo hasta tocar Cierre (no se pierde al cambiar de menú, recargar o cerrar la app)
 const almS=()=>{if(!ui.alm){let d={};try{d=JSON.parse(localStorage.getItem('pos_alm')||'{}')||{}}catch(e){}
   ui.alm={add:d.add||{},cnt:d.cnt||{},gift:d.gift||{},sold:null,t0:0,busy:false,sure:false}}return ui.alm};
+// Stock nuevo se suma al stock apenas se escribe (al salir del campo): se puede vender desde ese momento y se ve en todos los equipos.
+// El campo muestra lo que entró hoy; si se corrige, solo se suma o resta la diferencia (nunca dos veces).
+async function almAdd(el){const A=almS(),k=el.dataset.k,i=stkI(k);if(!i||A.add[k]==null)return;const want=num(A.add[k])||0,had=+ivDay(i).e||0,d=Math.round((want-had)*1000)/1000;
+  if(!d||want<0){delete A.add[k];almSave();softRender();return}
+  try{await stkDB.move(k,'entrada',d,d>0?'Stock nuevo':'Corrección de stock nuevo');delete A.add[k];almSave();toast((d>0?'+':'')+ivQ(d)+' · '+i.n)}
+  catch(e){toast('No se pudo guardar: '+(e.message||e))}softRender()}
+document.addEventListener('change',e=>{const el=e.target;if(el&&el.classList&&el.classList.contains('alm-in')&&el.classList.contains('add'))almAdd(el)});
 const almSave=()=>{const A=ui.alm;if(A)try{localStorage.setItem('pos_alm',JSON.stringify({add:A.add,cnt:A.cnt,gift:A.gift}))}catch(e){}};
 const almStart=()=>{const t=inv().items.map(i=>i.iniAt||0);return t.length?Math.max(...t):Date.now()-864e5};
 async function almLoad(){const A=almS(),t0=almStart();if(A.busy||(A.sold&&A.t0===t0))return;A.busy=true;
@@ -3095,7 +3102,7 @@ const almCls=()=>inv().items.slice().sort((a,b)=>{const ca=ivCat(a),cb=ivCat(b);
 const almRes=(exp,c)=>c==null?null:Math.round((c-exp)*1000)/1000; // 0 cuadra · <0 falta · >0 sobra
 const almTxt=d=>d==null?'Sin contar':!d?'Cuadra':d<0?'Falta '+ivQ(-d):'Sobra '+ivQ(d);
 function almRows(){const A=almS(),sold=A.sold||{};
-  const cls=almCls().map(i=>{const d=ivDay(i),ini=ivIni0(i),add=num(A.add[i.id])||0,ent=(+d.e||0)+(add>0?add:0),v=+d.v||0,g=Math.max(num(A.gift[i.id])||0,0),exp=Math.round((ini+ent-v-g)*1000)/1000,cv=A.cnt[i.id],c=cv!=null&&cv!==''?num(cv):null;
+  const cls=almCls().map(i=>{const d=ivDay(i),ini=ivIni0(i),ent=+d.e||0,v=+d.v||0,g=Math.max(num(A.gift[i.id])||0,0),exp=Math.round((ini+ent-v-g)*1000)/1000,cv=A.cnt[i.id],c=cv!=null&&cv!==''?num(cv):null;
     return{id:i.id,n:i.n,c:ivCat(i),ini,ent,v,g,exp,cnt:c,df:almRes(exp,c)}});
   const srv=almSrv().map(m=>{const v=sold[m.n]||0,g=Math.max(num(A.gift['s_'+m.id])||0,0),cv=A.cnt['s_'+m.id],c=cv!=null&&cv!==''?num(cv):null;return{id:m.id,n:m.n,c:m.c,st:m.st,v,g,cnt:c,df:almRes(v+g,c)}});
   return{cls,srv}}
@@ -3105,7 +3112,7 @@ function vAlm(){const A=almS();if(!A.sold&&!A.busy)almLoad();const R=almRows(),c
   const H1=['Producto','Inicio','Stock nuevo','Cortesías','Conteo final'],H2=['Producto','Sistema','Cortesías','Tickets'];
   return`<div class="cj-head alm-head"><div><h2>Almacén</h2><span>${dt(almStart())}</span></div><button class="alm-go ${A.sure?'sure':''}" data-act="almclose">${A.sure?'¿Cerrar? Toca otra vez':'Cierre'}</button></div>
   <div class="alm-w"><table class="alm tabular"><thead><tr>${H1.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
-  ${sec(R.cls,H1,r=>`<tr><td>${esc(r.n)}</td><td class="n">${ivQ(r.ini)}${r.ent-(num(A.add[r.id])||0)>0?`<small>+${ivQ(r.ent-(num(A.add[r.id])||0))}</small>`:''}</td><td>${inp(r.id,A.add[r.id],'+','add')}</td><td>${inp(r.id,A.gift[r.id],'0','gift')}</td><td>${inp(r.id,A.cnt[r.id],'—','cnt')}</td></tr>`)}
+  ${sec(R.cls,H1,r=>`<tr><td>${esc(r.n)}</td><td class="n">${ivQ(r.ini)}</td><td>${inp(r.id,A.add[r.id]!=null?A.add[r.id]:(r.ent?ivQ(r.ent):''),'+','add')}</td><td>${inp(r.id,A.gift[r.id],'0','gift')}</td><td>${inp(r.id,A.cnt[r.id],'—','cnt')}</td></tr>`)}
   </tbody></table></div>
   ${R.srv.length?`<div class="alm-w"><table class="alm tabular"><thead><tr>${H2.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
   ${sec(R.srv,H2,r=>`<tr><td>${esc(r.n)}</td><td class="n">${A.sold?ivQ(r.v):'…'}</td><td>${inp('s_'+r.id,A.gift['s_'+r.id],'0','gift')}</td><td>${inp('s_'+r.id,A.cnt['s_'+r.id],'—','cnt')}</td></tr>`)}
@@ -3115,7 +3122,6 @@ function vAlm(){const A=almS();if(!A.sold&&!A.busy)almLoad();const R=almRows(),c
 async function almClose(b){const A=almS();if(!A.sure){A.sure=true;b.classList.add('sure');b.textContent='¿Cerrar? Toca otra vez';clearTimeout(A.st);A.st=setTimeout(()=>{A.sure=false;if(ui.view==='almacen')render()},4000);return}
   clearTimeout(A.st);A.sure=false;b.disabled=true;b.textContent='Cerrando…';const err=$('#almerr');
   try{if(!A.sold)await almLoad();const R=almRows(),at=Date.now(),by=uname();
-    for(const r of R.cls){const q=num(A.add[r.id]);if(q>0)await stkDB.move(r.id,'entrada',q,'Stock nuevo')}
     const lines=R.cls.filter(r=>r.cnt!=null&&r.cnt>=0).map(r=>({item:r.id,counted:r.cnt}));
     if(LIVE){await rpc('pos_inv_close_day',{p_pin:ui.user.token,p_lines:lines,p_note:'Cierre del día'});await loadAll(true)}
     else{if(lines.length)await stkDB.count(lines,'Cierre del día');inv().items.forEach(i=>{i.ini=i.stock;i.iniAt=Date.now()});save()}
