@@ -1402,6 +1402,7 @@ html.pyx-lock #ov{background:#211b17}
 @media(max-width:760px){.pf{padding:16px}.pf-body{grid-template-columns:1fr;gap:18px}.pf-l{max-width:220px;width:100%;margin:0 auto}
   .ivl li{grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px}.ivl-p{display:none}.ivl-ph{width:44px;height:44px}.ivl-e span{display:none}.ivl-e{padding:0 13px}
   .pf-act{position:sticky;bottom:0;background:var(--card);margin:18px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 24px 24px}.pf-act .btn{flex:1}}
+.plogo{width:100%;height:100%;display:grid;place-items:center;color:rgba(42,38,34,.55);container-type:inline-size}.plogo .dzlogo{height:auto;width:62%;font-size:0}
 </style>
 </head>
 <body>
@@ -1903,7 +1904,7 @@ ps3:()=>PL+`<path d="M44 58l5-20h22l5 20z" fill="#f2c76b"/><path d="M49 38h22l1.
 };
 const CATBG={'Vinos':'#f1dde2','Whisky':'#efe0cc','Singani':'#eef0e6','Ron':'#ecdccb','Jugos':'#f6ecc8','Piqueos':'#f3e3c9','Refrescos':'#dcebdc','Cócteles':'#e6def5','Entradas':'#f3e3c9','Platos':'#efd9c4','Cervezas':'#efe4c3','Tragos':'#e7def8','Sin alcohol':'#dcebdc','Postres':'#f6e3d6'};
 const catBg=c=>CATBG[c]||'#ece7df';
-const foodSVG=m=>imgOf(m)?`<img class="pimg" src="${imgOf(m)}" alt="" loading="lazy">`:`<svg viewBox="0 0 120 80" aria-hidden="true">${(FOOD[m.id]||(m.c==='Refrescos'?()=>bottle('#8a8a8a','#fff','#c9c9c9'):()=>PL))()}</svg>`;
+const foodSVG=m=>imgOf(m)?`<img class="pimg" src="${imgOf(m)}" alt="" loading="lazy">`:'<span class="plogo" aria-hidden="true"><i class="dzlogo"></i></span>'; // sin foto: logo de Dōzo
 /* --- mesas 3D: madera + metal negro --- */
 const SHAPE={'Salón':'round','Barra':'high','Terraza':'square'};
 const M1='#141414',M2='#2c2c2c';
