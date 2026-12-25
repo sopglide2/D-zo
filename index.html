@@ -1422,8 +1422,12 @@ html.pyx-lock #ov{background:#211b17}
 .alm-in{width:92px;max-width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);text-align:center;font:700 18px Inter,sans-serif;color:var(--ink);box-sizing:border-box}
 .alm-in:focus{outline:none;border-color:var(--ink)}
 .alm-bar{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
-.alm-go{min-height:56px;padding:0 36px;font-size:18px}.alm-go.sure{background:var(--ink)}
-@media(max-width:760px){.alm{font-size:14.5px}.alm-in{width:58px}.alm th{font-size:11px;padding:10px 6px}.alm td{padding:6px}.alm th:first-child,.alm td:first-child{padding-left:12px}}
+.alm-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.alm-go{min-height:56px;min-width:150px;padding:0 34px;border:0;border-radius:20px;background:var(--bg);color:#6B2BFF;font:700 18px Outfit,Inter,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:7px 7px 16px rgba(80,68,56,.22),-7px -7px 16px rgba(255,255,255,.85);transition:box-shadow .18s,transform .18s,color .18s}
+.alm-go:active,.alm-go.sure{box-shadow:inset 6px 6px 12px rgba(80,68,56,.22),inset -6px -6px 12px rgba(255,255,255,.85);transform:scale(.98)}
+.alm-go.sure{color:var(--ink)}.alm-go:disabled{opacity:.6}
+[data-theme=dark] .alm-go{color:#a98bff;box-shadow:7px 7px 16px rgba(0,0,0,.5),-6px -6px 14px rgba(255,255,255,.06)}[data-theme=dark] .alm-go:active,[data-theme=dark] .alm-go.sure{box-shadow:inset 6px 6px 12px rgba(0,0,0,.5),inset -5px -5px 10px rgba(255,255,255,.06)}
+@media(max-width:760px){.alm{font-size:14.5px}.alm-in{width:48px;font-size:16px;min-height:44px}.alm th{font-size:9px;letter-spacing:0;padding:8px 3px}.alm td{padding:5px 3px}.alm-go{min-width:120px;padding:0 22px}.alm th:first-child,.alm td:first-child{padding-left:12px}}
 </style>
 </head>
 <body>
@@ -3077,7 +3081,10 @@ async function rpExport(b){if(rpBusyX)return;const f=rpF(),D=f.D;if(!D)return;co
 
 const MVT={venta:['Venta','#8b7e71'],devolucion:['Devolución','#2f9e5b'],entrada:['Entrada','#2f9e5b'],merma:['Merma','#c0392b'],ajuste:['Ajuste','#e0a826'],conteo:['Conteo','#6b2bff']};
 /* ================= ALMACÉN: cerrados (Inicio · Stock nuevo · Conteo final) + servidos (Sistema vs Tickets). Cierre = guarda, PDF y el conteo pasa a ser el inicio de mañana ================= */
-const almS=()=>ui.alm=ui.alm||{add:{},cnt:{},gift:{},sold:null,t0:0,busy:false,sure:false};
+// lo escrito en Almacén queda guardado en el equipo hasta tocar Cierre (no se pierde al cambiar de menú, recargar o cerrar la app)
+const almS=()=>{if(!ui.alm){let d={};try{d=JSON.parse(localStorage.getItem('pos_alm')||'{}')||{}}catch(e){}
+  ui.alm={add:d.add||{},cnt:d.cnt||{},gift:d.gift||{},sold:null,t0:0,busy:false,sure:false}}return ui.alm};
+const almSave=()=>{const A=ui.alm;if(A)try{localStorage.setItem('pos_alm',JSON.stringify({add:A.add,cnt:A.cnt,gift:A.gift}))}catch(e){}};
 const almStart=()=>{const t=inv().items.map(i=>i.iniAt||0);return t.length?Math.max(...t):Date.now()-864e5};
 async function almLoad(){const A=almS(),t0=almStart();if(A.busy||(A.sold&&A.t0===t0))return;A.busy=true;
   try{let sl;if(LIVE)sl=await rpPaged(()=>sb.from('pos_sales').select('lines,created_at').gte('created_at',new Date(t0).toISOString()).order('id'));
@@ -3096,7 +3103,7 @@ function vAlm(){const A=almS();if(!A.sold&&!A.busy)almLoad();const R=almRows(),c
   const sec=(rows,head,cells)=>cats(rows).map(c=>`<tr class="alm-c"><td colspan="${head.length}">${esc(c)}</td></tr>`+rows.filter(r=>r.c===c).map(cells).join('')).join('');
   const inp=(k,v,ph,cls)=>`<input class="alm-in ${cls||''}" data-k="${esc(k)}" inputmode="decimal" autocomplete="off" value="${esc(v??'')}" placeholder="${ph}">`;
   const H1=['Producto','Inicio','Stock nuevo','Cortesías','Conteo final'],H2=['Producto','Sistema','Cortesías','Tickets'];
-  return`<div class="cj-head"><div><h2>Almacén</h2><span>${dt(almStart())}</span></div></div>
+  return`<div class="cj-head alm-head"><div><h2>Almacén</h2><span>${dt(almStart())}</span></div><button class="alm-go ${A.sure?'sure':''}" data-act="almclose">${A.sure?'¿Cerrar? Toca otra vez':'Cierre'}</button></div>
   <div class="alm-w"><table class="alm tabular"><thead><tr>${H1.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
   ${sec(R.cls,H1,r=>`<tr><td>${esc(r.n)}</td><td class="n">${ivQ(r.ini)}${r.ent-(num(A.add[r.id])||0)>0?`<small>+${ivQ(r.ent-(num(A.add[r.id])||0))}</small>`:''}</td><td>${inp(r.id,A.add[r.id],'+','add')}</td><td>${inp(r.id,A.gift[r.id],'0','gift')}</td><td>${inp(r.id,A.cnt[r.id],'—','cnt')}</td></tr>`)}
   </tbody></table></div>
@@ -3104,7 +3111,7 @@ function vAlm(){const A=almS();if(!A.sold&&!A.busy)almLoad();const R=almRows(),c
   ${sec(R.srv,H2,r=>`<tr><td>${esc(r.n)}</td><td class="n">${A.sold?ivQ(r.v):'…'}</td><td>${inp('s_'+r.id,A.gift['s_'+r.id],'0','gift')}</td><td>${inp('s_'+r.id,A.cnt['s_'+r.id],'—','cnt')}</td></tr>`)}
   </tbody></table></div>`:''}
   <p class="err" id="almerr"></p>
-  <div class="alm-bar"><button class="btn pri alm-go ${A.sure?'sure':''}" data-act="almclose">${A.sure?'¿Cerrar? Toca otra vez':'Cierre'}</button></div>`}
+`}
 async function almClose(b){const A=almS();if(!A.sure){A.sure=true;b.classList.add('sure');b.textContent='¿Cerrar? Toca otra vez';clearTimeout(A.st);A.st=setTimeout(()=>{A.sure=false;if(ui.view==='almacen')render()},4000);return}
   clearTimeout(A.st);A.sure=false;b.disabled=true;b.textContent='Cerrando…';const err=$('#almerr');
   try{if(!A.sold)await almLoad();const R=almRows(),at=Date.now(),by=uname();
@@ -3113,7 +3120,7 @@ async function almClose(b){const A=almS();if(!A.sure){A.sure=true;b.classList.ad
     if(LIVE){await rpc('pos_inv_close_day',{p_pin:ui.user.token,p_lines:lines,p_note:'Cierre del día'});await loadAll(true)}
     else{if(lines.length)await stkDB.count(lines,'Cierre del día');inv().items.forEach(i=>{i.ini=i.stock;i.iniAt=Date.now()});save()}
     await almPDF({at,by,t0:A.t0||almStart(),...R});
-    ui.alm=null;render();toast('Cierre listo: lo contado es el inicio de mañana')}
+    ui.alm=null;try{localStorage.removeItem('pos_alm')}catch(e){}render();toast('Cierre listo: lo contado es el inicio de mañana')}
   catch(e){b.disabled=false;b.textContent='Cierre';onErr(e,err)}}
 async function almPDF(D){await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJS('vendor/jspdf.plugin.autotable.min.js');
   const C={ink:[42,34,29],tau:[139,126,113],grn:[47,158,91],gry:[163,154,144],vio:[107,43,255]};
@@ -4118,7 +4125,7 @@ document.addEventListener('input',e=>{
       const dd=$(`[data-df="${CSS.escape(iid)}"]`),cn=(ui.ivCnt||{})[iid];if(i&&dd){const cv=cn!=null&&cn!==''?num(cn):null,df=cv!=null?Math.round((cv-ivTotOf(i))*1000)/1000:null;dd.textContent=df==null?'':df?(df>0?'+':'−')+fq(Math.abs(df),i.u):'cuadra';dd.className='nv-df '+(df==null||!df?'':df<0?'neg':'pos')}}
     const m=$('#ivaddn');if(m)m.textContent=ivAddMsg()}
   else if(e.target.classList&&e.target.classList.contains('pfi')&&ui.pf){ui.pf[e.target.dataset.k]=e.target.value;const er=$('#pferr');if(er)er.textContent=''}
-  else if(e.target.classList&&e.target.classList.contains('alm-in')){const A=almS(),k=e.target.dataset.k,v=e.target.value.replace(/[^\d.,]/g,'');(e.target.classList.contains('add')?A.add:e.target.classList.contains('gift')?A.gift:A.cnt)[k]=v;if(e.target.value!==v)e.target.value=v}
+  else if(e.target.classList&&e.target.classList.contains('alm-in')){const A=almS(),k=e.target.dataset.k,v=e.target.value.replace(/[^\d.,]/g,'');(e.target.classList.contains('add')?A.add:e.target.classList.contains('gift')?A.gift:A.cnt)[k]=v;almSave();if(e.target.value!==v)e.target.value=v}
   else if(id==='ivq'){ui.ivQ=e.target.value;const p=e.target.selectionStart;render();const x=$('#ivq');if(x){x.focus();x.setSelectionRange(p,p)}}
   else if(e.target.classList&&e.target.classList.contains('ivcq')){const x=e.target,em=$(`.nv-cd[data-id="${x.dataset.id}"]`),d=x.value===''?null:Math.round((+x.value-(+x.dataset.e))*1000)/1000,i=stkI(x.dataset.id);if(em){em.textContent=d==null?'':d===0?'✓':(d>0?'+':'−')+fq(Math.abs(d),i.u);em.className='nv-cd '+(d==null?'':d<0?'neg':d>0?'pos':'cok')}}
 
