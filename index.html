@@ -1379,7 +1379,7 @@ html.pyx-lock #ov{background:#211b17}
 .pf-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}.pf-top h2{font-size:26px;margin:0}.pf-top span{color:var(--mut);font-size:14px}
 .pf-back{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
 .pf-body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
-.pf-r{display:grid;gap:16px;min-width:0}
+.pf-r{display:grid;gap:16px;min-width:0}.pf-body.nofoto{grid-template-columns:minmax(0,1fr);max-width:760px}
 .pf-r .fl input{width:100%;box-sizing:border-box}
 .pf-r .seg button{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}.pf-r .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pf-cats{display:flex;flex-wrap:wrap;gap:8px}.pf-cats .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1513,7 +1513,7 @@ function setMenu(list){PRODS=list;MENU=list.filter(p=>p.on!==false);
   M=Object.fromEntries(PRODS.map(m=>[m.id,m]));
   CATS=[...new Set(MENU.map(m=>m.c))];if(!CATS.includes(ui.cat))ui.cat=CATS[0]||'';
 }
-function applyMenu(prods){setMenu(prods.map(p=>({id:p.id,n:p.name,c:p.category,p:+p.price,st:p.station==='cocina'?'c':'b',on:p.active,iv:p.img_v||null})));imgSync()}
+function applyMenu(prods){setMenu(prods.map(p=>({id:p.id,n:p.name,c:p.category,p:+p.price,st:p.station==='cocina'?'c':'b',on:p.active,iv:p.img_v||null})));FOTO=!prods.length||('img_v' in prods[0]);imgSync()}
 const prodDB={async save(o){if(LIVE){const id=await rpc('pos_product_save',{p_pin:ui.user.token,p_id:o.id||null,p_name:o.n,p_price:o.p,p_category:o.c,p_station:o.st==='c'?'cocina':'barra',p_active:o.on});await reload();return o.id||id}
   const L=(S.prods||PRODS).map(x=>({...x}));if(o.id){Object.assign(L.find(x=>x.id===o.id),o)}else L.push({...o,id:'x'+Date.now().toString(36)});
   S.prods=L;setMenu(L);const si=o.id&&stkI('p_'+o.id);if(si)si.n=o.n;save();return o.id||L[L.length-1].id}};
@@ -3056,6 +3056,7 @@ async function rpExport(b){if(rpBusyX)return;const f=rpF(),D=f.D;if(!D)return;co
 const MVT={venta:['Venta','#8b7e71'],devolucion:['Devolución','#2f9e5b'],entrada:['Entrada','#2f9e5b'],merma:['Merma','#c0392b'],ajuste:['Ajuste','#e0a826'],conteo:['Conteo','#6b2bff']};
 /* ================= INVENTARIO SIMPLE: lista de productos + formulario en la misma pantalla (sin ventanas) ================= */
 // fotos: pos_products.img_v dice qué versión hay; la foto se baja una vez de pos_product_img y queda guardada en el equipo
+var FOTO=true; // la foto se muestra solo si la base ya tiene la columna img_v (migración 046)
 let IMG={};try{IMG=JSON.parse(localStorage.getItem('pos_img')||'{}')}catch(e){IMG={}}
 const imgOf=m=>m&&(m.img||(IMG[m.id]&&m.iv&&IMG[m.id].v===m.iv?IMG[m.id].d:null));
 let imgBusy=false;
@@ -3098,7 +3099,7 @@ function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p
     :`<div class="pf-pic" style="background:${catBg(f.c||'')}">${cur?`<img src="${cur}" alt="">`:`<span class="pf-empty">${ICO_CAM}<b>Sin foto</b><small>Opcional</small></span>`}</div>
       <div class="pf-pa"><label class="btn sec pf-up">${ICO_CAM}<span>${cur?'Cambiar foto':'Elegir foto'}</span><input id="pffile" type="file" accept="image/*" hidden></label>${cur?'<button class="btn sec" data-act="pfimgdel">Quitar</button>':''}</div>`;
   return`<div class="pf"><div class="pf-top"><button class="pf-back" data-act="pfx" aria-label="Volver">${ICO.x}</button><div><h2>${m?'Editar producto':'Añadir producto'}</h2><span>${m?esc(m.n):'Nuevo en la carta'}</span></div></div>
-  <div class="pf-body"><div class="pf-l">${ph}</div>
+  <div class="pf-body${FOTO?'':' nofoto'}">${FOTO?`<div class="pf-l">${ph}</div>`:''}
   <div class="pf-r">
     <label class="fl">Nombre<input id="pfn" class="pfi" data-k="n" value="${esc(f.n)}" maxlength="60" placeholder="Ej. Pisco Sour" autocomplete="off"></label>
     <div class="fl">Categoría<div class="pf-cats">${cats.map(c=>`<button class="chip ${!f.cNew&&f.c===c?'on':''}" data-act="pfcat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip ${f.cNew?'on':''}" data-act="pfcat" data-v="">+ Nueva</button></div>
@@ -3137,7 +3138,7 @@ async function pfSave(b){const f=ui.pf,err=$('#pferr'),n=f.n.trim(),c=(f.c||'').
     const it=stkI('p_'+id);
     if(nw||!it){await stkDB.simple(id,sk>0?sk:0,5)}
     else if(sk!=null&&Math.abs(sk-it.stock)>1e-9){await stkDB.move(it.id,'ajuste',Math.round((sk-it.stock)*1000)/1000,'Ajuste en Inventario')}
-    if(f.img!==undefined)await prodImg.save(id,f.img);
+    if(FOTO&&f.img!==undefined)await prodImg.save(id,f.img);
     ui.pf=null;CROP=null;render();const y=ui.pfY||0;requestAnimationFrame(()=>window.scrollTo(0,y));toast(nw?'Producto añadido':'Cambios guardados');if(LIVE)imgSync()}
   catch(e){b.disabled=false;onErr(e,err)}}
 
