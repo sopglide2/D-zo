@@ -775,7 +775,7 @@ button.kd:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .nv-add{width:100%;min-width:56px;max-width:84px;box-sizing:border-box;margin-left:auto;display:block;text-align:right;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px;font-weight:700}
 .nv-add:focus{border-color:#6b2bff;outline:none}.nv-ini{background:transparent;border-style:dashed}.nv-ini.chg{border-style:solid;border-color:#e0a826;background:color-mix(in srgb,#e0a826 10%,transparent)}
 .fx-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px}.fx-kpi>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}.fx-kpi span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.fx-kpi b{font-size:20px}.fx-kpi small{color:var(--mut);font-size:12px}.fx-kpi .warn{border-color:#e0a826;background:color-mix(in srgb,#e0a826 10%,transparent)}
-.fx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}.fx-bar .nv-f{margin:0}.fx-d{display:grid;font-size:12px;color:var(--mut);gap:2px}.fx-d input,#fxq{padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}#fxq{flex:1;min-width:200px}
+.fx-top{flex:1;justify-content:flex-end;min-width:280px}.fx-top #fxq{flex:1;max-width:420px;min-height:46px}.fx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}.fx-bar .nv-f{margin:0}.fx-d{display:grid;font-size:12px;color:var(--mut);gap:2px}.fx-d input,#fxq{padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}#fxq{flex:1;min-width:200px}
 .fx-tbl td{padding-top:9px;padding-bottom:9px}.fx-tbl th:nth-child(-n+5){text-align:left}.fx-an{display:block;color:var(--mut);font-size:11.5px}.fx-an.bad{color:#c0392b}.fx-dt{white-space:nowrap;color:var(--mut)}.fx-act{text-align:right;white-space:nowrap}.fx-act .lnk{margin-left:8px}.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
 @media(max-width:760px){.fx-kpi{grid-template-columns:1fr 1fr}.fx-kpi b{font-size:18px}
  .fx-tbl thead{display:none}.fx-tbl,.fx-tbl tbody{display:block}.fx-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"f t" "d d" "m m" "c c" "p p" "a a";gap:3px 10px;padding:14px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff)}
@@ -3575,23 +3575,17 @@ const fxDay=(d=new Date())=>{const x=new Date(d.getTime()-6*3600e3);return x.get
 const fxAdd=(ymd,n)=>{const d=new Date(ymd+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fxStart=ymd=>new Date(ymd+'T06:00:00').getTime();
 function fxF(){if(!ui.fx){const t=fxDay();ui.fx={from:fxAdd(t,-6),to:t,st:'all',q:''}}return ui.fx}
-async function fxLoad(){const f=fxF(),a=fxStart(f.from),b=fxStart(fxAdd(f.to,1));ui.fxBusy=true;
-  try{if(LIVE){const r=await q(sb.from('pos_sales').select('*').gte('created_at',new Date(a).toISOString()).lt('created_at',new Date(b).toISOString()).order('id',{ascending:false}).limit(1000));ui.fxRows=r.map(mapSale)}
-    else ui.fxRows=(S.sales||[]).filter(x=>x.t>=a&&x.t<b).slice().sort((x,y)=>y.id-x.id)}catch(e){toast(errMsg(e))}
+/* Facturas: todas, la más nueva arriba (sin fechas) */
+async function fxLoad(){ui.fxBusy=true;if(ui.view==='facturas'&&ui.fxRows)render();
+  try{if(LIVE){const r=await rpPaged(()=>sb.from('pos_sales').select('*').order('id',{ascending:false}));ui.fxRows=r.map(mapSale)}
+    else ui.fxRows=(S.sales||[]).slice().sort((x,y)=>y.id-x.id)}catch(e){toast(errMsg(e))}
   ui.fxBusy=false;if(ui.view==='facturas')render()}
 const fxSt=x=>{const v=x.invoice||{};return v.cuf?'ok':v.estado==='ANULADA'?'anul':v.estado==='ERROR'?'err':v.estado==='ANULANDO'||v.estado==='ENVIANDO'?'wait':'none'};
 function vFact(){const f=fxF(),all=ui.fxRows&&ui.fxRows.filter(x=>!(x.cust&&x.cust.salon)),qq=(f.q||'').trim().toLowerCase();
   if(!all)return`<div class="cj-head"><div><h2>Facturas</h2><span>Cargando…</span></div></div>`;
-  const rows=all.filter(x=>(f.st==='all'||fxSt(x)===f.st||(f.st==='anul'&&(x.invoice?.anuladas||[]).length))&&(!qq||[x.table,x.invoice?.numero,x.cust?.name,x.cust?.nit,x.waiter,...(x.invoice?.anuladas||[]).map(a=>a.numero)].some(v=>String(v??'').toLowerCase().includes(qq))));
-  const em=all.filter(x=>fxSt(x)==='ok'),nAn=all.reduce((a,x)=>a+(x.invoice?.anuladas||[]).length,0),sin=all.filter(x=>['err','none','anul'].includes(fxSt(x))).length;
-  const tF=em.reduce((a,x)=>a+(+x.invoice.total||+x.total),0),tC=all.reduce((a,x)=>a+x.total,0),t=fxDay();
-  const quick=[['Hoy',t,t],['Ayer',fxAdd(t,-1),fxAdd(t,-1)],['7 días',fxAdd(t,-6),t],['30 días',fxAdd(t,-29),t]];
-  return`<div class="cj-head"><div><h2>Facturas</h2><span>${f.from===f.to?dLong(f.from):`${dLong(f.from)} → ${dLong(f.to)}`} · día de trabajo de 06:00 a 06:00</span></div><div class="nv-acts"><button class="btn sec" data-act="fxreload">${ui.fxBusy?'Cargando…':'Actualizar'}</button></div></div>
-  <div class="fx-kpi"><div><span>Cobrado</span><b>${bs(tC)}</b><small>${all.length} cuenta${all.length===1?'':'s'}</small></div><div><span>Facturado</span><b>${bs(tF)}</b><small>${em.length} factura${em.length===1?'':'s'} vigente${em.length===1?'':'s'}</small></div><div><span>Anuladas</span><b>${nAn}</b><small>reemplazadas o anuladas</small></div><div class="${sin?'warn':''}"><span>Sin factura</span><b>${sin}</b><small>${sin?'revisar':'todo facturado'}</small></div></div>
-  <div class="fx-bar"><div class="seg nv-f">${quick.map(([l,a,b])=>`<button class="chip ${f.from===a&&f.to===b?'on':''}" data-act="fxq" data-a="${a}" data-b="${b}">${l}</button>`).join('')}</div>
-   <label class="fx-d">Desde<input type="date" id="fxfrom" value="${f.from}" max="${t}"></label><label class="fx-d">Hasta<input type="date" id="fxto" value="${f.to}" max="${t}"></label>
-   <input id="fxq" type="search" placeholder="Buscar N°, mesa, cliente, NIT…" value="${esc(f.q||'')}" autocomplete="off"></div>
-  <div class="seg nv-f">${[['all','Todas'],['ok','Emitidas'],['anul','Anuladas'],['err','Con error'],['none','Sin factura']].map(([k,l])=>`<button class="chip ${f.st===k?'on':''}" data-act="fxst" data-v="${k}">${l}</button>`).join('')}</div>
+  const rows=all.filter(x=>(!qq||[x.table,x.invoice?.numero,x.cust?.name,x.cust?.nit,x.waiter,...(x.invoice?.anuladas||[]).map(a=>a.numero)].some(v=>String(v??'').toLowerCase().includes(qq))));
+  const nv=all.filter(x=>fxSt(x)==='ok').length;
+  return`<div class="cj-head"><div><h2>Facturas</h2><span>${nv} factura${nv===1?'':'s'} · la más nueva arriba</span></div><div class="nv-acts fx-top"><input id="fxq" type="search" placeholder="Buscar N°, mesa, cliente, NIT…" value="${esc(f.q||'')}" autocomplete="off"><button class="btn sec" data-act="fxreload">${ui.fxBusy?'Cargando…':'Actualizar'}</button></div></div>
   ${rows.length?`<div class="nv-tw"><table class="nv-tbl fx-tbl"><thead><tr><th>Factura</th><th>Fecha</th><th>Mesa</th><th>Cliente</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody>${rows.map(x=>{const v=x.invoice||{},st=fxSt(x),an=(v.anuladas||[]);
     const lbl=st==='ok'?`<b>N° ${esc(v.numero)}</b>`:st==='anul'?'<em class="itag bad">Anulada · sin factura</em>':st==='err'?`<em class="itag bad" title="${esc(v.error||'')}">Error</em>`:st==='wait'?'<em class="itag">En proceso…</em>':'<em class="itag">Sin factura</em>';
     const act=st==='ok'?`<button class="btn sec sm" data-act="invfix" data-id="${x.id}">Corregir / anular</button><button class="btn pri sm" data-act="fxview" data-id="${x.id}">Ver</button>`:(st==='err'||st==='anul'||st==='none')?`<button class="btn sec sm" data-act="invretry" data-id="${x.id}">Emitir factura</button>`:'';
@@ -3825,8 +3819,6 @@ document.addEventListener('click',e=>{
     stkDB.count(lines,$('#ivcn').value.trim()).then(r=>{closeSmall();ui.ivTab='cnt';render();setTimeout(()=>openIvRep(r),280)}).catch(e=>{b.disabled=false;onErr(e,$('#iverr'))});return}
   if(a==='pdt'&&ui.pay){ui.pay.dt=+b.dataset.v;renderPay();return}
   if(a==='fxreload'){fxLoad();return}
-  if(a==='fxq'){const f=fxF();f.from=b.dataset.a;f.to=b.dataset.b;ui.fxRows=null;render();fxLoad();return}
-  if(a==='fxst'){fxF().st=b.dataset.v;render();return}
   if(a==='gtr'){const v=b.dataset.v;if(v==='turno'){ui.gt={r:'turno'};render()}else gtLoad(v);return}
   if(a==='fxview'){const x=fxSale(+b.dataset.id);if(x){ui.small='fxv';smallOpen('fxvm',fxViewHTML(x))}return}
   if(a==='invfix'){if(!isAdmin()){toast('Solo administración puede anular facturas');return}openInvFix(+b.dataset.id);return}
@@ -3876,7 +3868,6 @@ document.addEventListener('input',e=>{
   else if(e.target.classList&&e.target.classList.contains('planin')&&ui.plan){const k=e.target.dataset.k,f=e.target.dataset.f,v=ui.plan[k];if(v){if(f==='recv')v.recv=e.target.value===''?undefined:+e.target.value;else{v.split=v.split||{};if(e.target.value==='')delete v.split[f];else v.split[f]=+e.target.value}planRefresh(k)}}
   else if(id==='fxq'){fxF().q=e.target.value;const p=e.target.selectionStart;render();const x=$('#fxq');if(x){x.focus();x.setSelectionRange(p,p)}}
   else if((id==='rpfrom'||id==='rpto')&&e.target.value){const f=rpF();f[id==='rpfrom'?'from':'to']=e.target.value;if(f.from>f.to){if(id==='rpfrom')f.to=f.from;else f.from=f.to}rpLoad()}
-  else if((id==='fxfrom'||id==='fxto')&&e.target.value){const f=fxF();f[id==='fxfrom'?'from':'to']=e.target.value;if(f.from>f.to){if(id==='fxfrom')f.to=f.from;else f.from=f.to}ui.fxRows=null;render();fxLoad()}
   else if(e.target.classList.contains('ivf')&&ui.ivf){const k=e.target.dataset.k,v=e.target.value;if(k.startsWith('s_'))ui.ivf.split[k.slice(2)]=v;else ui.ivf[k]=v;
     if(k==='svc'||k==='disc'){const t=$('#ivftot');if(t)t.textContent='Nueva factura: '+bs(ivfTot())}}
   else if(e.target.classList.contains('nv-add')){const iid=e.target.dataset.id,f=e.target.dataset.f,v=e.target.value.replace(/[^\d.,]/g,''),k=f==='ini'?'ivIni':f==='pr'?'ivPr':f==='cnt'?'ivCnt':'ivAdd';ui[k]=ui[k]||{};ui[k][iid]=v;
