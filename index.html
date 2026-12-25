@@ -3082,7 +3082,11 @@ const almS=()=>ui.alm=ui.alm||{add:{},cnt:{},sold:null,t0:0,busy:false,sure:fals
 const almStart=()=>{const t=inv().items.map(i=>i.iniAt||0);return t.length?Math.max(...t):Date.now()-864e5};
 async function almLoad(){const A=almS(),t0=almStart();if(A.busy||(A.sold&&A.t0===t0))return;A.busy=true;
   try{let sl;if(LIVE)sl=await rpPaged(()=>sb.from('pos_sales').select('lines,created_at').gte('created_at',new Date(t0).toISOString()).order('id'));
-    else sl=((S&&S.sales)||[]).filter(x=>(x.t||0)>=t0);const by={};sl.forEach(x=>(x.lines||[]).forEach(l=>{by[l.n]=(by[l.n]||0)+(+l.q||0)}));A.sold=by;A.t0=t0}
+    else sl=((S&&S.sales)||[]).filter(x=>(x.t||0)>=t0);const by={};sl.forEach(x=>(x.lines||[]).forEach(l=>{by[l.n]=(by[l.n]||0)+(+l.q||0)}));
+    // cortesías: no pasan por caja; se cuentan desde sus comandas (nota "CORTESÍA") para que lo usado incluya todo lo que salió
+    if(LIVE){try{const tk=await rpPaged(()=>sb.from('pos_tickets').select('items,created_at').gte('created_at',new Date(t0).toISOString()).order('id'));
+      tk.forEach(t=>(t.items||[]).forEach(l=>{if(/^CORTES/i.test(l.note||''))by[l.n]=(by[l.n]||0)+(+l.q||0)}))}catch(e){}}
+    A.sold=by;A.t0=t0}
   catch(e){A.sold=A.sold||{}}finally{A.busy=false;if(ui.view==='almacen')softRender()}}
 const almSrv=()=>MENU.filter(m=>noStk(m.c,m.n)&&!stkI('p_'+m.id)).sort((a,b)=>(CATS.indexOf(a.c)-CATS.indexOf(b.c))||a.n.localeCompare(b.n));
 const almCls=()=>inv().items.slice().sort((a,b)=>{const ca=ivCat(a),cb=ivCat(b);return ca===cb?a.n.localeCompare(b.n):((CATS.indexOf(ca)+1||99)-(CATS.indexOf(cb)+1||99))||ca.localeCompare(cb)});
@@ -3091,7 +3095,7 @@ const almTxt=d=>d==null?'Sin contar':!d?'Cuadra':d<0?'Falta '+ivQ(-d):'Sobra '+i
 function almRows(){const A=almS(),sold=A.sold||{};
   const cls=almCls().map(i=>{const d=ivDay(i),ini=ivIni0(i),add=num(A.add[i.id])||0,ent=(+d.e||0)+(add>0?add:0),v=+d.v||0,exp=Math.round((ini+ent-v)*1000)/1000,cv=A.cnt[i.id],c=cv!=null&&cv!==''?num(cv):null;
     return{id:i.id,n:i.n,c:ivCat(i),ini,ent,v,exp,cnt:c,df:almRes(exp,c)}});
-  const srv=almSrv().map(m=>{const v=sold[m.n]||0,cv=A.cnt['s_'+m.id],c=cv!=null&&cv!==''?num(cv):null;return{id:m.id,n:m.n,c:m.c,v,cnt:c,df:almRes(v,c)}});
+  const srv=almSrv().map(m=>{const v=sold[m.n]||0,cv=A.cnt['s_'+m.id],c=cv!=null&&cv!==''?num(cv):null;return{id:m.id,n:m.n,c:m.c,st:m.st,v,cnt:c,df:almRes(v,c)}});
   return{cls,srv}}
 function vAlm(){const A=almS();if(!A.sold&&!A.busy)almLoad();const R=almRows(),cats=r=>[...new Set(r.map(x=>x.c))];
   const sec=(rows,head,cells)=>cats(rows).map(c=>`<tr class="alm-c"><td colspan="${head.length}">${esc(c)}</td></tr>`+rows.filter(r=>r.c===c).map(cells).join('')).join('');
@@ -3117,24 +3121,29 @@ async function almClose(b){const A=almS();if(!A.sure){A.sure=true;b.classList.ad
     ui.alm=null;render();toast('Cierre listo: lo contado es el inicio de mañana')}
   catch(e){b.disabled=false;b.textContent='Cierre';onErr(e,err)}}
 async function almPDF(D){await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJS('vendor/jspdf.plugin.autotable.min.js');
-  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=12,INK=[33,27,23],MUT=[120,110,100],LINE=[224,220,212];let y=14;
-  const G=[22,140,70],RD=[210,40,40],YL=[200,130,0];
-  try{doc.addImage(LOGO,'PNG',M,y,30,8)}catch(e){}
-  doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(...INK);doc.text('Cierre de almacén',W-M,y+4,{align:'right'});
-  doc.setFont('helvetica','normal');doc.setFontSize(12);doc.setTextColor(...MUT);doc.text(rpT(`${rpDay(D.at)} ${rpHM(D.at)}${D.by?'  ·  '+D.by:''}`),W-M,y+9.5,{align:'right'});y+=16;
-  const fill=df=>df==null?null:!df?G:df<0?RD:YL;
-  const tbl=(head,rows,body,heads,widths)=>{doc.autoTable({startY:y,head:[head],body:rows.map(body),margin:{left:M,right:M},theme:'grid',
-    styles:{font:'helvetica',fontSize:13,cellPadding:{top:3.4,bottom:3.4,left:2.5,right:2.5},textColor:INK,lineColor:LINE,lineWidth:.2,valign:'middle',halign:'center'},
-    headStyles:{textColor:255,fontStyle:'bold',fontSize:11.5,halign:'center'},columnStyles:Object.assign({0:{halign:'left',cellWidth:'auto'}},widths),
-    didParseCell:h=>{if(h.section==='head'){h.cell.styles.fillColor=heads[h.column.index];if(!h.column.index)h.cell.styles.halign='left'}
-      if(h.section==='body'){const r=rows[h.row.index];if(h.column.index===head.length-1){h.cell.styles.fontStyle='bold';const f=fill(r.df);if(f)h.cell.styles.textColor=f}}}});y=doc.lastAutoTable.finalY+7};
   const C={ink:[42,34,29],tau:[139,126,113],grn:[47,158,91],gry:[163,154,144],vio:[107,43,255]};
-  if(D.cls.length)tbl(['Producto','Inicio','Vendido','Final','Estado'],D.cls,r=>[rpT(r.n),ivQ(r.ini+r.ent),ivQ(r.v),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],
-    [C.ink,C.tau,C.gry,C.vio,C.ink],{1:{cellWidth:24},2:{cellWidth:26},3:{cellWidth:24},4:{cellWidth:36}});
-  if(D.srv.length){if(y>250){doc.addPage();y=16}tbl(['Cócteles y comida','Sistema','Tickets','Estado'],D.srv,r=>[rpT(r.n),ivQ(r.v),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],
-    [C.ink,C.gry,C.vio,C.ink],{1:{cellWidth:26},2:{cellWidth:26},3:{cellWidth:34}})}
+  // productos cerrados: Inicio (había + nuevo) · Usado (ventas + cortesías) · Esperado · Final
+  if(D.cls.length)almDoc(D,'Cierre de almacén','almacen',[{head:['Producto','Inicio','Usado','Esperado','Final','Estado'],rows:D.cls,
+    body:r=>[rpT(r.n),ivQ(r.ini+r.ent),ivQ(r.v),ivQ(r.exp),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],
+    heads:[C.ink,C.tau,C.gry,C.grn,C.vio,C.ink],w:{1:{cellWidth:20},2:{cellWidth:20},3:{cellWidth:26},4:{cellWidth:20},5:{cellWidth:34}}}]);
+  // cócteles y comida: otro PDF, sistema contra tickets, separado en cocina y barra
+  if(D.srv.length){const t=(st,lab)=>({head:[lab,'Sistema','Tickets','Estado'],rows:D.srv.filter(r=>(r.st==='c')===(st==='c')),
+    body:r=>[rpT(r.n),ivQ(r.v),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],heads:[C.ink,C.gry,C.vio,C.ink],w:{1:{cellWidth:26},2:{cellWidth:26},3:{cellWidth:34}}});
+    await new Promise(r=>setTimeout(r,400));
+    almDoc(D,'Cierre de cocina y barra','cocina-barra',[t('c','Cocina'),t('b','Barra')].filter(x=>x.rows.length))}}
+function almDoc(D,title,file,tables){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=12,INK=[33,27,23],MUT=[120,110,100],LINE=[224,220,212];let y=14;
+  const G=[22,140,70],RD=[210,40,40],YL=[200,130,0],fill=df=>df==null?null:!df?G:df<0?RD:YL;
+  try{doc.addImage(LOGO,'PNG',M,y,30,8)}catch(e){}
+  doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(...INK);doc.text(rpT(title),W-M,y+4,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(15);doc.text(rpT(`${rpDay(D.at)} ${rpHM(D.at)}${D.by?'  ·  '+D.by:''}`),W-M,y+11,{align:'right'});y+=19;
+  tables.forEach(T=>{if(y>250){doc.addPage();y=16}
+    doc.autoTable({startY:y,head:[T.head],body:T.rows.map(T.body),margin:{left:M,right:M},theme:'grid',
+    styles:{font:'helvetica',fontSize:13,cellPadding:{top:3.4,bottom:3.4,left:2.5,right:2.5},textColor:INK,lineColor:LINE,lineWidth:.2,valign:'middle',halign:'center'},
+    headStyles:{textColor:255,fontStyle:'bold',fontSize:11.5,halign:'center'},columnStyles:Object.assign({0:{halign:'left',cellWidth:'auto'}},T.w),
+    didParseCell:h=>{if(h.section==='head'){h.cell.styles.fillColor=T.heads[h.column.index];if(!h.column.index)h.cell.styles.halign='left'}
+      if(h.section==='body'&&h.column.index===T.head.length-1){h.cell.styles.fontStyle='bold';const f=fill(T.rows[h.row.index].df);if(f)h.cell.styles.textColor=f}}});y=doc.lastAutoTable.finalY+7});
   doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(rpT('Desde '+rpDay(D.t0)+' '+rpHM(D.t0)+' · Sistema PayPos'),M,Math.min(y,290));
-  const d=new Date(D.at);doc.save(`cierre-almacen-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.pdf`)}
+  const d=new Date(D.at);doc.save(`cierre-${file}-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.pdf`)}
 /* ================= INVENTARIO SIMPLE: lista de productos + formulario en la misma pantalla (sin ventanas) ================= */
 // fotos: pos_products.img_v dice qué versión hay; la foto se baja una vez de pos_product_img y queda guardada en el equipo
 var FOTO=true; // la foto se muestra solo si la base ya tiene la columna img_v (migración 046)
