@@ -1385,17 +1385,23 @@ html.pyx-lock #ov{background:#211b17}
 .pf-cats{display:flex;flex-wrap:wrap;gap:8px}.pf-cats .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pf-cats+input{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px;min-height:50px;color:var(--ink);width:100%;box-sizing:border-box}
 .pf-pic{width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line)}
-.pf-pic img{width:100%;height:100%;object-fit:cover}
+.pf-pic img{width:100%;height:100%;object-fit:contain}.pf-body:has(.pf-crop){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .pf-empty{display:grid;justify-items:center;gap:4px;color:var(--mut)}.pf-empty svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.pf-empty b{color:var(--ink);font-size:16px}.pf-empty small{font-size:13px}
 .pf-pa{display:flex;gap:8px;margin-top:12px}.pf-pa .btn{flex:1;justify-content:center}
 .pf-up{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.pf-up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .pf-crop{display:grid;gap:12px}
-.pf-vp{position:relative;width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#1d1a17;touch-action:none;cursor:grab;user-select:none}
-.pf-vp:active{cursor:grabbing}
-.pf-vp img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
-.pf-grid{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);border-radius:20px;
-  background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 66.66% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 66.66%/100% 1px no-repeat}
-.pf-zoom{display:flex;align-items:center;gap:10px;color:var(--mut);font-weight:700}.pf-zoom input{flex:1;accent-color:var(--red);height:44px}
+.pf-stage{background:#1d1a17;border-radius:20px;padding:18px;overflow:hidden;display:grid;place-items:center;min-height:240px}
+.pf-cw{position:relative;display:inline-block;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.pf-cw img{display:block;max-width:100%;max-height:min(52vh,420px);pointer-events:none}
+.pf-box{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:2px solid #fff;cursor:move;touch-action:none;
+  background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) 66.66% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) 0 66.66%/100% 1px no-repeat}
+.pf-h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;z-index:2}
+.pf-h::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pf-h.n,.pf-h.s{width:56px}.pf-h.n::after,.pf-h.s::after{width:28px;height:8px;margin:-4px 0 0 -14px;border-radius:4px}
+.pf-h.e,.pf-h.w{height:56px}.pf-h.e::after,.pf-h.w::after{width:8px;height:28px;margin:-14px 0 0 -4px;border-radius:4px}
+.pf-h.nw{left:0;top:0;cursor:nwse-resize}.pf-h.n{left:50%;top:0;margin-left:-28px;cursor:ns-resize}.pf-h.ne{left:100%;top:0;cursor:nesw-resize}
+.pf-h.e{left:100%;top:50%;margin-top:-28px;cursor:ew-resize}.pf-h.se{left:100%;top:100%;cursor:nwse-resize}.pf-h.s{left:50%;top:100%;margin-left:-28px;cursor:ns-resize}
+.pf-h.sw{left:0;top:100%;cursor:nesw-resize}.pf-h.w{left:0;top:50%;margin-top:-28px;cursor:ew-resize}
 .pf-ca{display:flex;gap:8px}.pf-ca .btn{flex:1;justify-content:center}
 .pf-hint{color:var(--mut);font-size:12.5px;text-align:center}
 .pf-act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.pf-act .btn{min-height:52px;padding:0 26px}
@@ -3095,13 +3101,12 @@ function pfOpen(id){const m=id?M[id]:null,cats=[...new Set(PRODS.map(p=>p.c))],c
   ui.pfY=window.scrollY;render();window.scrollTo(0,0);if(!RM)$('#main .pf')?.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE});
   if(!id)setTimeout(()=>$('#pfn')?.focus(),300)}
 function pfClose(){ui.pf=null;CROP=null;render();const y=ui.pfY||0;requestAnimationFrame(()=>window.scrollTo(0,y))}
-let CROP=null; // {im, w, h, V, s0, z, x, y}
+let CROP=null; // {src, r:{x,y,w,h}} en fracción de la foto
 function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p=>p.c))],cur=f.img!==undefined?f.img:imgOf(m);
-  const ph=f.crop?`<div class="pf-crop"><div class="pf-vp" id="pfvp"><img id="pfci" src="${f.crop}" alt="" draggable="false"><i class="pf-grid"></i></div>
-      <label class="pf-zoom"><span>−</span><input id="pfz" type="range" min="1" max="4" step="0.01" value="${CROP?CROP.z:1}" aria-label="Acercar"><span>+</span></label>
-      <div class="pf-ca"><button class="btn sec" data-act="pfcropx">Cancelar</button><button class="btn pri" data-act="pfcropok">Usar foto</button></div><small class="pf-hint">Arrastra para mover · desliza para acercar</small></div>`
+  const ph=f.crop?`<div class="pf-crop"><div class="pf-stage"><div class="pf-cw" id="pfcw"><img id="pfci" src="${f.crop}" alt="" draggable="false"><div class="pf-box" id="pfbox">${['nw','n','ne','e','se','s','sw','w'].map(h=>`<i class="pf-h ${h}" data-h="${h}"></i>`).join('')}</div></div></div>
+      <div class="pf-ca"><button class="btn sec" data-act="pfcropx">Cancelar</button><button class="btn pri" data-act="pfcropok">Usar foto</button></div><small class="pf-hint">Jala las esquinas o los lados · arrastra el marco para moverlo</small></div>`
     :`<div class="pf-pic" style="background:${catBg(f.c||'')}">${cur?`<img src="${cur}" alt="">`:`<span class="pf-empty">${ICO_CAM}<b>Sin foto</b><small>Opcional</small></span>`}</div>
-      <div class="pf-pa"><label class="btn sec pf-up">${ICO_CAM}<span>${cur?'Cambiar foto':'Elegir foto'}</span><input id="pffile" type="file" accept="image/*" hidden></label>${cur?'<button class="btn sec" data-act="pfimgdel">Quitar</button>':''}</div>`;
+      <div class="pf-pa"><label class="btn sec pf-up">${ICO_CAM}<span>${cur?'Cambiar':'Elegir foto'}</span><input id="pffile" type="file" accept="image/*" hidden></label>${cur?'<button class="btn sec" data-act="pfimgdel">Quitar</button>':''}</div>`;
   return`<div class="pf"><div class="pf-top"><button class="pf-back" data-act="pfx" aria-label="Volver">${ICO.x}</button><div><h2>${m?'Editar producto':'Añadir producto'}</h2><span>${m?esc(m.n):'Nuevo en la carta'}</span></div></div>
   <div class="pf-body${FOTO?'':' nofoto'}">${FOTO?`<div class="pf-l">${ph}</div>`:''}
   <div class="pf-r">
@@ -3114,22 +3119,25 @@ function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p
     <p class="err" id="pferr"></p>
   </div></div>
   <div class="pf-act"><button class="btn sec" data-act="pfx">Cancelar</button><button class="btn pri" data-act="pfsave">${m?'Guardar cambios':'Añadir producto'}</button></div></div>`}
-// recorte: cuadro fijo, la foto se mueve y se acerca; sale un JPEG cuadrado de 360 px
-function cropInit(){const vp=$('#pfvp'),im=$('#pfci');if(!vp||!im)return;const go=()=>{const V=vp.clientWidth,w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;
-    if(!CROP||CROP.src!==ui.pf.crop){const s0=V/Math.min(w,h);CROP={src:ui.pf.crop,w,h,V,s0,z:1,x:(V-w*s0)/2,y:(V-h*s0)/2}}else if(CROP.V!==V){const k=V/CROP.V;CROP.V=V;CROP.s0*=k;CROP.x*=k;CROP.y*=k}cropPaint()};
-  if(im.complete)go();else im.onload=go;
-  const pts=new Map();let d0=0,z0=1;
-  vp.onpointerdown=e=>{vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=CROP.z}};
-  vp.onpointermove=e=>{if(!CROP||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
-    if(pts.size===1){CROP.x+=e.clientX-p[0];CROP.y+=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);cropPaint()}
-    else{pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()];cropZoom(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/(d0||1))}};
-  vp.onpointerup=vp.onpointercancel=e=>{pts.delete(e.pointerId)};
-  vp.onwheel=e=>{e.preventDefault();cropZoom(CROP.z*(e.deltaY<0?1.08:1/1.08))}}
-function cropZoom(z){const C=CROP;if(!C)return;z=Math.max(1,Math.min(4,z));const s=C.s0*C.z,s2=C.s0*z,cx=(C.V/2-C.x)/s,cy=(C.V/2-C.y)/s;C.z=z;C.x=C.V/2-cx*s2;C.y=C.V/2-cy*s2;cropPaint();const r=$('#pfz');if(r&&+r.value!==z)r.value=z}
-function cropPaint(){const C=CROP,im=$('#pfci');if(!C||!im)return;const s=C.s0*C.z,W=C.w*s,H=C.h*s;C.x=Math.min(0,Math.max(C.V-W,C.x));C.y=Math.min(0,Math.max(C.V-H,C.y));
-  im.style.width=W+'px';im.style.height=H+'px';im.style.transform=`translate(${C.x}px,${C.y}px)`}
-function cropOut(){const C=CROP,im=$('#pfci');if(!C||!im)return null;const s=C.s0*C.z,cv=document.createElement('canvas');cv.width=cv.height=360;const g=cv.getContext('2d');
-  g.imageSmoothingQuality='high';g.drawImage(im,-C.x/s,-C.y/s,C.V/s,C.V/s,0,0,360,360);return cv.toDataURL('image/jpeg',.82)}
+// recorte libre: la foto entera y encima un marco; se jala de cualquier esquina o lado, o se arrastra el marco
+function cropInit(){const cw=$('#pfcw'),im=$('#pfci'),bx=$('#pfbox');if(!cw||!im||!bx)return;
+  const go=()=>{if(!CROP||CROP.src!==ui.pf.crop)CROP={src:ui.pf.crop,r:{x:.05,y:.05,w:.9,h:.9}};cropPaint()};
+  if(im.complete&&im.naturalWidth)go();else im.onload=go;
+  let drag=null;const MIN=.08;
+  cw.onpointerdown=e=>{if(!CROP)return;const h=e.target.dataset&&e.target.dataset.h,inBox=e.target===bx||bx.contains(e.target);if(!h&&!inBox)return;
+    e.preventDefault();cw.setPointerCapture(e.pointerId);drag={id:e.pointerId,h:h||'m',x0:e.clientX,y0:e.clientY,r0:{...CROP.r},W:im.clientWidth,H:im.clientHeight}};
+  cw.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const dx=(e.clientX-drag.x0)/drag.W,dy=(e.clientY-drag.y0)/drag.H,o=drag.r0,h=drag.h;let {x,y,w,h:hh}=o;
+    if(h==='m'){x=Math.min(1-w,Math.max(0,o.x+dx));y=Math.min(1-hh,Math.max(0,o.y+dy))}
+    else{if(h.includes('w')){const nx=Math.min(o.x+o.w-MIN,Math.max(0,o.x+dx));w=o.w+(o.x-nx);x=nx}
+      if(h.includes('e')){w=Math.min(1-o.x,Math.max(MIN,o.w+dx))}
+      if(h.includes('n')){const ny=Math.min(o.y+o.h-MIN,Math.max(0,o.y+dy));hh=o.h+(o.y-ny);y=ny}
+      if(h.includes('s')){hh=Math.min(1-o.y,Math.max(MIN,o.h+dy))}}
+    CROP.r={x,y,w,h:hh};cropPaint()};
+  cw.onpointerup=cw.onpointercancel=e=>{if(drag&&drag.id===e.pointerId)drag=null}}
+function cropPaint(){const bx=$('#pfbox'),r=CROP&&CROP.r;if(!bx||!r)return;bx.style.left=r.x*100+'%';bx.style.top=r.y*100+'%';bx.style.width=r.w*100+'%';bx.style.height=r.h*100+'%'}
+function cropOut(){const im=$('#pfci'),r=CROP&&CROP.r;if(!im||!r)return null;const nw=im.naturalWidth,nh=im.naturalHeight,sw=r.w*nw,sh=r.h*nh,k=Math.min(1,480/Math.max(sw,sh));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));const g=cv.getContext('2d');g.imageSmoothingQuality='high';
+  g.drawImage(im,r.x*nw,r.y*nh,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.85)}
 function pfFile(file){if(!file)return;if(!/^image\//.test(file.type)){toast('Elige una imagen');return}const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
     ui.pf.crop=cv.toDataURL('image/jpeg',.9);CROP=null;render();requestAnimationFrame(cropInit)};im.onerror=()=>toast('No se pudo abrir la foto');im.src=r.result};r.readAsDataURL(file)}
@@ -4022,7 +4030,6 @@ document.addEventListener('input',e=>{
       const dd=$(`[data-df="${CSS.escape(iid)}"]`),cn=(ui.ivCnt||{})[iid];if(i&&dd){const cv=cn!=null&&cn!==''?num(cn):null,df=cv!=null?Math.round((cv-ivTotOf(i))*1000)/1000:null;dd.textContent=df==null?'':df?(df>0?'+':'−')+fq(Math.abs(df),i.u):'cuadra';dd.className='nv-df '+(df==null||!df?'':df<0?'neg':'pos')}}
     const m=$('#ivaddn');if(m)m.textContent=ivAddMsg()}
   else if(e.target.classList&&e.target.classList.contains('pfi')&&ui.pf){ui.pf[e.target.dataset.k]=e.target.value;const er=$('#pferr');if(er)er.textContent=''}
-  else if(id==='pfz'){cropZoom(+e.target.value)}
   else if(id==='ivq'){ui.ivQ=e.target.value;const p=e.target.selectionStart;render();const x=$('#ivq');if(x){x.focus();x.setSelectionRange(p,p)}}
   else if(e.target.classList&&e.target.classList.contains('ivcq')){const x=e.target,em=$(`.nv-cd[data-id="${x.dataset.id}"]`),d=x.value===''?null:Math.round((+x.value-(+x.dataset.e))*1000)/1000,i=stkI(x.dataset.id);if(em){em.textContent=d==null?'':d===0?'✓':(d>0?'+':'−')+fq(Math.abs(d),i.u);em.className='nv-cd '+(d==null?'':d<0?'neg':d>0?'pos':'cok')}}
 
