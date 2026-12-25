@@ -3106,7 +3106,7 @@ function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p
   const ph=f.crop?`<div class="pf-crop"><div class="pf-stage"><div class="pf-cw" id="pfcw"><img id="pfci" src="${f.crop}" alt="" draggable="false"><div class="pf-box" id="pfbox">${['nw','n','ne','e','se','s','sw','w'].map(h=>`<i class="pf-h ${h}" data-h="${h}"></i>`).join('')}</div></div></div>
       <div class="pf-ca"><button class="btn sec" data-act="pfcropx">Cancelar</button><button class="btn pri" data-act="pfcropok">Usar foto</button></div><small class="pf-hint">Jala las esquinas o los lados · arrastra el marco para moverlo</small></div>`
     :`<div class="pf-pic" style="background:${catBg(f.c||'')}">${cur?`<img src="${cur}" alt="">`:`<span class="pf-empty">${ICO_CAM}<b>Sin foto</b><small>Opcional</small></span>`}</div>
-      <div class="pf-pa"><label class="btn sec pf-up">${ICO_CAM}<span>${cur?'Cambiar':'Elegir foto'}</span><input id="pffile" type="file" accept="image/*" hidden></label>${cur?'<button class="btn sec" data-act="pfimgdel">Quitar</button>':''}</div>`;
+      <div class="pf-pa"><button class="btn sec pf-up" data-act="pfpick">${ICO_CAM}<span>${cur?'Cambiar':'Elegir foto'}</span></button>${cur?'<button class="btn sec" data-act="pfimgdel">Quitar</button>':''}</div>`;
   return`<div class="pf"><div class="pf-top"><button class="pf-back" data-act="pfx" aria-label="Volver">${ICO.x}</button><div><h2>${m?'Editar producto':'Añadir producto'}</h2><span>${m?esc(m.n):'Nuevo en la carta'}</span></div></div>
   <div class="pf-body${FOTO?'':' nofoto'}">${FOTO?`<div class="pf-l">${ph}</div>`:''}
   <div class="pf-r">
@@ -3138,6 +3138,11 @@ function cropPaint(){const bx=$('#pfbox'),r=CROP&&CROP.r;if(!bx||!r)return;bx.st
 function cropOut(){const im=$('#pfci'),r=CROP&&CROP.r;if(!im||!r)return null;const nw=im.naturalWidth,nh=im.naturalHeight,sw=r.w*nw,sh=r.h*nh,k=Math.min(1,480/Math.max(sw,sh));
   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));const g=cv.getContext('2d');g.imageSmoothingQuality='high';
   g.drawImage(im,r.x*nw,r.y*nh,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.85)}
+// el selector de archivo vive fuera de la pantalla: si la pantalla se redibuja mientras el iPad muestra las fotos, no se pierde la elegida
+function pfPick(){let i=document.getElementById('pffile');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='pffile';i.tabIndex=-1;
+    i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(i);
+    i.addEventListener('change',()=>{const f=i.files&&i.files[0];if(f&&ui.pf)pfFile(f);i.value=''})}
+  i.click()}
 function pfFile(file){if(!file)return;if(!/^image\//.test(file.type)){toast('Elige una imagen');return}const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
     ui.pf.crop=cv.toDataURL('image/jpeg',.9);CROP=null;render();requestAnimationFrame(cropInit)};im.onerror=()=>toast('No se pudo abrir la foto');im.src=r.result};r.readAsDataURL(file)}
@@ -3943,6 +3948,7 @@ document.addEventListener('click',e=>{
   if(a==='pfcropx'){ui.pf.crop=null;CROP=null;render();return}
   if(a==='pfcropok'){const d=cropOut();ui.pf.crop=null;CROP=null;if(d)ui.pf.img=d;render();return}
   if(a==='pfsave'){pfSave(b);return}
+  if(a==='pfpick'){pfPick();return}
   if(a==='ivmf'){ui.ivMf=b.dataset.v;render();return}
   if(a==='ivitem'){openIvItem(b.dataset.id);return}
   if(a==='ivmv'){openIvMove(b.dataset.t,b.dataset.id);return}
@@ -4050,7 +4056,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=ui.table&&T(ui.table);
   if(e.target.id==='waiter'&&t){DB.waiter(t,e.target.value)}
-  if(e.target.id==='pffile'){pfFile(e.target.files&&e.target.files[0]);e.target.value='';return}
   if(e.target.id==='ivmi'){const i=stkI(e.target.value);if(i)$('#ivmu').textContent=UNITS[i.u]}
   if(e.target.classList.contains('ivrl-i')){ivRecSync();ivRecRender()}
   if(e.target.id==='pax'&&t){DB.pax(t,Math.max(1,+e.target.value||1))}
