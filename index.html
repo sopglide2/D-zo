@@ -1428,6 +1428,52 @@ html.pyx-lock #ov{background:#211b17}
 .alm-go.sure{color:var(--ink)}.alm-go:disabled{opacity:.6}
 [data-theme=dark] .alm-go{color:#a98bff;box-shadow:7px 7px 16px rgba(0,0,0,.5),-6px -6px 14px rgba(255,255,255,.06)}[data-theme=dark] .alm-go:active,[data-theme=dark] .alm-go.sure{box-shadow:inset 6px 6px 12px rgba(0,0,0,.5),inset -5px -5px 10px rgba(255,255,255,.06)}
 @media(max-width:760px){.alm{font-size:14.5px}.alm-in{width:48px;font-size:16px;min-height:44px}.alm th{font-size:9px;letter-spacing:0;padding:8px 3px}.alm td{padding:5px 3px}.alm-go{min-width:120px;padding:0 22px}.alm th:first-child,.alm td:first-child{padding-left:12px}}
+
+/* ===== Botones con relieve (neumorphism, como el botón Cierre) en todo el sistema. El cobro (.pyx), el conteo de caja (.ckx) y el login no se tocan ===== */
+:root{--nu-bg:var(--bg);--nu-d:rgba(80,68,56,.22);--nu-l:rgba(255,255,255,.85);--nu-pri:#6b2bff}
+:root[data-theme=dark]{--nu-d:rgba(0,0,0,.5);--nu-l:rgba(255,255,255,.06);--nu-pri:#a98bff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--nu-d:rgba(0,0,0,.5);--nu-l:rgba(255,255,255,.06);--nu-pri:#a98bff}}
+:is(.panel,.oc2,.rp-prev,.modal,.alm-w,.ivl,.tk,.tkf){--nu-bg:var(--card)}
+@media(min-width:901px){.tk .tkf{--nu-bg:var(--bg)}}
+:is(.btn,.chip,.rp-it,.fm-edb,.lg,.seat-b,.pm-b,.mv-b,.ivl-e,.pf-back,.mvt-t):not(:is(.pyx,.ckx,.login) *){border:0;background:var(--nu-bg);color:var(--ink);box-shadow:5px 5px 12px var(--nu-d),-5px -5px 12px var(--nu-l);transition:box-shadow .18s,color .18s,transform .18s}
+:is(.btn,.chip,.rp-it,.fm-edb,.seat-b,.pm-b,.mv-b,.ivl-e,.pf-back,.mvt-t):not(:is(.pyx,.ckx,.login) *):active{box-shadow:inset 4px 4px 9px var(--nu-d),inset -4px -4px 9px var(--nu-l)}
+.btn.pri:not(:is(.pyx,.ckx,.login) *){color:var(--nu-pri);font-weight:700}
+:is(.btn.danger,.btn.dang,.nv-del.sure):not(:is(.pyx,.ckx,.login) *){color:var(--alert)}
+.btn.gift:not(:is(.pyx,.ckx,.login) *){background:var(--nu-bg);color:#c2622f;box-shadow:5px 5px 12px var(--nu-d),-5px -5px 12px var(--nu-l)}
+.btn.gift:not(:is(.pyx,.ckx,.login) *):active{box-shadow:inset 4px 4px 9px var(--nu-d),inset -4px -4px 9px var(--nu-l)}
+/* botones chicos (Persona, Nota, Mover, − +, cerrar): mismo relieve, más suave */
+:is(.lbtns .nb,.qty button,.x2):not(:is(.pyx,.ckx,.login) *){border:0;background:var(--nu-bg);color:var(--ink);box-shadow:3px 3px 7px var(--nu-d),-3px -3px 7px var(--nu-l);transition:box-shadow .18s,transform .2s}
+:is(.lbtns .nb,.qty button,.x2):not(:is(.pyx,.ckx,.login) *):active{box-shadow:inset 3px 3px 6px var(--nu-d),inset -3px -3px 6px var(--nu-l)}
+:is(.lbtns .nb,.qty button):not(:is(.pyx,.ckx,.login) *):disabled{box-shadow:none;opacity:.4}
+:is(.btn,.chip,.seat-b,.pm-b,.mvt-t).on:not(:is(.pyx,.ckx,.login) *){background:var(--nu-bg);color:var(--nu-pri);border-color:transparent;font-weight:700;box-shadow:inset 4px 4px 9px var(--nu-d),inset -4px -4px 9px var(--nu-l)}
+:is(.btn,.chip,.rp-it,.mvt-t,.ivl-e):not(:is(.pyx,.ckx,.login) *):is([disabled],:disabled){box-shadow:none;opacity:.4}
+.chip.on:not(:is(.pyx,.ckx,.login) *) .cn{background:var(--nu-pri);color:var(--bg)}
+.chip:not(:is(.pyx,.ckx,.login) *) .cn{background:var(--nu-bg);box-shadow:inset 2px 2px 4px var(--nu-d),inset -2px -2px 4px var(--nu-l)}
+/* leyenda de mesas (Libre / Ocupada / Cuenta pedida): píldoras con relieve, el número hundido */
+.lg b{background:var(--nu-bg);box-shadow:inset 2px 2px 5px var(--nu-d),inset -2px -2px 5px var(--nu-l)}
+/* Reportes: la píldora que viaja queda hundida, con la raya violeta */
+.rp-it.on:not(:is(.pyx,.ckx,.login) *){color:var(--nu-pri);background:transparent;box-shadow:none}.rp-it.on small{color:var(--mut)}
+.rp-ind{background:var(--bg);box-shadow:inset 6px 6px 12px var(--nu-d),inset -6px -6px 12px var(--nu-l)}
+.rp-prev{border:0;box-shadow:8px 8px 20px var(--nu-d),-8px -8px 20px var(--nu-l)}
+/* mesas ocupadas (Pedido): tarjeta con relieve, la raya de arriba sigue diciendo Ocupada (violeta) o Cuenta pedida (mostaza) */
+.oc2{border:0;box-shadow:7px 7px 16px var(--nu-d),-7px -7px 16px var(--nu-l)}
+.oc2.ocupada{border-top:5px solid #6b2bff}.oc2.cuenta{border-top:5px solid #e0a826}
+@media(hover:hover) and (pointer:fine){.oc2:hover{box-shadow:9px 9px 20px var(--nu-d),-9px -9px 20px var(--nu-l)}}
+@media (prefers-reduced-motion:reduce){:is(.btn,.chip,.rp-it,.fm-edb,.seat-b,.pm-b,.mv-b,.ivl-e,.mapctl button){transition:none}}
+.mapctl button{background:var(--card);box-shadow:3px 3px 7px var(--nu-d),-3px -3px 7px var(--nu-l)}.mapctl button:active{box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l)}
+/* mover mesa: las ocupadas siguen con su tinte violeta */
+.mvt-t.busy:not(.on){background:color-mix(in srgb,#6b2bff 12%,var(--nu-bg))}
+/* volver (‹ Pedidos). Ojo: .bk también es el panel oscuro de Caja, por eso va con .otop */
+.otop .bk{display:inline-flex;align-items:center;align-self:center;margin:0;overflow:visible;border:0;background:var(--nu-bg);color:var(--ink);box-shadow:5px 5px 12px var(--nu-d),-5px -5px 12px var(--nu-l);transition:box-shadow .18s}
+.otop .bk::after{content:none}.otop .bk:active{box-shadow:inset 4px 4px 9px var(--nu-d),inset -4px -4px 9px var(--nu-l)}
+/* filtros de Pedidos: la clase .pf también la usa el formulario de producto; aquí sin caja blanca */
+.chips.pf{background:none;border:0;border-radius:0;box-shadow:none;padding:12px 10px 14px}
+/* filas de chips con scroll: espacio para que la sombra no se corte */
+.chips{padding:12px 10px;margin-inline:-10px}.nv-f,.chc,.pseat{padding:8px 10px;margin-inline:-10px}
+.rp-list{padding:6px 10px 10px;margin:-6px -10px 0}
+.mvt-z{padding:4px 10px 6px;margin-inline:-10px}.mvt-g{gap:12px}
+.cx-gt .seg{padding:6px;margin:-6px;gap:8px;flex-wrap:nowrap}.cx-gt .seg .chip{flex:none}
+.ivl-s.inf{background:var(--nu-bg);box-shadow:inset 2px 2px 5px var(--nu-d),inset -2px -2px 5px var(--nu-l)}
 </style>
 </head>
 <body>
