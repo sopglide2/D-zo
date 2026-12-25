@@ -3069,7 +3069,9 @@ const prodImg={async save(id,d){if(LIVE){const v=await rpc('pos_product_set_img'
 const ICO_PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const ICO_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 const ivStock=m=>{const i=stkI('p_'+m.id);return i?i.stock:null};
-const catStation=c=>{const ps=PRODS.filter(p=>p.c===c);if(!ps.length)return null;return ps.filter(p=>p.st==='c').length>ps.length/2?'c':'b'};
+// cocina o barra sale solo de la categoría: la que ya usa la categoría; si es nueva, por el nombre (comida → cocina, lo demás → barra)
+const catStation=c=>{const ps=PRODS.filter(p=>p.c===c);if(ps.length)return ps.filter(p=>p.st==='c').length>ps.length/2?'c':'b';
+  return /piqueo|plato|entrada|postre|comida|cocina|sopa|ensalada|sushi|roll|ceviche|carne|pollo|pasta|pizza|hamburg|sandwich|snack|bocad|tabla|fondo|guarni|desayun|almuerzo|cena|torta|helado/i.test(c||'')?'c':'b'};
 
 function vInv(){if(ui.pf)return vPForm();if(ui.ivTab==='dia')return vInvDia();
   const qq=(ui.ivQ||'').toLowerCase().trim(),cats=[...new Set(PRODS.map(p=>p.c))],cf=cats.includes(ui.ivCf)?ui.ivCf:'';
@@ -3103,8 +3105,7 @@ function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p
       ${f.cNew?`<input id="pfc" class="pfi" data-k="c" value="${esc(f.c)}" maxlength="30" placeholder="Nombre de la categoría" autocomplete="off">`:''}</div>
     <div class="nv-2"><label class="fl">Precio de venta (Bs)<input id="pfp" class="pfi xl" data-k="p" value="${esc(f.p)}" inputmode="decimal" placeholder="0" autocomplete="off"></label>
       <label class="fl">Stock${m?' (hay)':' inicial'}<input id="pfs" class="pfi xl" data-k="stock" value="${esc(f.stock)}" inputmode="decimal" placeholder="0" autocomplete="off"></label></div>
-    <div class="nv-2"><div class="fl">Se prepara en<div class="seg"><button data-act="pfst" data-v="c" class="${f.st==='c'?'on':''}">Cocina</button><button data-act="pfst" data-v="b" class="${f.st==='b'?'on':''}">Barra</button></div></div>
-      <div class="fl">En la carta<div class="seg"><button data-act="pfon" data-v="1" class="${f.on?'on':''}">Visible</button><button data-act="pfon" data-v="0" class="${f.on?'':'on'}">Oculto</button></div></div></div>
+    <div class="fl">En la carta<div class="seg"><button data-act="pfon" data-v="1" class="${f.on?'on':''}">Visible</button><button data-act="pfon" data-v="0" class="${f.on?'':'on'}">Oculto</button></div></div>
     <p class="err" id="pferr"></p>
   </div></div>
   <div class="pf-act"><button class="btn sec" data-act="pfx">Cancelar</button><button class="btn pri" data-act="pfsave">${m?'Guardar cambios':'Añadir producto'}</button></div></div>`}
@@ -3132,7 +3133,7 @@ async function pfSave(b){const f=ui.pf,err=$('#pferr'),n=f.n.trim(),c=(f.c||'').
   if(p==null||p<0||f.p===''){err.textContent='Escribe el precio.';$('#pfp')?.focus();return}if(sk!=null&&sk<0){err.textContent='Stock no válido.';return}
   if(f.crop){err.textContent='Toca "Usar foto" o Cancelar en la foto.';return}
   b.disabled=true;const nw=!f.id;
-  try{const id=await prodDB.save({id:f.id,n,p:Math.round(p*100)/100,c,st:f.st,on:f.on});
+  try{const id=await prodDB.save({id:f.id,n,p:Math.round(p*100)/100,c,st:catStation(c),on:f.on});
     const it=stkI('p_'+id);
     if(nw||!it){await stkDB.simple(id,sk>0?sk:0,5)}
     else if(sk!=null&&Math.abs(sk-it.stock)>1e-9){await stkDB.move(it.id,'ajuste',Math.round((sk-it.stock)*1000)/1000,'Ajuste en Inventario')}
@@ -3922,7 +3923,7 @@ document.addEventListener('click',e=>{
   if(a==='pfnew'){pfOpen(null);return}
   if(a==='pfedit'){if(b.dataset.m&&M[b.dataset.m]){ui.ivTab='';pfOpen(b.dataset.m)}return}
   if(a==='pfx'){pfClose();return}
-  if(a==='pfcat'){const v=b.dataset.v;if(v){ui.pf.c=v;ui.pf.cNew=false;if(!ui.pf.id){const st=catStation(v);if(st)ui.pf.st=st}}else{ui.pf.cNew=true;ui.pf.c=''}render();if(!v)setTimeout(()=>$('#pfc')?.focus(),30);return}
+  if(a==='pfcat'){const v=b.dataset.v;if(v){ui.pf.c=v;ui.pf.cNew=false}else{ui.pf.cNew=true;ui.pf.c=''}render();if(!v)setTimeout(()=>$('#pfc')?.focus(),30);return}
   if(a==='pfst'){ui.pf.st=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(a==='pfon'){ui.pf.on=b.dataset.v==='1';b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(a==='pfimgdel'){ui.pf.img=null;render();return}
