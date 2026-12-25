@@ -3118,7 +3118,7 @@ async function almClose(b){const A=almS();if(!A.sure){A.sure=true;b.classList.ad
   catch(e){b.disabled=false;b.textContent='Cierre';onErr(e,err)}}
 async function almPDF(D){await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJS('vendor/jspdf.plugin.autotable.min.js');
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=12,INK=[33,27,23],MUT=[120,110,100],LINE=[224,220,212];let y=14;
-  const G=[190,232,204],RD=[248,196,190],YL=[252,226,160];
+  const G=[22,140,70],RD=[210,40,40],YL=[200,130,0];
   try{doc.addImage(LOGO,'PNG',M,y,30,8)}catch(e){}
   doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(...INK);doc.text('Cierre de almacén',W-M,y+4,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(12);doc.setTextColor(...MUT);doc.text(rpT(`${rpDay(D.at)} ${rpHM(D.at)}${D.by?'  ·  '+D.by:''}`),W-M,y+9.5,{align:'right'});y+=16;
@@ -3127,10 +3127,10 @@ async function almPDF(D){await rpLoadJS('vendor/jspdf.umd.min.js');await rpLoadJ
     styles:{font:'helvetica',fontSize:13,cellPadding:{top:3.4,bottom:3.4,left:2.5,right:2.5},textColor:INK,lineColor:LINE,lineWidth:.2,valign:'middle',halign:'center'},
     headStyles:{textColor:255,fontStyle:'bold',fontSize:11.5,halign:'center'},columnStyles:Object.assign({0:{halign:'left',cellWidth:'auto'}},widths),
     didParseCell:h=>{if(h.section==='head'){h.cell.styles.fillColor=heads[h.column.index];if(!h.column.index)h.cell.styles.halign='left'}
-      if(h.section==='body'){const r=rows[h.row.index];if(h.column.index===head.length-1){h.cell.styles.fontStyle='bold';const f=fill(r.df);if(f)h.cell.styles.fillColor=f}}}});y=doc.lastAutoTable.finalY+7};
+      if(h.section==='body'){const r=rows[h.row.index];if(h.column.index===head.length-1){h.cell.styles.fontStyle='bold';const f=fill(r.df);if(f)h.cell.styles.textColor=f}}}});y=doc.lastAutoTable.finalY+7};
   const C={ink:[42,34,29],tau:[139,126,113],grn:[47,158,91],gry:[163,154,144],vio:[107,43,255]};
-  if(D.cls.length)tbl(['Producto','Inicio','Nuevo','Vendido','Final','Estado'],D.cls,r=>[rpT(r.n),ivQ(r.ini),r.ent?ivQ(r.ent):'-',ivQ(r.v),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],
-    [C.ink,C.tau,C.grn,C.gry,C.vio,C.ink],{1:{cellWidth:20},2:{cellWidth:20},3:{cellWidth:24},4:{cellWidth:20},5:{cellWidth:34}});
+  if(D.cls.length)tbl(['Producto','Inicio','Vendido','Final','Estado'],D.cls,r=>[rpT(r.n),ivQ(r.ini+r.ent),ivQ(r.v),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],
+    [C.ink,C.tau,C.gry,C.vio,C.ink],{1:{cellWidth:24},2:{cellWidth:26},3:{cellWidth:24},4:{cellWidth:36}});
   if(D.srv.length){if(y>250){doc.addPage();y=16}tbl(['Cócteles y comida','Sistema','Tickets','Estado'],D.srv,r=>[rpT(r.n),ivQ(r.v),r.cnt==null?'-':ivQ(r.cnt),almTxt(r.df)],
     [C.ink,C.gry,C.vio,C.ink],{1:{cellWidth:26},2:{cellWidth:26},3:{cellWidth:34}})}
   doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(rpT('Desde '+rpDay(D.t0)+' '+rpHM(D.t0)+' · Sistema PayPos'),M,Math.min(y,290));
