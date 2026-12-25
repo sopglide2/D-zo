@@ -1360,7 +1360,7 @@ html.pyx-lock #ov{background:#211b17}
 @media (prefers-reduced-motion:reduce){.rp-sk i{animation:none}.rp-it,.rp-it small{transition:none}}
 @media(max-width:900px){.rp-wrap{grid-template-columns:1fr}.rp-list{position:relative;top:0;flex-direction:row;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.rp-it{flex:none;min-width:150px}.rp-prev{max-height:none;min-height:0}.rp-sc{overflow:visible}.rp-kpi{grid-template-columns:1fr 1fr}.rp-bt{width:100%}.rp-bt .btn{flex:1;min-width:0}}
 /* Inventario simple: lista + formulario en la misma pantalla */
-.pimg{width:100%;height:100%;object-fit:cover;display:block}
+.pimg{width:100%;height:100%;object-fit:cover;display:block}.ivl-offc{margin-left:auto;color:var(--mut)}.ivl-offn{color:var(--mut);font-size:14px;margin:0 0 12px}
 .lthumb .pimg,.cx-th .pimg{width:100%;height:100%}
 .ivl-g{margin:6px 0 18px}.ivl-g .cx-h{margin:0 0 8px}
 .ivl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -3076,12 +3076,15 @@ const catStation=c=>{const ps=PRODS.filter(p=>p.c===c);if(ps.length)return ps.fi
   return /piqueo|plato|entrada|postre|comida|cocina|sopa|ensalada|sushi|roll|ceviche|carne|pollo|pasta|pizza|hamburg|sandwich|snack|bocad|tabla|fondo|guarni|desayun|almuerzo|cena|torta|helado/i.test(c||'')?'c':'b'};
 
 function vInv(){if(ui.pf)return vPForm();if(ui.ivTab==='dia')return vInvDia();
-  const qq=(ui.ivQ||'').toLowerCase().trim(),cats=[...new Set(PRODS.map(p=>p.c))],cf=cats.includes(ui.ivCf)?ui.ivCf:'';
-  const list=PRODS.filter(m=>(!qq||m.n.toLowerCase().includes(qq))&&(!cf||m.c===cf));
-  const grp=cats.filter(c=>list.some(m=>m.c===c));
-  return`<div class="cj-head"><div><h2>Inventario</h2><span>${PRODS.length} productos</span></div><div class="nv-acts"><button class="btn sec" data-act="ivtab" data-v="dia">Stock del día</button><button class="btn pri" data-act="pfnew">+ Añadir producto</button></div></div>
+  // la lista muestra solo lo que se vende; los ocultos (carta vieja) quedan en el botón "Ocultos" para recuperarlos
+  const off=ui.ivCf==='__off',vis=PRODS.filter(m=>off?m.on===false:m.on!==false),nOff=PRODS.filter(m=>m.on===false).length;
+  const qq=(ui.ivQ||'').toLowerCase().trim(),cats=[...new Set(PRODS.filter(m=>m.on!==false).map(p=>p.c))],cf=cats.includes(ui.ivCf)?ui.ivCf:'';
+  const list=vis.filter(m=>(!qq||m.n.toLowerCase().includes(qq))&&(!cf||m.c===cf));
+  const grp=[...new Set(list.map(m=>m.c))];
+  return`<div class="cj-head"><div><h2>Inventario</h2><span>${off?nOff+' ocultos':MENU.length+' productos'}</span></div><div class="nv-acts"><button class="btn sec" data-act="ivtab" data-v="dia">Stock del día</button><button class="btn pri" data-act="pfnew">+ Añadir producto</button></div></div>
   <div class="nv-bar"><input id="ivq" type="search" placeholder="Buscar producto…" value="${esc(ui.ivQ||'')}" autocomplete="off"></div>
-  <div class="seg nv-f">${[['','Todos'],...cats.map(c=>[c,c])].map(([k,l])=>`<button class="chip ${cf===k?'on':''}" data-act="ivcf" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+  <div class="seg nv-f">${[['','Todos'],...cats.map(c=>[c,c])].map(([k,l])=>`<button class="chip ${!off&&cf===k?'on':''}" data-act="ivcf" data-v="${esc(k)}">${esc(l)}</button>`).join('')}${nOff?`<button class="chip ivl-offc ${off?'on':''}" data-act="ivcf" data-v="__off">Ocultos · ${nOff}</button>`:''}</div>
+  ${off?'<p class="ivl-offn">No salen en la carta. Toca Editar y ponlo en Visible para volver a venderlo.</p>':''}
   ${grp.length?grp.map(c=>`<section class="ivl-g"><h3 class="cx-h">${esc(c)}</h3><ul class="ivl">${list.filter(m=>m.c===c).map(m=>{const s=ivStock(m),i=stkI('p_'+m.id),l=i?stkLvl(i):'ok';
     return`<li class="${m.on===false?'off':''}"><span class="ivl-ph" style="background:${catBg(m.c)}">${foodSVG(m)}</span><span class="ivl-n"><b>${esc(m.n)}</b><small>${m.st==='c'?'Cocina':'Barra'}${m.on===false?' · Oculto':''}</small></span>
     <span class="ivl-p tabular">${bs(m.p)}</span><span class="ivl-s tabular ${l}">${s==null?'—':ivQ(s)}</span>
