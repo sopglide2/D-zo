@@ -1371,6 +1371,7 @@ html.pyx-lock #ov{background:#211b17}
 .ivl-n{min-width:0;display:grid;gap:2px}.ivl-n b{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ivl-n small{color:var(--mut);font-size:13px}
 .ivl-p{font-weight:600;font-size:15px;white-space:nowrap}
 .ivl-s{justify-self:center;min-width:52px;height:34px;padding:0 10px;border-radius:17px;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--okk);color:var(--ok)}
+.ivl-s.inf{background:var(--line);color:var(--mut);font-size:19px}.pf-inf{min-height:50px;display:flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--line);color:var(--ink);font-size:17px;font-weight:600}
 .ivl-s.low{background:var(--musk);color:var(--mus)}.ivl-s.out{background:#fdecea;color:#c0392b}
 .ivl-e{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px}
 .ivl-e svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3077,6 +3078,8 @@ const prodImg={async save(id,d){if(LIVE){const v=await rpc('pos_product_set_img'
 const ICO_PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const ICO_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 const ivStock=m=>{const i=stkI('p_'+m.id);return i?i.stock:null};
+// solo lo cerrado lleva stock (refrescos, cervezas, botellas, cigarrillos); lo servido (cócteles, comida, shots, copas, vasos, chopp) se vende sin límite — pedido del dueño
+const noStk=(c,n)=>!/botella|cerveza|refresco|cigarr|agua|energ|lata/i.test(c||'')||/copa|shot|vaso|chopp/i.test(n||'');
 // cocina o barra sale solo de la categoría: la que ya usa la categoría; si es nueva, por el nombre (comida → cocina, lo demás → barra)
 const catStation=c=>{const ps=PRODS.filter(p=>p.c===c);if(ps.length)return ps.filter(p=>p.st==='c').length>ps.length/2?'c':'b';
   return /piqueo|plato|entrada|postre|comida|cocina|sopa|ensalada|sushi|roll|ceviche|carne|pollo|pasta|pizza|hamburg|sandwich|snack|bocad|tabla|fondo|guarni|desayun|almuerzo|cena|torta|helado/i.test(c||'')?'c':'b'};
@@ -3093,7 +3096,7 @@ function vInv(){if(ui.pf)return vPForm();if(ui.ivTab==='dia')return vInvDia();
   ${off?'<p class="ivl-offn">No salen en la carta. Toca Editar y ponlo en Visible para volver a venderlo.</p>':''}
   ${grp.length?grp.map(c=>`<section class="ivl-g"><h3 class="cx-h">${esc(c)}</h3><ul class="ivl">${list.filter(m=>m.c===c).map(m=>{const s=ivStock(m),i=stkI('p_'+m.id),l=i?stkLvl(i):'ok';
     return`<li class="${m.on===false?'off':''}"><span class="ivl-ph" style="background:${catBg(m.c)}">${foodSVG(m)}</span><span class="ivl-n"><b>${esc(m.n)}</b><small>${m.st==='c'?'Cocina':'Barra'}${m.on===false?' · Oculto':''}</small></span>
-    <span class="ivl-p tabular">${bs(m.p)}</span><span class="ivl-s tabular ${l}">${s==null?'—':ivQ(s)}</span>
+    <span class="ivl-p tabular">${bs(m.p)}</span><span class="ivl-s tabular ${s==null&&noStk(m.c,m.n)?'inf':l}" ${s==null&&noStk(m.c,m.n)?'title="Sin límite"':''}>${s==null?(noStk(m.c,m.n)?'∞':'—'):ivQ(s)}</span>
     <button class="ivl-e" data-act="pfedit" data-m="${m.id}" aria-label="Editar ${esc(m.n)}">${ICO_PEN}<span>Editar</span></button></li>`}).join('')}</ul></section>`).join(''):'<p class="nv-empty">Sin productos</p>'}`}
 
 function pfOpen(id){const m=id?M[id]:null,cats=[...new Set(PRODS.map(p=>p.c))],c0=m?m.c:(ui.ivCf&&cats.includes(ui.ivCf)?ui.ivCf:'');
@@ -3114,7 +3117,7 @@ function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p
     <div class="fl">Categoría<div class="pf-cats">${cats.map(c=>`<button class="chip ${!f.cNew&&f.c===c?'on':''}" data-act="pfcat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip ${f.cNew?'on':''}" data-act="pfcat" data-v="">+ Nueva</button></div>
       ${f.cNew?`<input id="pfc" class="pfi" data-k="c" value="${esc(f.c)}" maxlength="30" placeholder="Nombre de la categoría" autocomplete="off">`:''}</div>
     <div class="nv-2"><label class="fl">Precio de venta (Bs)<input id="pfp" class="pfi xl" data-k="p" value="${esc(f.p)}" inputmode="decimal" placeholder="0" autocomplete="off"></label>
-      <label class="fl">Stock${m?' (hay)':' inicial'}<input id="pfs" class="pfi xl" data-k="stock" value="${esc(f.stock)}" inputmode="decimal" placeholder="0" autocomplete="off"></label></div>
+      ${noStk(f.c,f.n)?`<div class="fl">Stock<span class="pf-inf">∞ Sin límite</span></div>`:`<label class="fl">Stock${m&&stkI('p_'+m.id)?' (hay)':' inicial'}<input id="pfs" class="pfi xl" data-k="stock" value="${esc(f.stock)}" inputmode="decimal" placeholder="0" autocomplete="off"></label>`}</div>
     <div class="fl">En la carta<div class="seg"><button data-act="pfon" data-v="1" class="${f.on?'on':''}">Visible</button><button data-act="pfon" data-v="0" class="${f.on?'':'on'}">Oculto</button></div></div>
     <p class="err" id="pferr"></p>
   </div></div>
@@ -3153,7 +3156,8 @@ async function pfSave(b){const f=ui.pf,err=$('#pferr'),n=f.n.trim(),c=(f.c||'').
   b.disabled=true;const nw=!f.id;
   try{const id=await prodDB.save({id:f.id,n,p:Math.round(p*100)/100,c,st:catStation(c),on:f.on});
     const it=stkI('p_'+id);
-    if(nw||!it){await stkDB.simple(id,sk>0?sk:0,5)}
+    if(noStk(c,n)){if(stkRec(id).length)await stkDB.recipe(id,[])}
+    else if(nw||!it){await stkDB.simple(id,sk>0?sk:0,5)}
     else if(sk!=null&&Math.abs(sk-it.stock)>1e-9){await stkDB.move(it.id,'ajuste',Math.round((sk-it.stock)*1000)/1000,'Ajuste en Inventario')}
     if(FOTO&&f.img!==undefined)await prodImg.save(id,f.img);
     ui.pf=null;CROP=null;render();const y=ui.pfY||0;requestAnimationFrame(()=>window.scrollTo(0,y));toast(nw?'Producto añadido':'Cambios guardados');if(LIVE)imgSync()}
