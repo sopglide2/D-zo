@@ -1474,6 +1474,7 @@ html.pyx-lock #ov{background:#211b17}
 .mvt-z{padding:4px 10px 6px;margin-inline:-10px}.mvt-g{gap:12px}
 .cx-gt .seg{padding:6px;margin:-6px;gap:8px;flex-wrap:nowrap}.cx-gt .seg .chip{flex:none}
 .ivl-s.inf{background:var(--nu-bg);box-shadow:inset 2px 2px 5px var(--nu-d),inset -2px -2px 5px var(--nu-l)}
+.pf-act .pf-del{margin-right:auto;background:none;border:1px solid var(--line);color:#b3261e}.pf-act .pf-del.sure{background:#b3261e;color:#fff;border-color:#b3261e}
 </style>
 </head>
 <body>
@@ -3221,8 +3222,8 @@ const catStation=c=>{const ps=PRODS.filter(p=>p.c===c);if(ps.length)return ps.fi
   return /piqueo|plato|entrada|postre|comida|cocina|sopa|ensalada|sushi|roll|ceviche|carne|pollo|pasta|pizza|hamburg|sandwich|snack|bocad|tabla|fondo|guarni|desayun|almuerzo|cena|torta|helado/i.test(c||'')?'c':'b'};
 
 function vInv(){if(ui.pf)return vPForm();if(ui.ivTab==='dia')return vInvDia();
-  // la lista muestra solo lo que se vende; los ocultos (carta vieja) quedan en el botón "Ocultos" para recuperarlos
-  const off=ui.ivCf==='__off',vis=PRODS.filter(m=>off?m.on===false:m.on!==false),nOff=PRODS.filter(m=>m.on===false).length;
+  // la lista muestra solo lo que se vende; los quitados no aparecen en ninguna parte (siguen guardados por las ventas pasadas)
+  const off=false,vis=PRODS.filter(m=>m.on!==false),nOff=0;
   const qq=(ui.ivQ||'').toLowerCase().trim(),cats=[...new Set(PRODS.filter(m=>m.on!==false).map(p=>p.c))],cf=cats.includes(ui.ivCf)?ui.ivCf:'';
   const list=vis.filter(m=>(!qq||m.n.toLowerCase().includes(qq))&&(!cf||m.c===cf));
   const grp=[...new Set(list.map(m=>m.c))];
@@ -3254,10 +3255,9 @@ function vPForm(){const f=ui.pf,m=f.id?M[f.id]:null,cats=[...new Set(PRODS.map(p
       ${f.cNew?`<input id="pfc" class="pfi" data-k="c" value="${esc(f.c)}" maxlength="30" placeholder="Nombre de la categoría" autocomplete="off">`:''}</div>
     <div class="nv-2"><label class="fl">Precio de venta (Bs)<input id="pfp" class="pfi xl" data-k="p" value="${esc(f.p)}" inputmode="decimal" placeholder="0" autocomplete="off"></label>
       ${noStk(f.c,f.n)?`<div class="fl">Stock<span class="pf-inf">∞ Sin límite</span></div>`:`<label class="fl">Stock${m&&stkI('p_'+m.id)?' (hay)':' inicial'}<input id="pfs" class="pfi xl" data-k="stock" value="${esc(f.stock)}" inputmode="decimal" placeholder="0" autocomplete="off"></label>`}</div>
-    <div class="fl">En la carta<div class="seg"><button data-act="pfon" data-v="1" class="${f.on?'on':''}">Visible</button><button data-act="pfon" data-v="0" class="${f.on?'':'on'}">Oculto</button></div></div>
     <p class="err" id="pferr"></p>
   </div></div>
-  <div class="pf-act"><button class="btn sec" data-act="pfx">Cancelar</button><button class="btn pri" data-act="pfsave">${m?'Guardar cambios':'Añadir producto'}</button></div></div>`}
+  <div class="pf-act">${m?'<button class="btn pf-del" data-act="pfdel">Quitar producto</button>':''}<button class="btn sec" data-act="pfx">Cancelar</button><button class="btn pri" data-act="pfsave">${m?'Guardar cambios':'Añadir producto'}</button></div></div>`}
 // recorte libre: la foto entera y encima un marco; se jala de cualquier esquina o lado, o se arrastra el marco
 function cropInit(){const cw=$('#pfcw'),im=$('#pfci'),bx=$('#pfbox');if(!cw||!im||!bx)return;
   const go=()=>{if(!CROP||CROP.src!==ui.pf.crop)CROP={src:ui.pf.crop,r:{x:.05,y:.05,w:.9,h:.9}};cropPaint()};
@@ -4083,6 +4083,8 @@ document.addEventListener('click',e=>{
   if(a==='pfx'){pfClose();return}
   if(a==='pfcat'){const v=b.dataset.v;if(v){ui.pf.c=v;ui.pf.cNew=false}else{ui.pf.cNew=true;ui.pf.c=''}render();if(!v)setTimeout(()=>$('#pfc')?.focus(),30);return}
   if(a==='pfst'){ui.pf.st=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(a==='pfdel'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Quitar? Toca otra vez';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Quitar producto'}},4000);return}
+    const f=ui.pf;b.disabled=true;prodDB.save({id:f.id,n:f.n.trim()||f.n,p:num(f.p)||0,c:f.c,st:catStation(f.c),on:false}).then(()=>{ui.pf=null;CROP=null;render();toast('Producto quitado')}).catch(e=>{b.disabled=false;onErr(e,$('#pferr'))});return}
   if(a==='pfon'){ui.pf.on=b.dataset.v==='1';b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(a==='pfimgdel'){ui.pf.img=null;render();return}
   if(a==='pfcropx'){ui.pf.crop=null;CROP=null;render();return}
