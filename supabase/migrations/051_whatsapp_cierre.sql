@@ -17,6 +17,8 @@ begin
       timeout_milliseconds => 30000);
   end if;
   return new;
+exception when others then
+  return new;  -- si el envío falla, el cierre sigue igual (la cajera no ve nada)
 end $$;
 revoke all on function public.pos_wa_kick() from public, anon, authenticated;
 
