@@ -1,5 +1,5 @@
 // Edge Function "pos-whatsapp": manda el cierre de caja por WhatsApp como IMAGEN (ticket, ticket.ts) con la API oficial de Meta.
-// Plantilla 'cierre_caja': encabezado IMAGEN + cuerpo con {{1}} = resumen corto ("Sáb 26/12 · Faltante Bs 20,00").
+// Plantilla 'cierre_caja' (categoría Utilidad): encabezado IMAGEN; cuerpo "*Cierre de caja · DŌZO*\n{{1}}" con {{1}} = "Sábado 26 de diciembre"; pie "Sopglide".
 // La llama la base de datos (disparador de la migración 051) cuando se cierra una caja.
 // Configuración en pos_secrets k='whatsapp' (texto JSON, solo servidor):
 //   {"token":"...","phone_id":"...","to":["591...","591..."],"template":"cierre_caja","lang":"es"}
@@ -37,8 +37,11 @@ Deno.serve(async (req) => {
   if (up.error) return json({ ok: false, error: 'no se pudo subir la imagen: ' + up.error.message }, 500);
   const { data: sig } = await db.storage.from('cierres').createSignedUrl(path, 3 * 24 * 3600);
   if (!sig?.signedUrl) return json({ ok: false, error: 'sin enlace de imagen' }, 500);
-  const res = Math.abs(d.dif) < 0.005 ? 'Cuadrado ✓' : (d.dif < 0 ? 'Faltante' : 'Sobrante') + ' Bs ' + Math.abs(d.dif).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const resumen = `${d.fecha.split(' · ')[0]} · ${res}`;
+  // texto del chat: sin cifras ni cuadre (pedido del dueño), solo el día
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const ab = new Date(+s.report.opened - 4 * 3600e3);
+  const resumen = `${DIA[ab.getUTCDay()]} ${ab.getUTCDate()} de ${MES[ab.getUTCMonth()]}`;
   if (dry) return json({ ok: true, resumen, to: to.length });
 
   const errs: string[] = [];
