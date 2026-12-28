@@ -7,7 +7,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { ImageResponse } from 'https://deno.land/x/og_edge@0.0.6/mod.ts';
 import { datos, arbol, fuentes, ALTO } from './ticket.ts';
-import { LOGO } from './logo.ts';
+import { LOGO, DOZO } from './logo.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false },
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   const antes = pr ? datos(pr).total : null;
   const d = datos(s.report, sales || [], antes);
 
-  const png = new Uint8Array(await new ImageResponse(arbol(d, LOGO) as any, { width: 1080, height: ALTO, fonts: await fuentes() }).arrayBuffer());
+  const png = new Uint8Array(await new ImageResponse(arbol(d, LOGO, DOZO) as any, { width: 1080, height: ALTO, fonts: await fuentes() }).arrayBuffer());
   const path = `caja-${id}-${Date.now()}.png`;
   const up = await db.storage.from('cierres').upload(path, png, { contentType: 'image/png', upsert: true });
   if (up.error) return json({ ok: false, error: 'no se pudo subir la imagen: ' + up.error.message }, 500);
