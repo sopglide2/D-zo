@@ -1,44 +1,18 @@
-// Edge Function "pos-whatsapp": manda el reporte del cierre de caja por WhatsApp (API oficial de Meta).
+// Edge Function "pos-whatsapp": manda el cierre de caja por WhatsApp como IMAGEN (ticket, ticket.ts) con la API oficial de Meta.
+// Plantilla 'cierre_caja': encabezado IMAGEN + cuerpo con {{1}} = resumen corto ("Sáb 26/12 · Faltante Bs 20,00").
 // La llama la base de datos (disparador de la migración 051) cuando se cierra una caja.
 // Configuración en pos_secrets k='whatsapp' (texto JSON, solo servidor):
 //   {"token":"...","phone_id":"...","to":["591...","591..."],"template":"cierre_caja","lang":"es"}
 // Solo manda una vez por caja (wa_at) y solo cierres recientes (no reenvía cierres viejos).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { ImageResponse } from 'https://deno.land/x/og_edge@0.0.6/mod.ts';
+import { datos, arbol, fuentes, ALTO } from './ticket.ts';
+import { LOGO } from './logo.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false },
 });
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
-const r2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
-const bs = (n: number) => { const v = r2(n), f = Number.isInteger(v) ? 0 : 2; return 'Bs ' + v.toLocaleString('es-BO', { minimumFractionDigits: f, maximumFractionDigits: f }); };
-const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-// hora de Bolivia (UTC-4, sin horario de verano)
-const bo = (ms: number) => new Date(ms - 4 * 3600e3);
-const hm = (d: Date) => String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
-const est = (d: number) => (d < -0.005 ? 'falta ' + bs(-d) : d > 0.005 ? 'sobra ' + bs(d) : 'cuadra');
-
-// Texto de cada variable de la plantilla (sin saltos de línea: Meta no los acepta en variables)
-export function partes(r: any): string[] {
-  const tip = r.tipBy || {}, by = r.by || {};
-  const te = +tip.efectivo || 0, tk = +tip.tarjeta || 0, tq = +tip.qr || 0;
-  const venta = r2((+by.efectivo || 0) + (+by.tarjeta || 0) + (+by.qr || 0));
-  const total = r.tipBy ? r2(venta + te + tk + tq) : r2(r.gross);
-  const a = bo(+r.opened), c = bo(+r.closed);
-  const fecha = `${DIAS[a.getUTCDay()]} ${a.getUTCDate()}/${a.getUTCMonth() + 1} · ${hm(a)} a ${hm(c)}`;
-  const res = Math.abs(+r.diffTotal || 0) < 0.005 ? 'Cuadrado ✓' : (+r.diffTotal < 0 ? 'Falta ' + bs(-r.diffTotal) : 'Sobra ' + bs(+r.diffTotal));
-  return [
-    fecha,
-    bs(total),
-    // ventas de cada método (con propina, sin fondo): suman el total
-    `${bs((+by.efectivo || 0) + te)} (${est(+r.dc || 0)})`,
-    `${bs((+by.tarjeta || 0) + tk)} (${est(+r.dk || 0)})`,
-    `${bs((+by.qr || 0) + tq)} (${est(+r.dq || 0)})`,
-    String(r.tickets ?? 0),
-    res,
-    String(r.closed_by || '-'),
-  ];
-}
-
 Deno.serve(async (req) => {
   let id = 0, dry = false;
   try { const b = await req.json(); id = Number(b.session) || 0; dry = b.dry === true; } catch { /* */ }
@@ -55,8 +29,25 @@ Deno.serve(async (req) => {
   const to: string[] = (cfg.to || []).map((x: string) => String(x).replace(/\D/g, '')).filter(Boolean);
   if (!cfg.token || !cfg.phone_id || !to.length) return json({ ok: false, error: 'WhatsApp sin configurar' }, 400);
 
-  const vars = partes(s.report);
-  if (dry) return json({ ok: true, vars, to: to.length });
+  // ventas de la caja (más vendidos, mesero, hora pico) y total de hace una semana
+  const { data: sales } = await db.from('pos_sales').select('total, waiter_name, created_at, lines').eq('session_id', id);
+  const c = Date.parse(s.closed_at);
+  const { data: prev } = await db.from('pos_cash_sessions').select('report')
+    .gte('closed_at', new Date(c - 7.5 * 864e5).toISOString()).lte('closed_at', new Date(c - 6.5 * 864e5).toISOString())
+    .order('closed_at', { ascending: false }).limit(1);
+  const pr = prev?.[0]?.report;
+  const antes = pr ? datos(pr).total : null;
+  const d = datos(s.report, sales || [], antes);
+
+  const png = new Uint8Array(await new ImageResponse(arbol(d, LOGO) as any, { width: 1080, height: ALTO, fonts: await fuentes() }).arrayBuffer());
+  const path = `caja-${id}-${Date.now()}.png`;
+  const up = await db.storage.from('cierres').upload(path, png, { contentType: 'image/png', upsert: true });
+  if (up.error) return json({ ok: false, error: 'no se pudo subir la imagen: ' + up.error.message }, 500);
+  const { data: sig } = await db.storage.from('cierres').createSignedUrl(path, 3 * 24 * 3600);
+  if (!sig?.signedUrl) return json({ ok: false, error: 'sin enlace de imagen' }, 500);
+  const res = Math.abs(d.dif) < 0.005 ? 'Cuadrado ✓' : (d.dif < 0 ? 'Faltante' : 'Sobrante') + ' Bs ' + Math.abs(d.dif).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const resumen = `${d.fecha.split(' · ')[0]} · ${res}`;
+  if (dry) return json({ ok: true, resumen, to: to.length });
 
   const errs: string[] = [];
   for (const n of to) {
@@ -68,7 +59,10 @@ Deno.serve(async (req) => {
           messaging_product: 'whatsapp', to: n, type: 'template',
           template: {
             name: cfg.template || 'cierre_caja', language: { code: cfg.lang || 'es' },
-            components: [{ type: 'body', parameters: vars.map((text) => ({ type: 'text', text })) }],
+            components: [
+              { type: 'header', parameters: [{ type: 'image', image: { link: sig.signedUrl } }] },
+              { type: 'body', parameters: [{ type: 'text', text: resumen }] },
+            ],
           },
         }),
         signal: AbortSignal.timeout(15000),

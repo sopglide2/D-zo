@@ -23,3 +23,6 @@ revoke all on function public.pos_wa_kick() from public, anon, authenticated;
 drop trigger if exists pos_cash_sessions_wa on public.pos_cash_sessions;
 create trigger pos_cash_sessions_wa after update of closed_at on public.pos_cash_sessions
   for each row execute function public.pos_wa_kick();
+
+-- imágenes del ticket del cierre (privadas: WhatsApp las baja con un enlace firmado que vence en 3 días)
+insert into storage.buckets (id, name, public) values ('cierres', 'cierres', false) on conflict (id) do nothing;
