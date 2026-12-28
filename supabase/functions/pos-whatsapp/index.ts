@@ -29,9 +29,10 @@ export function partes(r: any): string[] {
   return [
     fecha,
     bs(total),
-    `${bs(r.cash)} (${est(+r.dc || 0)})`,
-    `${bs(r.card)} (${est(+r.dk || 0)})`,
-    `${bs(r.qr)} (${est(+r.dq || 0)})`,
+    // ventas de cada método (con propina, sin fondo): suman el total
+    `${bs((+by.efectivo || 0) + te)} (${est(+r.dc || 0)})`,
+    `${bs((+by.tarjeta || 0) + tk)} (${est(+r.dk || 0)})`,
+    `${bs((+by.qr || 0) + tq)} (${est(+r.dq || 0)})`,
     String(r.tickets ?? 0),
     res,
     String(r.closed_by || '-'),
