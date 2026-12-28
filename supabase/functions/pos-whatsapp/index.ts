@@ -29,15 +29,7 @@ Deno.serve(async (req) => {
   const to: string[] = (cfg.to || []).map((x: string) => String(x).replace(/\D/g, '')).filter(Boolean);
   if (!cfg.token || !cfg.phone_id || !to.length) return json({ ok: false, error: 'WhatsApp sin configurar' }, 400);
 
-  // ventas de la caja (más vendidos, mesero, hora pico) y total de hace una semana
-  const { data: sales } = await db.from('pos_sales').select('total, waiter_name, created_at, lines').eq('session_id', id);
-  const c = Date.parse(s.closed_at);
-  const { data: prev } = await db.from('pos_cash_sessions').select('report')
-    .gte('closed_at', new Date(c - 7.5 * 864e5).toISOString()).lte('closed_at', new Date(c - 6.5 * 864e5).toISOString())
-    .order('closed_at', { ascending: false }).limit(1);
-  const pr = prev?.[0]?.report;
-  const antes = pr ? datos(pr).total : null;
-  const d = datos(s.report, sales || [], antes);
+  const d = datos(s.report);
 
   const png = new Uint8Array(await new ImageResponse(arbol(d, LOGO, DOZO) as any, { width: 1080, height: ALTO, fonts: await fuentes() }).arrayBuffer());
   const path = `caja-${id}-${Date.now()}.png`;

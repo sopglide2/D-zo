@@ -11,32 +11,11 @@ const bo = (ms: number) => new Date(ms - 4 * 3600e3); // hora de Bolivia (UTC-4)
 const hm = (d: Date) => String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
 
 export type Fila = { n: string; esp: number; con: number; dif: number };
-export type Extras = { prom: number; propina: number; top: { n: string; q: number }[]; mesero: { n: string; v: number } | null; pico: string; vs: number | null };
-export type Datos = { fecha: string; total: number; filas: Fila[]; fondo: number; ins: number; outs: number; dif: number; tickets: number; cerro: string; hora: string; x: Extras };
-
-// Datos de más: promedio, propina, más vendidos, mejor mesero, hora pico y comparación con la semana pasada.
-// sales = pos_sales de la caja; antes = total de la caja de hace una semana (o null si no hubo).
-export function extras(sales: any[], total: number, propina: number, antes: number | null): Extras {
-  const prod = new Map<string, number>(), mes = new Map<string, number>(), hora = new Map<number, number>();
-  for (const s of sales) {
-    for (const l of s.lines || []) { const n = String(l.n || '').trim(); if (n) prod.set(n, (prod.get(n) || 0) + (+l.q || 0)); }
-    const w = String(s.waiter_name || '').trim(); if (w) mes.set(w, (mes.get(w) || 0) + (+s.total || 0));
-    const hh = bo(Date.parse(s.created_at)).getUTCHours(); hora.set(hh, (hora.get(hh) || 0) + 1);
-  }
-  const top = [...prod].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, q]) => ({ n: n.charAt(0).toUpperCase() + n.slice(1), q }));
-  const m = [...mes].sort((a, b) => b[1] - a[1])[0];
-  const p = [...hora].sort((a, b) => b[1] - a[1])[0];
-  return {
-    prom: sales.length ? r2(total / sales.length) : 0, propina: r2(propina), top,
-    mesero: m ? { n: m[0], v: r2(m[1]) } : null,
-    pico: p ? `${String(p[0]).padStart(2, '0')}:00 a ${String((p[0] + 1) % 24).padStart(2, '0')}:00` : '',
-    vs: antes && antes > 0 ? Math.round((total / antes - 1) * 100) : null,
-  };
-}
+export type Datos = { fecha: string; total: number; filas: Fila[]; fondo: number; ins: number; outs: number; dif: number; tickets: number; cerro: string; hora: string; propina: number };
 
 // Cifras del ticket a partir del report de pos_close_session.
 // Todo sin fondo: el fondo de caja va aparte, así la tabla suma igual que "Total cobrado".
-export function datos(r: any, sales: any[] = [], antes: number | null = null): Datos {
+export function datos(r: any): Datos {
   const tip = r.tipBy || {}, by = r.by || {};
   const te = +tip.efectivo || 0, tk = +tip.tarjeta || 0, tq = +tip.qr || 0;
   const fondo = +r.fondo || 0, ins = +r.ins || 0, outs = +r.outs || 0;
@@ -53,7 +32,7 @@ export function datos(r: any, sales: any[] = [], antes: number | null = null): D
     fecha: `${DIAS[a.getUTCDay()]} ${a.getUTCDate()}/${a.getUTCMonth() + 1} · ${hm(a)} a ${hm(c)}`,
     total, filas, fondo, ins: r2(ins), outs: r2(outs), dif: r2(+r.diffTotal || 0),
     tickets: +r.tickets || 0, cerro: String(r.closed_by || '-'), hora: hm(c),
-    x: extras(sales, total, te + tk + tq, antes),
+    propina: r2(te + tk + tq),
   };
 }
 
@@ -66,7 +45,7 @@ const limpio = (o: any) => Object.fromEntries(Object.entries(o).filter(([, v]) =
 const h = (type: string, style: any, ...children: any[]) => ({ type, props: { style: limpio({ display: 'flex', ...style }), children: children.flat().filter((x) => x !== null && x !== false) } });
 const t = (s: string, style: any = {}) => h('div', style, s);
 
-export const ALTO = 1350;
+export const ALTO = 1200;
 export function arbol(d: Datos, logo: string, dozo: string) {
   const W = { esp: 180, con: 180, dif: 190 };
   const mono = (s: any) => ({ fontFamily: 'Inter', fontWeight: 600, fontSize: 30, ...s });
@@ -95,9 +74,6 @@ export function arbol(d: Datos, logo: string, dozo: string) {
       h('div', { justifyContent: 'center' }, { type: 'img', props: { src: dozo, width: 300, height: 80 } }),
       t('CIERRE DE CAJA', { justifyContent: 'center', marginTop: 20, fontFamily: 'Inter', fontWeight: 500, fontSize: 22, letterSpacing: 6, color: '#8b7e71' }),
       t(d.fecha, { justifyContent: 'center', marginTop: 22, fontFamily: 'Inter', fontSize: 26, color: C.gris }),
-      d.x.vs !== null ? h('div', { justifyContent: 'center', marginTop: 16 },
-        t(`${d.x.vs >= 0 ? '▲' : '▼'} ${Math.abs(d.x.vs)}% vs. semana pasada`, { fontFamily: 'Inter', fontWeight: 600, fontSize: 20, padding: '8px 18px', borderRadius: 20,
-          color: d.x.vs >= 0 ? C.ok : C.mal, background: d.x.vs >= 0 ? '#edf6f0' : '#fdf1eb' })) : null,
       punteada,
       h('div', { paddingBottom: 16, borderBottom: `2px solid ${C.tinta}` }, cab('MEDIO DE PAGO'), cab('ESPERADO', W.esp), cab('CONTADO', W.con), cab('DIFERENCIA', W.dif)),
       d.filas.map(fila),
@@ -107,16 +83,14 @@ export function arbol(d: Datos, logo: string, dozo: string) {
         t(num(sC), mono({ fontWeight: 600, width: W.con, justifyContent: 'flex-end', color: C.tinta })),
         t(sgn(d.dif), mono({ fontWeight: 600, fontSize: 28, width: W.dif, justifyContent: 'flex-end', color: col }))),
       h('div', { flexDirection: 'column', marginTop: 8 },
-        d.x.propina ? aparte('Propina del cierre (incluida)', 'Bs ' + num(d.x.propina)) : null,
+        d.propina ? aparte('Propina del cierre (incluida)', 'Bs ' + num(d.propina)) : null,
         d.fondo ? aparte('Fondo de caja (aparte)', 'Bs ' + num(d.fondo)) : null,
         d.ins ? aparte('Ingresos de caja (en efectivo)', '+' + num(d.ins)) : null,
         d.outs ? aparte('Gastos de caja (en efectivo)', '−' + num(d.outs)) : null),
       h('div', { marginTop: 24, justifyContent: 'space-between', alignItems: 'center', borderRadius: 18, padding: '24px 30px', background: resBg, border: `2px solid ${resBd}` },
         t(res, { fontFamily: 'Inter', fontWeight: 500, fontSize: 24, letterSpacing: 4, color: col }),
         t(k === 'ok' ? '✓' : 'Bs ' + num(d.dif), { fontFamily: 'Inter', fontWeight: 700, fontSize: 42, color: col })),
-      h('div', { justifyContent: 'space-between', marginTop: 30, fontFamily: 'Inter', fontSize: 24, color: C.gris },
-        t(d.x.mesero ? `Mejor mesero: ${d.x.mesero.n}` : ''), t(d.x.pico ? `Hora pico: ${d.x.pico}` : '')),
-      t(`Cerró ${d.cerro} · ${d.hora}`, { justifyContent: 'center', marginTop: 18, marginBottom: 30, fontFamily: 'Inter', fontSize: 22, color: C.suave }),
+      t(`Cerró ${d.cerro} · ${d.hora}`, { justifyContent: 'center', marginTop: 30, marginBottom: 30, fontFamily: 'Inter', fontSize: 22, color: C.suave }),
       h('div', { justifyContent: 'center', alignItems: 'center', marginTop: 'auto' },
         h('div', { width: 96, height: 96, borderRadius: 26, background: '#2a2d32', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(30,25,20,0.18)' },
           { type: 'img', props: { src: logo, width: 84, height: 84, style: { borderRadius: 20 } } }),
