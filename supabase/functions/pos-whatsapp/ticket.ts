@@ -1,0 +1,112 @@
+// Ticket del cierre de caja como imagen (1080x1350) para WhatsApp.
+// Diseño elegido por el dueño: ticket claro, tabla Medio de pago | Esperado | Contado | Diferencia,
+// fondo de caja aparte, firma Sopglide. Se dibuja con satori (árbol de objetos, sin React).
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const r2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+const num = (n: number) => Math.abs(r2(n)).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sgn = (n: number) => (r2(n) < 0 ? '−' : r2(n) > 0 ? '+' : '') + num(n);
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const bo = (ms: number) => new Date(ms - 4 * 3600e3); // hora de Bolivia (UTC-4)
+const hm = (d: Date) => String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+
+export type Fila = { n: string; esp: number; con: number; dif: number };
+export type Datos = { fecha: string; total: number; filas: Fila[]; fondo: number; ins: number; outs: number; dif: number; tickets: number; cerro: string; hora: string; propina: number };
+
+// Cifras del ticket a partir del report de pos_close_session.
+// Todo sin fondo: el fondo de caja va aparte, así la tabla suma igual que "Total cobrado".
+export function datos(r: any): Datos {
+  const tip = r.tipBy || {}, by = r.by || {};
+  const te = +tip.efectivo || 0, tk = +tip.tarjeta || 0, tq = +tip.qr || 0;
+  const fondo = +r.fondo || 0, ins = +r.ins || 0, outs = +r.outs || 0;
+  const vE = (+by.efectivo || 0) + te, vK = (+by.tarjeta || 0) + tk, vQ = (+by.qr || 0) + tq;
+  const filas: Fila[] = [
+    // efectivo esperado = ventas + propina + ingresos − gastos; contado = lo contado − fondo
+    { n: 'Efectivo', esp: r2(vE + ins - outs), con: r2((+r.cash || 0) - fondo), dif: r2(+r.dc || 0) },
+    { n: 'Tarjeta', esp: r2(vK), con: r2(+r.card || 0), dif: r2(+r.dk || 0) },
+    { n: 'QR', esp: r2(vQ), con: r2(+r.qr || 0), dif: r2(+r.dq || 0) },
+  ];
+  const a = bo(+r.opened), c = bo(+r.closed);
+  const total = r.tipBy ? r2(vE + vK + vQ) : r2(r.gross);
+  return {
+    fecha: `${DIAS[a.getUTCDay()]} ${a.getUTCDate()}/${a.getUTCMonth() + 1} · ${hm(a)} a ${hm(c)}`,
+    total, filas, fondo, ins: r2(ins), outs: r2(outs), dif: r2(+r.diffTotal || 0),
+    tickets: +r.tickets || 0, cerro: String(r.closed_by || '-'), hora: hm(c),
+    propina: r2(te + tk + tq),
+  };
+}
+
+// colores del ticket
+const C = { papel: '#fbf9f5', fondo: '#d9d4cb', tinta: '#1c1815', gris: '#6d645b', suave: '#9b9085', linea: '#e7e1d8', ok: '#2e7d4f', mal: '#b8441f', mas: '#2a5db0' };
+const est = (d: number) => (Math.abs(d) < 0.005 ? 'ok' : d < 0 ? 'mal' : 'mas');
+
+// h(): crea un nodo para satori
+const limpio = (o: any) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+const h = (type: string, style: any, ...children: any[]) => ({ type, props: { style: limpio({ display: 'flex', ...style }), children: children.flat().filter((x) => x !== null && x !== false) } });
+const t = (s: string, style: any = {}) => h('div', style, s);
+
+export const ALTO = 1200;
+export function arbol(d: Datos, logo: string, dozo: string) {
+  const W = { esp: 180, con: 180, dif: 190 };
+  const mono = (s: any) => ({ fontFamily: 'Inter', fontWeight: 600, fontSize: 30, ...s });
+  const cab = (s: string, w?: number) => t(s, { width: w, flex: w ? undefined : 1, justifyContent: w ? 'flex-end' : 'flex-start', fontFamily: 'Inter', fontWeight: 600, fontSize: 17, letterSpacing: 2, color: C.suave });
+  const sello = (k: string) => {
+    if (k === 'ok') return h('div', { width: 34, height: 34, borderRadius: 17, background: C.ok, alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
+      { type: 'svg', props: { width: 18, height: 18, viewBox: '0 0 24 24', children: { type: 'path', props: { d: 'M5 12.5l4.5 4.5L19 7.5', stroke: '#fff', strokeWidth: 3.2, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } } } });
+    return h('div', { width: 34, height: 34, borderRadius: 17, background: k === 'mal' ? C.mal : C.mas, alignItems: 'center', justifyContent: 'center', marginLeft: 10, color: '#fff', fontFamily: 'Inter', fontWeight: 600, fontSize: 22 }, k === 'mal' ? '!' : '+');
+  };
+  const fila = (f: Fila) => h('div', { alignItems: 'center', padding: '22px 0', borderBottom: `1px solid ${C.linea}` },
+    t(f.n, { flex: 1, fontFamily: 'Inter', fontWeight: 500, fontSize: 30, color: C.tinta }),
+    t(num(f.esp), mono({ width: W.esp, justifyContent: 'flex-end', color: C.gris })),
+    t(num(f.con), mono({ width: W.con, justifyContent: 'flex-end', color: C.tinta })),
+    h('div', { width: W.dif, justifyContent: 'flex-end', alignItems: 'center' },
+      t(sgn(f.dif), mono({ fontWeight: 600, fontSize: 28, color: C[est(f.dif) as 'ok'] })), sello(est(f.dif))));
+  const sE = r2(d.filas.reduce((a, f) => a + f.esp, 0)), sC = r2(d.filas.reduce((a, f) => a + f.con, 0));
+  const k = est(d.dif), col = C[k as 'ok'];
+  const res = k === 'ok' ? 'CUADRADO' : k === 'mal' ? 'FALTANTE' : 'SOBRANTE';
+  const resBg = k === 'ok' ? '#edf6f0' : k === 'mal' ? '#fdf1eb' : '#edf2fb', resBd = k === 'ok' ? '#c5e2cf' : k === 'mal' ? '#efcdbd' : '#c9d7f0';
+  const aparte = (a: string, b: string) => h('div', { justifyContent: 'space-between', marginTop: 14, fontFamily: 'Inter', fontSize: 25, color: C.gris },
+    t(a), t(b, { fontFamily: 'Inter', fontWeight: 600, color: C.gris }));
+  const punteada = h('div', { height: 0, borderTop: '3px dashed #d6cec3', margin: '28px 0' });
+
+  return h('div', { width: 1080, height: ALTO, background: C.fondo, padding: '60px 90px', flexDirection: 'column' },
+    h('div', { flexDirection: 'column', flex: 1, background: C.papel, borderRadius: 26, padding: '60px 70px 40px', boxShadow: '0 30px 60px rgba(60,40,20,0.18)' },
+      h('div', { justifyContent: 'center' }, { type: 'img', props: { src: dozo, width: 300, height: 80 } }),
+      t('CIERRE DE CAJA', { justifyContent: 'center', marginTop: 20, fontFamily: 'Inter', fontWeight: 500, fontSize: 22, letterSpacing: 6, color: '#8b7e71' }),
+      t(d.fecha, { justifyContent: 'center', marginTop: 22, fontFamily: 'Inter', fontSize: 26, color: C.gris }),
+      punteada,
+      h('div', { paddingBottom: 16, borderBottom: `2px solid ${C.tinta}` }, cab('MEDIO DE PAGO'), cab('ESPERADO', W.esp), cab('CONTADO', W.con), cab('DIFERENCIA', W.dif)),
+      d.filas.map(fila),
+      h('div', { alignItems: 'center', paddingTop: 22, borderTop: `2px solid ${C.tinta}`, marginTop: -1 },
+        t('Total', { flex: 1, fontFamily: 'Inter', fontWeight: 600, fontSize: 30, color: C.tinta }),
+        t(num(sE), mono({ fontWeight: 600, width: W.esp, justifyContent: 'flex-end', color: C.gris })),
+        t(num(sC), mono({ fontWeight: 600, width: W.con, justifyContent: 'flex-end', color: C.tinta })),
+        t(sgn(d.dif), mono({ fontWeight: 600, fontSize: 28, width: W.dif, justifyContent: 'flex-end', color: col }))),
+      h('div', { flexDirection: 'column', marginTop: 8 },
+        d.propina ? aparte('Propina del cierre (incluida)', 'Bs ' + num(d.propina)) : null,
+        d.fondo ? aparte('Fondo de caja (aparte)', 'Bs ' + num(d.fondo)) : null,
+        d.ins ? aparte('Ingresos de caja (en efectivo)', '+' + num(d.ins)) : null,
+        d.outs ? aparte('Gastos de caja (en efectivo)', '−' + num(d.outs)) : null),
+      h('div', { marginTop: 24, justifyContent: 'space-between', alignItems: 'center', borderRadius: 18, padding: '24px 30px', background: resBg, border: `2px solid ${resBd}` },
+        t(res, { fontFamily: 'Inter', fontWeight: 500, fontSize: 24, letterSpacing: 4, color: col }),
+        t(k === 'ok' ? '✓' : 'Bs ' + num(d.dif), { fontFamily: 'Inter', fontWeight: 700, fontSize: 42, color: col })),
+      t(`Cerró ${d.cerro} · ${d.hora}`, { justifyContent: 'center', marginTop: 30, marginBottom: 30, fontFamily: 'Inter', fontSize: 22, color: C.suave }),
+      h('div', { justifyContent: 'center', alignItems: 'center', marginTop: 'auto' },
+        h('div', { width: 96, height: 96, borderRadius: 26, background: '#2a2d32', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(30,25,20,0.18)' },
+          { type: 'img', props: { src: logo, width: 84, height: 84, style: { borderRadius: 20 } } }),
+        t('Sopglide', { marginLeft: 22, fontFamily: 'Outfit', fontWeight: 600, fontSize: 46, letterSpacing: 4, color: '#2a2d32' }))));
+}
+
+// Fuentes (Google Fonts, TTF). Se bajan una vez por arranque de la función.
+const CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600';
+let cache: any[] | null = null;
+export async function fuentes() {
+  if (cache) return cache;
+  const css = await (await fetch(CSS, { headers: { 'User-Agent': 'Mozilla/4.0' } })).text();
+  const out: any[] = [];
+  for (const m of css.matchAll(/font-family: '([^']+)';[^}]*?font-weight: (\d+);[^}]*?src: url\(([^)]+)\)/g)) {
+    out.push({ name: m[1], weight: +m[2], style: 'normal', data: await (await fetch(m[3])).arrayBuffer() });
+  }
+  cache = out;
+  return out;
+}
