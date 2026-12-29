@@ -54,8 +54,31 @@ if ! lpstat -p "$COLA" >/dev/null 2>&1; then
   sudo cupsaccept "$COLA" || true
 fi
 
-# 4) config.json (si ya existe, se respeta)
-if [ ! -f "$DIR/config.json" ]; then
+# 3b) Impresoras de red (cocina y barra): busca equipos con el puerto 9100 en la red local
+if [ -z "$IP_COCINA" ] || [ -z "$IP_BARRA" ]; then
+  MIIP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)
+  if [ -n "$MIIP" ]; then
+    echo "Buscando impresoras de red ($MIIP)..."
+    HALLADAS=$("$NODE" -e '
+      const net = require("net"); const base = process.argv[1].split(".").slice(0,3).join(".");
+      const t = (ip) => new Promise((r) => { const s = net.connect({ host: ip, port: 9100 });
+        s.setTimeout(1500, () => { s.destroy(); r(null); }); s.on("connect", () => { s.destroy(); r(ip); }); s.on("error", () => r(null)); });
+      Promise.all(Array.from({ length: 254 }, (_, i) => t(base + "." + (i + 1))))
+        .then((a) => console.log(a.filter(Boolean).join(" ")));
+    ' "$MIIP")
+    echo "Encontradas: ${HALLADAS:-ninguna}"
+    for ip in $HALLADAS; do
+      if [ -z "$IP_BARRA" ] && [ "$ip" = "192.168.3.200" ]; then IP_BARRA="$ip"; fi
+    done
+    for ip in $HALLADAS; do
+      if [ "$ip" != "$IP_BARRA" ] && [ -z "$IP_COCINA" ]; then IP_COCINA="$ip"; fi
+    done
+  fi
+fi
+echo "Cocina: ${IP_COCINA:-NO ENCONTRADA} · Barra: ${IP_BARRA:-NO ENCONTRADA}"
+
+# 4) config.json (se rehace en cada instalación)
+if true; then
   "$NODE" -e '
     const fs = require("fs");
     const [dir, nombre, ipC, ipB] = process.argv.slice(1);
@@ -69,8 +92,10 @@ if [ ! -f "$DIR/config.json" ]; then
 fi
 echo "Equipo: $NOMBRE"
 
-# 5) Prueba en caja
-( cd "$DIR" && "$NODE" puente.js --prueba caja ) || echo "!! La prueba de caja no salió (revisa papel y cable)."
+# 5) Pruebas: sale un ticket en cada impresora
+for a in caja cocina barra; do
+  ( cd "$DIR" && "$NODE" puente.js --prueba $a ) || echo "!! La prueba de $a no salió."
+done
 
 # 6) Un solo puente, escondido y con arranque automático
 pkill -f "DOZO/puente/puente.js" 2>/dev/null || true
