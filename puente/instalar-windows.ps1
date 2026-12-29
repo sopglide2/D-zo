@@ -43,20 +43,24 @@ foreach ($f in 'puente.js','ticket.js','package.json','config.ejemplo.json','imp
 Write-Host "Archivos listos en $DIR"
 
 # 4) Impresora de caja (Epson USB)
-$caja = Get-Printer | Where-Object { ($_.Name -match 'EPSON|TM-T20|DOZO_CAJA') -and ($_.PortName -like 'USB*') } | Select-Object -First 1
+# 1ro la cola del driver de Epson (cualquier puerto, ej. TMUSB001); si no hay, la DOZO_CAJA propia
+$caja = Get-Printer | Where-Object { $_.Name -match 'EPSON|TM-T' } | Select-Object -First 1
 if (-not $caja) {
-  $port = Get-PrinterPort | Where-Object { $_.Name -like 'USB*' } | Select-Object -First 1
+  # puerto USB que Windows describe como Epson (USB001 puede ser de otra impresora)
+  $port = Get-PrinterPort | Where-Object { $_.Name -like 'USB*' -and $_.Description -match 'EPSON|TM-T' } | Select-Object -Last 1
   if (-not $port) {
     Write-Host ""
     Write-Host "!! No encuentro la Epson por USB. Conectala, prendela, espera 1 minuto y vuelve a pegar el comando." -ForegroundColor Red
     return
   }
-  Write-Host "Agregando la Epson en $($port.Name)..."
+  Write-Host "Usando la Epson en $($port.Name)..."
   try { Add-PrinterDriver -Name 'Generic / Text Only' } catch {}
-  Add-Printer -Name 'DOZO_CAJA' -DriverName 'Generic / Text Only' -PortName $port.Name
+  if (Get-Printer -Name 'DOZO_CAJA' -ErrorAction SilentlyContinue) { Set-Printer -Name 'DOZO_CAJA' -PortName $port.Name }
+  else { Add-Printer -Name 'DOZO_CAJA' -DriverName 'Generic / Text Only' -PortName $port.Name }
   $caja = Get-Printer -Name 'DOZO_CAJA'
 }
 Write-Host "Caja: $($caja.Name) ($($caja.PortName))"
+Get-PrintJob -PrinterName $caja.Name -ErrorAction SilentlyContinue | Remove-PrintJob -ErrorAction SilentlyContinue
 
 # 5) Cocina y barra: impresoras de red (puerto 9100), cada una en su red
 #    Barra 192.168.3.200 · Cocina 192.168.1.100 (se pueden cambiar con $env:DOZO_BARRA / $env:DOZO_COCINA)
