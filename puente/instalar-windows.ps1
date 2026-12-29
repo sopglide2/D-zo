@@ -65,8 +65,11 @@ const net = require("net"), os = require("os");
 const mine = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === "IPv4" && !i.internal).map(i => i.address);
 const bases = [...new Set(mine.map(a => a.split(".").slice(0,3).join(".")).concat(["192.168.3"]))];
 const t = ip => new Promise(r => { const s = net.connect({ host: ip, port: 9100 });
-  s.setTimeout(1500, () => { s.destroy(); r(null); }); s.on("connect", () => { s.destroy(); r(ip); }); s.on("error", () => r(null)); });
-Promise.all(bases.flatMap(b => Array.from({ length: 254 }, (_, i) => t(b + "." + (i + 1))))).then(a => console.log(a.filter(Boolean).join(" ")));
+  s.setTimeout(2500, () => { s.destroy(); r(null); }); s.on("connect", () => { s.destroy(); r(ip); }); s.on("error", () => r(null)); });
+const all = bases.flatMap(b => Array.from({ length: 254 }, (_, i) => b + "." + (i + 1)));
+const found = []; let k = 0;
+const worker = async () => { while (k < all.length) { const ip = all[k++]; if (await t(ip)) found.push(ip); } };
+Promise.all(Array.from({ length: 64 }, worker)).then(() => console.log(found.join(" ")));
 '@ | Set-Content -Path $buscar -Encoding ASCII
 Write-Host "Buscando cocina y barra en la red..."
 $ips = & $NODE $buscar
@@ -74,6 +77,9 @@ $ips = "$ips".Trim() -split '\s+' | Where-Object { $_ }
 Write-Host ("Impresoras de red encontradas: " + ($(if ($ips) { $ips -join ', ' } else { 'ninguna' })))
 $barra = $ips | Where-Object { $_ -eq '192.168.3.200' } | Select-Object -First 1
 $cocina = $ips | Where-Object { $_ -ne $barra } | Select-Object -First 1
+# IP a mano (si la busqueda no las encuentra): $env:DOZO_COCINA="192.168.x.x"; $env:DOZO_BARRA="192.168.x.x"
+if ($env:DOZO_COCINA) { $cocina = $env:DOZO_COCINA }
+if ($env:DOZO_BARRA)  { $barra  = $env:DOZO_BARRA }
 Write-Host "Cocina: $(if ($cocina) { $cocina } else { 'NO ENCONTRADA' }) · Barra: $(if ($barra) { $barra } else { 'NO ENCONTRADA' })"
 
 # 6) config.json
