@@ -74,7 +74,7 @@ async function sendToPrinter(p, bytes, docName) {
   if (p.tipo === 'red') {
     // impresora con cable de red o WiFi, puerto 9100
     await new Promise((resolve, reject) => {
-      const s = net.createConnection({ host: p.ip, port: p.puerto || 9100 });
+      const s = net.createConnection({ host: p.ip, port: p.puerto || 9100, ...(p.origen ? { localAddress: p.origen } : {}) });
       s.setTimeout(10000, () => { s.destroy(); reject(new Error('La impresora no responde en ' + p.ip)); });
       s.on('error', reject);
       s.on('connect', () => s.end(bytes));

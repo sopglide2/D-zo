@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $NOMBRE = 'Laptop caja (Windows)'
-$RAMA   = 'main'
+$RAMA   = 'claude/project-thread-9rslck'
 $BASE   = 'C:\DOZO'
 $DIR    = "$BASE\puente"
 $NODEV  = 'v22.12.0'
@@ -58,36 +58,42 @@ if (-not $caja) {
 }
 Write-Host "Caja: $($caja.Name) ($($caja.PortName))"
 
-# 5) Cocina y barra en la red (puerto 9100)
-$buscar = "$DIR\buscar.cjs"
-@'
-const net = require("net"), os = require("os");
-const mine = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === "IPv4" && !i.internal).map(i => i.address);
-const bases = [...new Set(mine.map(a => a.split(".").slice(0,3).join(".")).concat(["192.168.3"]))];
-const t = ip => new Promise(r => { const s = net.connect({ host: ip, port: 9100 });
-  s.setTimeout(2500, () => { s.destroy(); r(null); }); s.on("connect", () => { s.destroy(); r(ip); }); s.on("error", () => r(null)); });
-const all = bases.flatMap(b => Array.from({ length: 254 }, (_, i) => b + "." + (i + 1)));
-const found = []; let k = 0;
-const worker = async () => { while (k < all.length) { const ip = all[k++]; if (await t(ip)) found.push(ip); } };
-Promise.all(Array.from({ length: 64 }, worker)).then(() => console.log(found.join(" ")));
-'@ | Set-Content -Path $buscar -Encoding ASCII
-Write-Host "Buscando cocina y barra en la red..."
-$ips = & $NODE $buscar
-$ips = "$ips".Trim() -split '\s+' | Where-Object { $_ }
-Write-Host ("Impresoras de red encontradas: " + ($(if ($ips) { $ips -join ', ' } else { 'ninguna' })))
-$barra = $ips | Where-Object { $_ -eq '192.168.3.200' } | Select-Object -First 1
-$cocina = $ips | Where-Object { $_ -ne $barra } | Select-Object -First 1
-# IP a mano (si la busqueda no las encuentra): $env:DOZO_COCINA="192.168.x.x"; $env:DOZO_BARRA="192.168.x.x"
-if ($env:DOZO_COCINA) { $cocina = $env:DOZO_COCINA }
-if ($env:DOZO_BARRA)  { $barra  = $env:DOZO_BARRA }
-Write-Host "Cocina: $(if ($cocina) { $cocina } else { 'NO ENCONTRADA' }) · Barra: $(if ($barra) { $barra } else { 'NO ENCONTRADA' })"
+# 5) Cocina y barra: impresoras de red (puerto 9100), cada una en su red
+#    Barra 192.168.3.200 · Cocina 192.168.1.100 (se pueden cambiar con $env:DOZO_BARRA / $env:DOZO_COCINA)
+$barra  = if ($env:DOZO_BARRA)  { $env:DOZO_BARRA }  else { '192.168.3.200' }
+$cocina = if ($env:DOZO_COCINA) { $env:DOZO_COCINA } else { '192.168.1.100' }
+# La laptop recibe una direccion extra en cada red de impresora (sin tocar su internet).
+# Deshacer: Get-NetIPAddress -IPAddress 192.168.*.237 | Remove-NetIPAddress -Confirm:$false
+$ruta = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1
+$origen = @{}
+if ($ruta) {
+  $ifx = $ruta.InterfaceIndex
+  $alias = (Get-NetAdapter -InterfaceIndex $ifx).Name
+  Write-Host "Red de la laptop: $alias"
+  if ((Get-NetIPInterface -InterfaceIndex $ifx -AddressFamily IPv4).Dhcp -eq 'Enabled') {
+    netsh interface ipv4 set interface "$alias" dhcpstaticipcoexistence=enabled | Out-Null
+  }
+  foreach ($ip in @($barra, $cocina)) {
+    $net = ($ip -split '\.')[0..2] -join '.'
+    $mia = Get-NetIPAddress -InterfaceIndex $ifx -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like "$net.*" } | Select-Object -First 1
+    if ($mia -and -not $mia.SkipAsSource) { continue }   # ya esta en esa red: nada que hacer
+    $extra = "$net.237"
+    if (-not $mia) {
+      try { New-NetIPAddress -InterfaceIndex $ifx -IPAddress $extra -PrefixLength 24 -SkipAsSource $true -ErrorAction Stop | Out-Null; Write-Host "Agregada $extra" }
+      catch { Write-Host "!! No se pudo agregar $extra : $($_.Exception.Message)" -ForegroundColor Red; continue }
+      Start-Sleep 3
+    } else { $extra = $mia.IPAddress }
+    $origen[$ip] = $extra
+  }
+}
+Write-Host "Cocina: $cocina · Barra: $barra"
 
 # 6) config.json
 $cfg = Get-Content "$DIR\config.ejemplo.json" -Raw | ConvertFrom-Json
 $cfg.nombre = $NOMBRE
 $imp = [ordered]@{ caja = [ordered]@{ tipo = 'windows'; nombre = $caja.Name } }
-if ($cocina) { $imp.cocina = [ordered]@{ tipo = 'red'; ip = $cocina; copiasComanda = 1 } }
-if ($barra)  { $imp.barra  = [ordered]@{ tipo = 'red'; ip = $barra } }
+if ($cocina) { $imp.cocina = [ordered]@{ tipo = 'red'; ip = $cocina; copiasComanda = 1 }; if ($origen[$cocina]) { $imp.cocina.origen = $origen[$cocina] } }
+if ($barra)  { $imp.barra  = [ordered]@{ tipo = 'red'; ip = $barra }; if ($origen[$barra]) { $imp.barra.origen = $origen[$barra] } }
 $cfg.impresoras = $imp
 [IO.File]::WriteAllText("$DIR\config.json", ($cfg | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding $false))
 
