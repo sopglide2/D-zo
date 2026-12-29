@@ -64,10 +64,12 @@ $barra  = if ($env:DOZO_BARRA)  { $env:DOZO_BARRA }  else { '192.168.3.200' }
 $cocina = if ($env:DOZO_COCINA) { $env:DOZO_COCINA } else { '192.168.1.100' }
 # La laptop recibe una direccion extra en cada red de impresora (sin tocar su internet).
 # Deshacer: Get-NetIPAddress -IPAddress 192.168.*.237 | Remove-NetIPAddress -Confirm:$false
+# Prefiere el CABLE (si esta enchufado); si no, la red que tiene internet.
+$cable = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and $_.PhysicalMediaType -match '802\.3' } | Select-Object -First 1
 $ruta = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1
 $origen = @{}
-if ($ruta) {
-  $ifx = $ruta.InterfaceIndex
+$ifx = if ($cable) { $cable.ifIndex } elseif ($ruta) { $ruta.InterfaceIndex } else { $null }
+if ($ifx) {
   $alias = (Get-NetAdapter -InterfaceIndex $ifx).Name
   Write-Host "Red de la laptop: $alias"
   if ((Get-NetIPInterface -InterfaceIndex $ifx -AddressFamily IPv4).Dhcp -eq 'Enabled') {
