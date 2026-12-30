@@ -3589,9 +3589,11 @@ function pyChime(r){if(!pyAC)return;if(!r){sndWake().then(()=>pyChime(1),()=>{})
 function pyDing(s,ms){if(s._ding)return;s._ding=1;setTimeout(()=>pyChime(),ms)}
 function pyInvState(s){const v=s.invoice;if(!v||typeof v!=='object')return null;if(v.cuf)return'ok';if(v.estado==='ERROR')return'bad';return'wait'}
 function pyInvText(s,st){const v=s.invoice||{};
-  if(st==='ok')return`<b>Factura N° ${esc(String(v.numero||''))}</b><span>${v.demo?'Demostración · sin valor':v.env==='sandbox'?'Prueba · sin valor legal':'Emitida y válida en Impuestos'}</span>${v.url?`<a class="pyx-ia" href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}`;
+  if(st==='ok')return`<b>Factura N° ${esc(String(v.numero||''))}</b><span>${v.demo?'Demostración · sin valor':v.env==='sandbox'?'Prueba · sin valor legal':'Emitida y válida en Impuestos'}${saleSN(s)?' · no se imprimió':''}</span>${saleSN(s)?`<button class="pyx-ia" data-act="pinvprt" data-id="${s.id}">${s._prt?'Enviada a la impresora':'Imprimir factura'}</button>`:v.url?`<a class="pyx-ia" href="${esc(v.url)}" target="_blank" rel="noopener">Ver factura</a>`:''}`;
   if(st==='bad')return`<b>No se pudo emitir</b><span>${esc(v.error||'Intenta otra vez')}</span>${isCaja()&&LIVE?`<button class="pyx-ia" data-act="invretry" data-id="${s.id}">Reintentar</button>`:''}`;
   return`<b>Generando factura<i class="pyx-dots"><i>.</i><i>.</i><i>.</i></i></b><span>Enviando a Impuestos Nacionales</span>`}
+// "Sin datos": la factura se emite pero no se imprime sola (igual que en pos-factura)
+const saleSN=s=>{const c=s.cust||{},n=String(c.nit||'0').trim();return!n||n==='0'||!c.name||c.name==='S/N'};
 function pyInvHTML(s){const st=pyInvState(s);if(!st)return'';
   return`<div class="pyx-inv" id="pyinv" data-st="${st}" aria-live="polite">
     <div class="pyx-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="28"/><circle class="arc" cx="32" cy="32" r="28"/><path class="ck" d="M20 33l8 8 16-17"/><path class="x" d="M24 24l16 16M40 24L24 40"/></svg><i></i><i></i></div>
@@ -4143,6 +4145,7 @@ document.addEventListener('click',e=>{
   if(a==='rpx'){rpExport(b);return}
   if(a==='invretry'){const id=+b.dataset.id;b.disabled=true;rpc('pos_invoice_retry',{p_pin:ui.user.token,p_sale:id}).then(()=>{const sl=S.sales.find(x=>x.id===id);if(sl)sl.invoice={estado:'ENVIANDO'};if(ui.pay&&ui.pay.sale&&ui.pay.sale.id===id){ui.pay.sale.invoice={estado:'ENVIANDO'};const e=$('#rinv');if(e)e.innerHTML=invHTML(ui.pay.sale);pyInvPaint()}if(ui.view==='caja')softRender();toast('Emitiendo factura…');pollInv(id).then(()=>{if(ui.view==='facturas')fxLoad()})}).catch(e=>{b.disabled=false;toast(e.message||'No se pudo reintentar')});return}
   if(a==='psn'){ui.pay.sn=!ui.pay.sn;renderPay();return}
+  if(a==='pinvprt'){const s=ui.pay?.sale;if(s){s._prt=1;b.textContent='Enviada a la impresora';invPrint(s.id)}return}
   if(a==='pprint'){printReceipt();return}
   if(a==='slreprint'&&ui.pay&&ui.pay.sale){const s=ui.pay.sale;if(LIVE)rpc('pos_reprint_salon',{p_pin:ui.user.token,p_sale:s.id}).then(()=>toast('Ticket enviado a la impresora')).catch(e=>toast(e.message||'No se pudo reimprimir'));else{localJob('caja','comanda',{...slTicket(s),copia:true});toast('Ticket enviado a la impresora')}return}
   if(a==='pseat'&&ui.pay){ui.pay.seat=b.dataset.v==='all'?null:+b.dataset.v;ui.pay.disc=0;const tt=T(ui.table),pp=payPre(tt,ui.pay.seat);Object.assign(ui.pay,{method:pp.method,recv:pp.recv,split:pp.split});renderPay();return}
