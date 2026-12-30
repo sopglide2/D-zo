@@ -2,7 +2,10 @@
 // Plantilla 'cierre_caja' (categoría Utilidad): encabezado IMAGEN; cuerpo "*Cierre de caja · DŌZO*\n{{1}}" con {{1}} = "Sábado 26 de diciembre"; pie "Sopglide".
 // La llama la base de datos (disparador de la migración 051) cuando se cierra una caja.
 // Configuración en pos_secrets k='whatsapp' (texto JSON, solo servidor):
-//   {"token":"...","phone_id":"...","to":["591...","591..."],"template":"cierre_caja","lang":"es"}
+//   Meta directo: {"token":"...","phone_id":"...","to":["591...","591..."],"template":"cierre_caja","lang":"es"}
+//   Por Twilio:   {"provider":"twilio","sid":"AC...","auth":"...","from":"+1...","content_sid":"HX...","to":["591..."]}
+//   (plantilla de Twilio tipo twilio/media: cuerpo "*Cierre de caja · DŌZO*\n{{1}}",
+//    media "https://nugnpniptewwouuhatxy.supabase.co/storage/v1/object/sign/cierres/{{2}}")
 // Solo manda una vez por caja (wa_at) y solo cierres recientes (no reenvía cierres viejos).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { ImageResponse } from 'https://deno.land/x/og_edge@0.0.6/mod.ts';
@@ -13,6 +16,20 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
   auth: { persistSession: false },
 });
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
+// Twilio (proveedor oficial de WhatsApp): la variable 2 es el final del enlace firmado de la imagen
+function enviarTwilio(cfg: any, n: string, resumen: string, url: string) {
+  const suf = url.split('/object/sign/cierres/')[1] || '';
+  const body = new URLSearchParams({
+    To: 'whatsapp:+' + n, From: 'whatsapp:' + cfg.from, ContentSid: cfg.content_sid,
+    ContentVariables: JSON.stringify({ 1: resumen, 2: suf }),
+  });
+  return fetch(`https://api.twilio.com/2010-04-01/Accounts/${cfg.sid}/Messages.json`, {
+    method: 'POST', body,
+    headers: { Authorization: 'Basic ' + btoa(`${cfg.sid}:${cfg.auth}`), 'Content-Type': 'application/x-www-form-urlencoded' },
+    signal: AbortSignal.timeout(15000),
+  });
+}
+
 Deno.serve(async (req) => {
   let id = 0, dry = false;
   try { const b = await req.json(); id = Number(b.session) || 0; dry = b.dry === true; } catch { /* */ }
@@ -27,7 +44,8 @@ Deno.serve(async (req) => {
   let cfg: any = {};
   try { cfg = JSON.parse(row?.v || '{}'); } catch { /* */ }
   const to: string[] = (cfg.to || []).map((x: string) => String(x).replace(/\D/g, '')).filter(Boolean);
-  if (!cfg.token || !cfg.phone_id || !to.length) return json({ ok: false, error: 'WhatsApp sin configurar' }, 400);
+  const tw = cfg.provider === 'twilio';
+  if (!to.length || (tw ? !(cfg.sid && cfg.auth && cfg.from && cfg.content_sid) : !(cfg.token && cfg.phone_id))) return json({ ok: false, error: 'WhatsApp sin configurar' }, 400);
 
   const d = datos(s.report);
 
@@ -47,7 +65,7 @@ Deno.serve(async (req) => {
   const errs: string[] = [];
   for (const n of to) {
     try {
-      const r = await fetch(`https://graph.facebook.com/v21.0/${cfg.phone_id}/messages`, {
+      const r = tw ? await enviarTwilio(cfg, n, resumen, sig.signedUrl) : await fetch(`https://graph.facebook.com/v21.0/${cfg.phone_id}/messages`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -62,7 +80,7 @@ Deno.serve(async (req) => {
         }),
         signal: AbortSignal.timeout(15000),
       });
-      if (!r.ok) { const o = await r.json().catch(() => ({})); errs.push(`…${n.slice(-3)}: ${o?.error?.message || 'HTTP ' + r.status}`); }
+      if (!r.ok) { const o = await r.json().catch(() => ({})); errs.push(`…${n.slice(-3)}: ${o?.error?.message || o?.message || 'HTTP ' + r.status}`); }
     } catch (e) { errs.push(`…${n.slice(-3)}: ${(e as Error).message}`); }
   }
   await db.from('pos_cash_sessions').update({ wa_at: new Date().toISOString(), wa_error: errs.length ? errs.join(' | ').slice(0, 500) : null }).eq('id', id);
