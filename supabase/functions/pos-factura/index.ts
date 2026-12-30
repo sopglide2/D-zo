@@ -177,8 +177,10 @@ Deno.serve(async (req) => {
         : { svc: 0, tip: 0, total: ft, method: used[0] || sale.method, split: null, recv: r2(ft + (used[0] === 'efectivo' ? (+sale.change || 0) : 0)), change: used[0] === 'efectivo' ? (+sale.change || 0) : 0 };
     }
     const payload = { ...sale, ...fx, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
-    // corregida: queda guardada sin imprimir (printed_by 'retenida'); pos_print_invoice la manda a la impresora
-    await db.from('pos_print_jobs').insert(fixed
+    // corregida o "Sin datos": queda guardada sin imprimir (printed_by 'retenida'); pos_print_invoice la manda a la impresora
+    // si el cliente la pide. Con NIT o carnet sale sola como siempre.
+    const hold = fixed || (sn && !!invoice.cuf);
+    await db.from('pos_print_jobs').insert(hold
       ? { target: 'caja', kind: 'factura', payload, printed_at: new Date().toISOString(), printed_by: 'retenida' }
       : { target: 'caja', kind: 'factura', payload });
   }
