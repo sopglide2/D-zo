@@ -49,3 +49,33 @@ end $$;
 
 revoke all on function public.pos_evento_set(text, boolean) from public;
 grant execute on function public.pos_evento_on(), public.pos_evento_set(text, boolean) to anon, authenticated;
+
+-- Emitir factura DESPUÉS, para una venta cobrada "Sin factura" (el cliente la pidió luego).
+-- No cambia el cobro ni la caja: solo pone los datos del cliente y manda a facturar.
+-- Sirve aunque el modo evento ya esté apagado.
+create or replace function public.pos_invoice_emit(p_pin text, p_sale bigint, p_customer jsonb)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare r public.pos_sales;
+begin
+  perform public.pos_staff_by_pin(p_pin, array['caja','admin']);
+  select * into r from public.pos_sales where id = p_sale for update;
+  if not found then raise exception 'Venta no encontrada'; end if;
+  if coalesce(r.invoice->>'cuf','') <> '' then raise exception 'Esta venta ya tiene factura'; end if;
+  if coalesce(r.customer->>'nofac','') <> 'true' then raise exception 'Esta venta no es Sin factura'; end if;
+  if coalesce(p_customer->>'nit','') !~ '^\d{4,15}$' or coalesce(trim(p_customer->>'name'),'') = '' then
+    raise exception 'Falta NIT/CI o nombre';
+  end if;
+  update public.pos_sales
+     set customer = (coalesce(customer,'{}'::jsonb) - 'nofac')
+                    || jsonb_strip_nulls(jsonb_build_object(
+                         'nit', p_customer->>'nit', 'name', trim(p_customer->>'name'),
+                         'comp', coalesce(p_customer->>'comp',''), 'email', coalesce(p_customer->>'email',''),
+                         'tipo', coalesce((p_customer->>'tipo')::int, 5),
+                         'card', nullif(p_customer->>'card',''))),
+         invoice = jsonb_build_object('estado','ENVIANDO')
+   where id = p_sale;
+  perform public.pos_invoice_kick(p_sale);
+end $$;
+
+revoke all on function public.pos_invoice_emit(text, bigint, jsonb) from public;
+grant execute on function public.pos_invoice_emit(text, bigint, jsonb) to anon, authenticated;

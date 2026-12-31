@@ -578,7 +578,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .kd .btn.ok{font-size:16px;padding:12px}
 .prt{display:grid;gap:10px;margin:10px 0}.prt>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .prt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.prt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a9a9a;margin-right:6px}.prt .dot.on{background:#2f9e5b}.prt .dot.off{background:#b4232a}.dot.warn{background:#e0a826}
-.evb{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#e0a826 22%,var(--bg))}.evb .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#e0a826}.evsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.evsw .chip{min-height:44px}
+.evb{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#e0a826 22%,var(--bg))}.evb .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#e0a826}.nfseg{display:flex;gap:8px;margin:6px 0 12px}.nfseg .chip{min-height:44px;flex:1}.nfb{margin-top:6px}.evsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.evsw .chip{min-height:44px}
 .pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .prk{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--card);box-shadow:4px 4px 10px var(--nu-d),-3px -3px 8px var(--nu-l);transition:transform .42s cubic-bezier(.34,1.45,.55,1);will-change:transform}
 .prsw.r .prk{transform:translateX(100%)}.prsw.drag .prk{transition:none}
@@ -2511,7 +2511,7 @@ function vCaja(){
   </section>
   <div class="cx-grid">
    <section class="cx-sec" aria-label="Cobros"><div class="cx-hrow"><h3 class="cx-h">Cobros</h3><span class="cx-cnt">${n}</span></div>
-    ${n||d.anu.length?`<ul class="tx">${[...d.sl,...d.anu].sort((p,q2)=>q2.id-p.id).map(x=>`<li${anulada(x)?' class="anu"':''}><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>METHODS[k]).join(' + '):METHODS[x.method]}</small>${invTag(x)}</div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
+    ${n||d.anu.length?`<ul class="tx">${[...d.sl,...d.anu].sort((p,q2)=>q2.id-p.id).map(x=>`<li${anulada(x)?' class="anu"':''}><span class="bk-ic sm" style="--c:${MC[x.method]||'#999'}">${MI[x.method]||''}</span><div><b>Mesa ${esc(x.table)}</b><small>N° ${x.id} · ${hm(x.t)} · ${x.method==='mixto'?MIXK.filter(k=>part(x,k)>0).map(k=>METHODS[k]).join(' + '):METHODS[x.method]}</small>${invTag(x)}${x.cust&&x.cust.nofac&&!(x.invoice&&typeof x.invoice==='object')?`<button class="btn sec sm nfb" data-act="nfemit" data-id="${x.id}">Emitir factura</button>`:''}</div><strong>${bs(x.total)}</strong></li>`).join('')}</ul>`:`<div class="cx-empty">—</div>`}
    </section>
    <section class="cx-sec" aria-label="Más vendidos"><div class="cx-hrow"><h3 class="cx-h">Más vendidos</h3></div>
     ${top.length?`<ol class="tp">${top.map(([nm,q],i)=>`<li class="${i===0?'one':''}">${thumb(nm)}<div><b>${esc(nm)}</b><small>${bs(rev[nm]||0)}</small></div><span class="tp-q">×${q}</span></li>`).join('')}</ol>`:`<div class="cx-empty">—</div>`}
@@ -3935,7 +3935,7 @@ function vFact(){const f=fxF(),all=ui.fxRows&&ui.fxRows.filter(x=>!(x.cust&&x.cu
   return`<div class="cj-head"><div><h2>Facturas</h2><span>${nv} factura${nv===1?'':'s'} · la más nueva arriba</span></div><div class="nv-acts fx-top"><input id="fxq" type="search" placeholder="Buscar N°, mesa, cliente, NIT…" value="${esc(f.q||'')}" autocomplete="off"><button class="btn sec" data-act="fxreload">${ui.fxBusy?'Cargando…':'Actualizar'}</button></div></div>
   ${rows.length?`<div class="nv-tw"><table class="nv-tbl fx-tbl"><thead><tr><th>Factura</th><th>Fecha</th><th>Mesa</th><th>Cliente</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody>${rows.map(x=>{const v=x.invoice||{},st=fxSt(x),an=(v.anuladas||[]);
     const lbl=st==='ok'?`<b>N° ${esc(v.numero)}</b>`:st==='anul'?'<em class="itag bad">Anulada · sin factura</em>':st==='err'?`<em class="itag bad" title="${esc(v.error||'')}">Error</em>`:st==='wait'?'<em class="itag">En proceso…</em>':'<em class="itag">Sin factura</em>';
-    const act=st==='ok'?`<button class="btn sec sm" data-act="invfix" data-id="${x.id}">Corregir / anular</button><button class="btn pri sm" data-act="fxview" data-id="${x.id}">Ver</button>`:(st==='err'||st==='anul'||st==='none')?`<button class="btn sec sm" data-act="invretry" data-id="${x.id}">Emitir factura</button>`:'';
+    const act=st==='ok'?`<button class="btn sec sm" data-act="invfix" data-id="${x.id}">Corregir / anular</button><button class="btn pri sm" data-act="fxview" data-id="${x.id}">Ver</button>`:(st==='none'&&x.cust&&x.cust.nofac)?`<button class="btn pri sm" data-act="nfemit" data-id="${x.id}">Emitir factura</button>`:(st==='err'||st==='anul'||st==='none')?`<button class="btn sec sm" data-act="invretry" data-id="${x.id}">Emitir factura</button>`:'';
     return`<tr><td>${lbl}${an.length?`<small class="fx-an">${an.map(a=>'N° '+esc(a.numero)).join(', ')} anulada${an.length>1?'s':''}</small>`:''}${v.anular_error?`<small class="fx-an bad">No se anuló: ${esc(v.anular_error)}</small>`:''}</td>
     <td class="fx-dt">${new Date(x.t).toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit'})} ${hm(x.t)}</td><td>${esc(x.table)}<small class="fx-an">${esc(x.waiter||'')}</small></td>
     <td>${x.cust&&x.cust.nit&&x.cust.nit!=='0'?`${esc(x.cust.name)}<small class="fx-an">${esc(x.cust.nit)}</small>`:'<span class="nv-na" style="text-align:left">Sin datos</span>'}</td>
@@ -3958,6 +3958,23 @@ function fxViewHTML(x){const v=x.invoice||{},c=x.cust||{},d=new Date(Date.parse(
   ${v.cuf||an.length?`<div class="ra">${v.cuf?`Cód. autorización: ${esc(v.cuf)}`:''}${an.length?`<br>Anulada${an.length>1?'s':''} antes: ${an.map(a=>'N° '+esc(a.numero)).join(', ')}`:''}</div>`:''}</div>
   <div class="nv-act">${v.url?`<a class="btn sec" href="${esc(v.url)}" target="_blank" rel="noopener">Ver en factura.bo</a>`:'<span></span>'}<div class="nv-sb">${vig&&v.cuf?`<button class="btn sec" data-act="fxprint" data-id="${x.id}">Imprimir</button>`:''}<button class="btn pri" data-act="pwdx">Cerrar</button></div></div>`}
 const dLong=ymd=>new Date(ymd+'T12:00:00').toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});
+function nfOpen(id){const x=fxSale(id);if(!x)return;const c=x.cust||{},hasCard=x.method==='tarjeta'||(x.method==='mixto'&&part(x,'tarjeta')>0);
+  ui.small='nf';ui.nf={id,dt:5,card:hasCard&&String(c.card||'').length!==8};
+  smallOpen('nfm',`<header class="kmh"><div><h2>Emitir factura</h2><span>Mesa ${esc(x.table)} · ${bs(x.total)}</span></div>${xBtn()}</header>
+  <div class="nfseg"><button class="chip on" data-act="nfdt" data-v="5">NIT</button><button class="chip" data-act="nfdt" data-v="1">Carnet</button></div>
+  <label class="fl"><span id="nflbl">NIT</span><input id="nfnit" class="xl" inputmode="numeric" autocomplete="off" placeholder="Número"></label>
+  <div class="nv-2"><label class="fl">Nombre o razón social<input id="nfname" autocomplete="off" autocapitalize="words" placeholder="Ej. Salinas"></label><label class="fl">Compl.<input id="nfcomp" autocomplete="off" placeholder="1A"></label></div>
+  ${ui.nf.card?`<label class="fl">Tarjeta: 4 primeros y 4 últimos<input id="nfcard" class="xl" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678"></label>`:''}
+  <p class="err" id="nferr"></p><div class="nv-act"><span></span><button class="btn pri" data-act="nfgo">Emitir factura</button></div>`);setTimeout(()=>$('#nfnit')?.focus(),60)}
+async function nfGo(b){const f=ui.nf,x=fxSale(f.id),e=$('#nferr'),nit=($('#nfnit').value||'').replace(/\D/g,''),name=($('#nfname').value||'').trim(),card=f.card?($('#nfcard').value||'').replace(/\D/g,''):'';
+  if(!/^\d{4,15}$/.test(nit)){e.textContent=`Escribe el ${f.dt===1?'carnet':'NIT'} (solo números).`;return}
+  if(!name){e.textContent='Escribe el nombre.';return}
+  if(f.card&&card.length!==8){e.textContent='Faltan los 8 dígitos de la tarjeta.';return}
+  const cust={nit,name,comp:($('#nfcomp').value||'').trim(),tipo:f.dt,...(card?{card}:{})};b.disabled=true;
+  try{if(LIVE)await rpc('pos_invoice_emit',{p_pin:ui.user.token,p_sale:f.id,p_customer:cust});
+    if(x){const{nofac,...rest}=x.cust||{};x.cust={...rest,...cust};x.invoice=LIVE?{estado:'ENVIANDO'}:{numero:x.id,cuf:'DEMO',demo:true}}
+    closeSmall();softRender();toast('Emitiendo factura…');if(LIVE)pollInv(f.id).then(()=>{if(ui.view==='facturas')fxLoad();else softRender()})}
+  catch(er){b.disabled=false;e.textContent=errMsg(er)}}
 const fxSale=id=>S.sales.find(y=>y.id===id)||(ui.fxRows||[]).find(y=>y.id===id);
 function openInvFix(id){const x=fxSale(id);if(!x||!x.invoice||!x.invoice.cuf)return;const c=x.cust||{},cd=String(c.card||'');
   ui.small='iv';ui.ivf={id,motivo:1,redo:true,disc:String(x.disc||0),svc:String(x.tip||0),method:x.method,split:{efectivo:String(part(x,'efectivo')||''),tarjeta:String(part(x,'tarjeta')||''),qr:String(part(x,'qr')||'')},nit:c.nit&&c.nit!=='0'?String(c.nit):'',name:c.name&&c.name!=='S/N'?c.name:'',c1:cd.slice(0,4),c2:cd.slice(4,8)};ivfRender(true)}
@@ -4029,6 +4046,9 @@ document.addEventListener('click',e=>{
   if(a==='peye'){const i=$('#lpass');i.type=i.type==='password'?'text':'password';b.setAttribute('aria-pressed',i.type==='text');return}
   if(a==='mypwd'){openPwd();return}
   if(a==='pwdx'){closeSmall();return}
+  if(a==='nfemit'){nfOpen(+b.dataset.id);return}
+  if(a==='nfdt'&&ui.nf){ui.nf.dt=+b.dataset.v;document.querySelectorAll('.nfseg .chip').forEach(c=>c.classList.toggle('on',c===b));$('#nflbl').textContent=ui.nf.dt===1?'Carnet (CI)':'NIT';$('#nfnit').focus();return}
+  if(a==='nfgo'&&ui.nf){nfGo(b);return}
   if(a==='pwdok'){savePwd();return}
   if(a==='logout'){logout();return}
   if(a==='st_on'){ST.on=!ST.on;saveST();render();if(ST.on){toast('Estación de impresión activada');stationCatchUp()}return}
