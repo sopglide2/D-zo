@@ -70,6 +70,11 @@ Deno.serve(async (req) => {
     g.q += +i.qty; grouped.set(k, g);
   }
   const lines = [...grouped.values()].filter((g) => g.q > 0);
+  // extra que el cliente pagó ANTES (ej. Promo Año Nuevo N × 300): se agrega a la factura, no toca la caja
+  const extra = (Array.isArray(sale.customer?.extra) ? sale.customer.extra : [])
+    .map((x: Record<string, unknown>) => ({ id: String(x.id || 'extra'), n: String(x.n || 'Extra'), p: r2(+(x.p as number) || 0), q: Math.round(+(x.q as number) || 0) }))
+    .filter((x: { p: number; q: number }) => x.p > 0 && x.q > 0 && x.q < 100);
+  const extraT = r2(extra.reduce((a: number, x: { p: number; q: number }) => a + x.p * x.q, 0));
 
   // método de pago SIAT
   // solo los medios con los que se pagó el CONSUMO: si la cajera declaró la propina en otro medio, ese medio no cuenta
@@ -101,7 +106,7 @@ Deno.serve(async (req) => {
     ...(+c.tipo === 5 && !sn ? { codigo_excepcion: 1 } : {}),
     // Solo lo consumido: la propina / servicio 10% NO se factura (se cobra aparte)
     items: [
-      ...lines.map((l) => ({
+      ...[...lines, ...extra].map((l) => ({
         codigo_producto: l.id, codigo_sin: Number(cfg.codigo_sin), descripcion: l.n,
         cantidad: l.q, unidad_medida: Number(cfg.unidad || 57), precio_unitario: r2(l.p),
       })),
@@ -158,7 +163,7 @@ Deno.serve(async (req) => {
     // la factura impresa muestra solo lo consumido: sin propina ni en el detalle ni en el pago
     let fx: Record<string, unknown> = {};
     if (invoice.cuf) {
-      const tp = +sale.svc || 0, ft = r2(+sale.sub - (+sale.disc || 0));
+      const tp = +sale.svc || 0, ft = r2(+sale.sub - (+sale.disc || 0) + extraT);
       // de qué medio sale la propina: el que declaró la cajera; si no, primero efectivo y el resto proporcional
       const tipOf = (k: string) => {
         if (!tp) return 0;
@@ -171,11 +176,13 @@ Deno.serve(async (req) => {
       };
       const sp: Record<string, number> = {};
       for (const k of ['efectivo', 'tarjeta', 'qr']) sp[k] = r2(Math.max(partOf(k) - tipOf(k), 0));
+      if (extraT) { const k0 = ['efectivo', 'tarjeta', 'qr'].find((k) => sp[k] > 0.005) || sale.method; sp[k0] = r2((sp[k0] || 0) + extraT); }
       const used = Object.keys(sp).filter((k) => sp[k] > 0.005);
       fx = used.length > 1
         ? { svc: 0, tip: 0, total: ft, method: 'mixto', split: sp, recv: r2(ft + (sp.efectivo > 0 ? (+sale.change || 0) : 0)), change: sp.efectivo > 0 ? (+sale.change || 0) : 0 }
         : { svc: 0, tip: 0, total: ft, method: used[0] || sale.method, split: null, recv: r2(ft + (used[0] === 'efectivo' ? (+sale.change || 0) : 0)), change: used[0] === 'efectivo' ? (+sale.change || 0) : 0 };
     }
+    if (invoice.cuf && extraT) fx = { ...fx, sub: r2(+sale.sub + extraT), lines: [...(sale.lines || []), ...extra.map((x: { n: string; p: number; q: number }) => ({ n: x.n, p: x.p, q: x.q }))] };
     const payload = { ...sale, ...fx, invoice, emisor: cfg.emisor || {}, qr_base: cfg.qr_base || '', at: Date.parse(sale.created_at) };
     // corregida o "Sin datos": queda guardada sin imprimir (printed_by 'retenida'); pos_print_invoice la manda a la impresora
     // si el cliente la pide. Con NIT o carnet sale sola como siempre.
