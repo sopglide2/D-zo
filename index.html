@@ -179,6 +179,7 @@ html,body,button,a,input,select,label,textarea{touch-action:manipulation}
 .lmeta .ppd{color:var(--ok);font-weight:600}
 .chip.promo{color:var(--ok);font-weight:700}.pcnt{color:var(--ok)}.pcnt.full{color:var(--mut)}
 .opx{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.opx button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700;color:var(--ink)}.opx b{font-size:20px;min-width:24px;text-align:center;color:var(--ink)}.opx span{white-space:nowrap}
+.paxm .paxq{margin:14px 4px 0;font-size:19px;font-weight:600;text-align:center}.paxm .paxs{display:flex;align-items:center;justify-content:center;gap:24px;margin:10px 0 16px}.paxm .paxs .btn{width:64px;height:64px;border-radius:50%;font-size:28px}.paxm .paxs b{font-size:56px;min-width:80px;text-align:center}.paxm .paxgo{min-height:54px;font-size:17px}
 @media (max-width:700px){.otop{flex-wrap:wrap}.opx{width:100%;margin-left:0;justify-content:flex-end;font-size:15px}}
 .lright{display:grid;justify-items:end;gap:6px}
 .tkempty{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;color:var(--mut);padding:20px}.tkempty svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.6}
@@ -1880,6 +1881,7 @@ const isPromo=i=>!!i&&!!M[i.mid]&&/^promo/i.test(M[i.mid].c||'')&&ip(i)===0;
 const allPromo=t=>t.items.length>0&&t.items.every(isPromo);
 const PROMO=()=>MENU.filter(m=>/^promo/i.test(m.c||'')&&!m.p);
 const pCount=(t,mid)=>t.items.filter(i=>i.mid===mid).reduce((a,i)=>a+i.q,0);
+const promoDone=t=>PROMO().length>0&&PROMO().every(m=>pCount(t,m.id)>=t.pax);
 const promoFull=(t,mid)=>!!t&&!!M[mid]&&/^promo/i.test(M[mid].c||'')&&!M[mid].p&&pCount(t,mid)>=t.pax;
 const promoMsg=(t,mid)=>toast(`${M[mid].n}: ya está completo para ${t.pax} persona${t.pax===1?'':'s'}. Si llegó alguien más, sube Personas.`);
 const hasSeats=t=>t.items.some(i=>i.seat!=null);
@@ -2305,6 +2307,10 @@ function sendOrder(t){
 }
 /* Cortesía de admin: la comanda sale a barra/cocina y esos productos desaparecen del pedido.
    No se cobra ni se registra; no toca el stock: las cortesías se escriben en Almacén (servidor: pos_gift_send, migración 049). */
+/* Mesa nueva: primero cuántas personas (el tope de la promo); después se cambia en "Personas". */
+function paxAsk(t){ui.small='paxa';ui.paxa={tid:t.id,n:t.pax||2};setTimeout(()=>ui.paxa&&smallOpen('paxm',`<header class="kmh"><div><h2>${esc(tName(t.id))}</h2><span>★ Promo Año Nuevo</span></div>${xBtn()}</header>
+  <p class="paxq">¿Cuántas personas tienen la promo?</p><div class="paxs"><button class="btn" data-act="paxa" data-v="-1" aria-label="Menos">−</button><b id="paxn" class="tabular">${ui.paxa.n}</b><button class="btn" data-act="paxa" data-v="1" aria-label="Más">+</button></div>
+  <button class="btn pri paxgo" data-act="paxok">Seguir</button>`),60)}
 /* Mesa solo con la promo ya pagada: se cierra sin cobro (no entra en caja ni factura). */
 function promoClose(t,auto){const nm=tName(t.id);
   if(LIVE){const pin=ui.user.token;
@@ -3871,12 +3877,14 @@ function confirmPay(){
     if(p.salon){rpc('pos_pay_salon',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,...(split?{p_split:split}:{}),p_waiter:c.t.waiter||null})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale={...mapSale(row),salon:true,invoice:null};const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`${tName(tableObj.id)} cobrada · ticket impreso`);reload()})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.innerHTML=payGoLabel(p,c)});return}
-    (c.t.items.some(isPromo)?rpc('pos_promo_close',{p_pin:ui.user.token,p_order:c.t.order}):Promise.resolve()).then(()=>rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:c.svc}:{}),...(tipm?{p_tip_method:tipm}:{})}))
+    const pDone=p.seat==null&&c.t.items.some(isPromo)&&promoDone(c.t);
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:c.svc}:{}),...(tipm?{p_tip_method:tipm}:{})})
+      .then(async r=>{if(pDone)await rpc('pos_promo_close',{p_pin:ui.user.token,p_order:c.t.order}).catch(()=>{});return r})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.innerHTML=payGoLabel(p,c)});
     return;
   }
-  c.its=c.its.filter(i=>!isPromo(i));c.t.items=c.t.items.filter(i=>!isPromo(i));
+  const pDone=p.seat==null&&promoDone(c.t);c.its=c.its.filter(i=>!isPromo(i));if(pDone)c.t.items=c.t.items.filter(i=>!isPromo(i));
   const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:meth,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q,...(i.note?{note:i.note}:{})})),sub:c.sub,disc:c.d,tip:c.svc,tipm,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
   ensureSession();sale.session=S.session.id;
   if(p.salon){sale.salon=true;sale.invoice=null;c.its.filter(i=>!i.sent).forEach(i=>{i.sent=true;stkLocal(i.mid,i.q)});S.sales.push(sale);localJob('caja','comanda',slTicket(sale))}
@@ -4036,7 +4044,9 @@ document.addEventListener('click',e=>{
   if(a==='invwa'){const x=ui.inv;if(!x||!x.link)return;window.open('https://wa.me/?text='+encodeURIComponent(`Hola, te invito a entrar al sistema de DŌZO como ${ROLE[x.role]}. Abre este link y crea tu usuario y contraseña (sirve una sola vez y vence en 48 horas):\n${x.link}`),'_blank','noopener');return}
   if(a==='locked'){const t=T(b.dataset.id);toast(`La mesa ${b.dataset.id} la atiende ${t?t.waiter:'otro mesero'}. Solo ese mesero puede usarla.`);return}
   if(a==='open'&&foreign(T(b.dataset.id))){toast(`La mesa ${b.dataset.id} la atiende ${T(b.dataset.id).waiter}.`);return}
-  if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
+  if(a==='open'){const fromList=ui.view==='pedido';ui.table=b.dataset.id;ui.q='';ui.note=null;ui.newo=false;if(/^promo/i.test(ui.cat||'')&&!(T(ui.table)?.items||[]).some(isPromo))ui.cat=CATS.find(c=>!/^promo/i.test(c))||ui.cat;if(fromList){render();slideIn(1)}else{ui.keepTable=true;go('pedido')}return}
+  if(a==='paxa'&&ui.paxa){ui.paxa.n=Math.min(30,Math.max(1,ui.paxa.n+ +b.dataset.v));$('#paxn').textContent=ui.paxa.n;return}
+  if(a==='paxok'&&ui.paxa){const t2=T(ui.paxa.tid);if(t2){t2.pax=ui.paxa.n;DB.pax(t2,ui.paxa.n)}ui.paxa=null;closeSmall();render();return}
   if(a==='pedlist'){setSheet(false);ui.table=null;render();slideIn(-1);return}
   if(a==='pf'){ui.pf=b.dataset.v;render();stagger('.oc2',0,14,40);return}
   if(a==='qsend'){const tt=T(b.dataset.id);if(tt){const g=cmxPend(tt);DB.send(tt);render();cmxShow(tt,g)}return}
@@ -4058,6 +4068,7 @@ document.addEventListener('click',e=>{
   if(a==='pvia'){if(prDragged){prDragged=false;return}prSet(b.dataset.v,b.dataset.on==='1');return}
   if(a==='pral'){location.hash='ajustes';return}
   if(a==='pnewkey'){if(confirm('¿Cambiar la clave de la impresora de '+b.dataset.v+'? Tendrás que volver a configurarla.'))rpc('pos_printer_set',{p_token:ui.user.token,p_target:b.dataset.v,p_enabled:true,p_new_key:true}).then(loadPKeys).catch(e=>onErr(e));return}
+  if(a==='cat'&&t&&t.id!==SV&&/^promo/i.test(b.dataset.c)&&!t.items.some(isPromo)){paxAsk(t)}
   if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody(1);return}
   if(a==='add'&&t&&promoFull(t,b.dataset.m)){promoMsg(t,b.dataset.m);return}
   if(a==='add'&&t&&stkCan(b.dataset.m,t)<=0){toast(`${M[b.dataset.m]?.n||'Producto'} agotado`);return}
@@ -4092,7 +4103,7 @@ document.addEventListener('click',e=>{
   if(a==='note'&&t){openNote(t,+b.dataset.i);return}
   if(a==='note_old'&&t){ui.note=ui.note===+b.dataset.i?null:+b.dataset.i;render();return}
   if(a==='gift'&&t&&isAdmin()){giftSend(t);return}
-  if(a==='send'&&t){const g=cmxPend(t);DB.send(t);if(allPromo(t)&&PROMO().every(m=>pCount(t,m.id)>=t.pax))promoClose(t,true);else render();cmxShow(t,g);return}
+  if(a==='send'&&t){const g=cmxPend(t);DB.send(t);if(allPromo(t)&&promoDone(t))promoClose(t,true);else render();cmxShow(t,g);return}
   if(a==='bill'&&t){if(!t.bill){openPlan(t);return}DB.bill(t);render();return}
   if(a==='planm'&&ui.plan){const k=b.dataset.k;if(ui.plan[k]&&ui.plan[k].m===b.dataset.v)delete ui.plan[k];else ui.plan[k]={m:b.dataset.v};planRefresh(k);return}
   if(a==='planrest'&&ui.plan){const k=b.dataset.k,f=b.dataset.f,v=ui.plan[k];if(!v)return;v.split=v.split||{};const others=r2(MIXK.filter(x=>x!==f).reduce((a,x)=>a+(+v.split[x]||0),0));const val=Math.max(r2(ui.planTot[k]-others),0);if(val)v.split[f]=val;else delete v.split[f];planRefresh(k);return}
