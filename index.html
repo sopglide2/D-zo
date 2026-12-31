@@ -573,7 +573,12 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .kd .btn.ok{font-size:16px;padding:12px}
 .prt{display:grid;gap:10px;margin:10px 0}.prt>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .prt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.prt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a9a9a;margin-right:6px}.prt .dot.on{background:#2f9e5b}.prt .dot.off{background:#b4232a}.dot.warn{background:#e0a826}
-.pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prsw{display:inline-flex!important;gap:0!important;padding:5px;border-radius:99px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l)}.prsw .chip{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--mut)!important}.prsw .chip.on{background:var(--card)!important;color:var(--ink)!important;font-weight:700;box-shadow:4px 4px 10px var(--nu-d),-3px -3px 8px var(--nu-l)!important}.prsw .chip.on::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f9e5b;margin-right:8px;vertical-align:middle}.prt .ph{position:static;background:none;color:inherit;padding:0}.prt .ph b{font-size:17px}
+.pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.prk{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--card);box-shadow:4px 4px 10px var(--nu-d),-3px -3px 8px var(--nu-l);transition:transform .42s cubic-bezier(.34,1.45,.55,1);will-change:transform}
+.prsw.r .prk{transform:translateX(100%)}.prsw.drag .prk{transition:none}
+.prsw .chip{position:relative;z-index:1;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--mut)!important;transition:color .3s}
+.prsw .chip.on{color:var(--ink)!important;font-weight:700}
+.prsw .chip.on::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#2f9e5b;margin-right:8px;vertical-align:middle}.prt .ph{position:static;background:none;color:inherit;padding:0}.prt .ph b{font-size:17px}
 .prt code{display:block;word-break:break-all;background:rgba(0,0,0,.05);padding:8px;border-radius:8px;font-size:12px}.prt .row{display:flex;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -1811,6 +1816,19 @@ function prState(tg){const p=(S.printers||[]).find(x=>x.target===tg);if(!p)retur
   if(p.pendientes>0&&p.desde&&Date.now()-Date.parse(p.desde)>60000)return['off',`Atascada · ${p.pendientes} sin salir desde ${hm(Date.parse(p.desde))}`];
   return['on','Funciona']}
 const prBad=()=>LIVE?['cocina','barra','caja'].filter(t=>prState(t)[0]==='off'&&(S.printers||[]).some(x=>x.target===t)):[];
+/* interruptor Impresora | Por caja: se toca o se arrastra con el dedo */
+let prDragged=false;const prRM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function prSet(k,on){const p=(S.printers||[]).find(x=>x.target===k);const w=document.querySelector(`.prsw[data-v="${k}"]`);if(!p||!!p.via_caja===on){if(w){w.classList.toggle('r',!!(p&&p.via_caja))}return}
+  if(w){w.classList.toggle('r',on);w.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',(c.dataset.on==='1')===on))}
+  setTimeout(()=>prApply(k,on),prRM()?0:430)}
+function prApply(k,on){const p=(S.printers||[]).find(x=>x.target===k);if(!p||!!p.via_caja===on)return;p.via_caja=on;render();
+    rpc('pos_printer_via_caja',{p_pin:ui.user.token,p_target:k,p_on:on}).then(n=>{toast(on?`${k[0].toUpperCase()+k.slice(1)} sale por caja${n?` · ${n} en espera salen ahora`:''}`:`${k[0].toUpperCase()+k.slice(1)} vuelve a su impresora`);refreshPrinters()}).catch(e=>{p.via_caja=!on;render();toast(errMsg(e))});}
+
+(()=>{let d=null;
+  document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.prsw');if(!w)return;const r=w.getBoundingClientRect(),k=w.querySelector('.prk');d={w,k,x0:e.clientX,max:r.width/2-5,base:w.classList.contains('r')?r.width/2-5:0,moved:false}});
+  document.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x0;if(!d.moved&&Math.abs(dx)<6)return;d.moved=true;d.w.classList.add('drag');const x=Math.max(0,Math.min(d.max,d.base+dx));d.k.style.transform=`translateX(${x}px)`;d.x=x});
+  const end=()=>{if(!d)return;const{w,k,moved,x,max}=d;d=null;if(!moved)return;prDragged=true;setTimeout(()=>prDragged=false,350);w.classList.remove('drag');k.style.transform='';prSet(w.dataset.v,(x||0)>max/2)};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 function prAlertHTML(){if(!LIVE||!isCaja()||ui.view==='ajustes')return'';const b=prBad();if(!b.length)return'';
   return`<button class="pral" data-act="pral"><i class="dot off"></i><span><b>${b.map(t=>t[0].toUpperCase()+t.slice(1)).join(' y ')} no ${b.length>1?'imprimen':'imprime'}</b> · ${esc(prState(b[0])[1])}</span><u>Ver</u></button>`}
 
@@ -3426,7 +3444,7 @@ function netPrintersHTML(){
   const K=ui.pkeys;
   return`<section class="panel aj2"><h3>Impresoras</h3>
   <p class="sub2">Si cocina o barra no imprimen, pásala a <b>Por caja</b>: sus comandas salen en caja. Cuando se arregle, vuelve a <b>Impresora</b>.</p>
-  <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=prState(k),p=(S.printers||[]).find(x=>x.target===k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span><div class="row">${k!=='caja'?`<div class="seg prsw"><button class="chip ${p&&p.via_caja?'':'on'}" data-act="pvia" data-v="${k}" data-on="0">Impresora</button><button class="chip ${p&&p.via_caja?'on':''}" data-act="pvia" data-v="${k}" data-on="1">Por caja</button></div>`:''}<button class="btn sec" data-act="ptest" data-v="${k}">Probar</button></div>${u?`<span class="sub2">Dirección para impresora de red (opcional):</span><code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
+  <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=prState(k),p=(S.printers||[]).find(x=>x.target===k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span><div class="row">${k!=='caja'?`<div class="prsw ${p&&p.via_caja?'r':''}" data-v="${k}"><i class="prk" aria-hidden="true"></i><button class="chip ${p&&p.via_caja?'':'on'}" data-act="pvia" data-v="${k}" data-on="0">Impresora</button><button class="chip ${p&&p.via_caja?'on':''}" data-act="pvia" data-v="${k}" data-on="1">Por caja</button></div>`:''}<button class="btn sec" data-act="ptest" data-v="${k}">Probar</button></div>${u?`<span class="sub2">Dirección para impresora de red (opcional):</span><code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
   <p class="sub2">Si el puente está conectado, una laptop con la "estación de impresión" del navegador no imprime esa área, así no sale doble.</p>
   <details class="hlp"><summary>Opcional: impresora de red Epson sin laptop</summary><p class="sub2">Si algún día compran una Epson con WiFi o cable de red y Server Direct Print (TM-m30II/III, TM-m50, TM-T88VI/VII, TM-L100), puede imprimir sin laptop.</p>${isAdmin()&&!K?`<button class="btn sec" data-act="pkeys">Ver direcciones para configurar</button>`:''}<ol>
    <li>Para saber la IP de la impresora: apágala, mantén presionado <b>FEED</b> y enciéndela.</li>
@@ -4026,8 +4044,7 @@ document.addEventListener('click',e=>{
   if(a==='pkeys'){loadPKeys();return}
   if(a==='pcopy'){const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Dirección copiada')).catch(()=>{prompt('Copia esta dirección:',u)});return}
   if(a==='ptest'){rpc('pos_test_print',{p_target:b.dataset.v,p_by:uname()}).then(()=>{toast('Prueba enviada a '+b.dataset.v);setTimeout(refreshPrinters,8000)}).catch(e=>toast(errMsg(e)));return}
-  if(a==='pvia'){const k=b.dataset.v,on=b.dataset.on==='1',p=(S.printers||[]).find(x=>x.target===k);if(!p||!!p.via_caja===on)return;p.via_caja=on;render();
-    rpc('pos_printer_via_caja',{p_pin:ui.user.token,p_target:k,p_on:on}).then(n=>{toast(on?`${k[0].toUpperCase()+k.slice(1)} sale por caja${n?` · ${n} en espera salen ahora`:''}`:`${k[0].toUpperCase()+k.slice(1)} vuelve a su impresora`);refreshPrinters()}).catch(e=>{p.via_caja=!on;render();toast(errMsg(e))});return}
+  if(a==='pvia'){if(prDragged){prDragged=false;return}prSet(b.dataset.v,b.dataset.on==='1');return}
   if(a==='pral'){location.hash='ajustes';return}
   if(a==='pnewkey'){if(confirm('¿Cambiar la clave de la impresora de '+b.dataset.v+'? Tendrás que volver a configurarla.'))rpc('pos_printer_set',{p_token:ui.user.token,p_target:b.dataset.v,p_enabled:true,p_new_key:true}).then(loadPKeys).catch(e=>onErr(e));return}
   if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody(1);return}
