@@ -1,5 +1,5 @@
 -- 2026-12-31, pedido del dueño: promo de Año Nuevo (Bs 300 por persona, ya pagada en la reserva).
--- En la mesa: botón "★ Promo Año Nuevo" → cuántas personas → qué falta de cada plato → se manda lo de ahora.
+-- En la mesa: categoría "★ Promo Año Nuevo" con 3 tarjetas que dicen cuánto falta (tope = Personas de la mesa).
 -- Los platos van en la categoría "Promo Año Nuevo" a Bs 0. Al completar el combo (o al cobrar los extras),
 -- pos_promo_close los quita del pedido: así no entran en la caja ni en la factura (el SIAT no acepta
 -- líneas de Bs 0) y, si no queda nada más, la mesa se cierra.
@@ -9,8 +9,6 @@ insert into public.pos_products(id, name, category, price, station, active, sort
   ('pn3', 'Cremoso de copoazú', 'Promo Año Nuevo', 0, 'cocina', true, 3)
 on conflict (id) do nothing;
 
--- personas con promo en la mesa (lo pone el mesero al abrir la promo)
-alter table public.pos_orders add column if not exists promo_pax int;
 
 create or replace function public.pos_promo_close(p_pin text, p_order uuid)
 returns integer
