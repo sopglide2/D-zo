@@ -572,7 +572,8 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .kd .kw{margin:0;color:var(--mut);font-size:13px}.kcs{margin:-6px 0 12px;color:var(--mut);font-size:13px}
 .kd .btn.ok{font-size:16px;padding:12px}
 .prt{display:grid;gap:10px;margin:10px 0}.prt>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
-.prt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.prt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a9a9a;margin-right:6px}.prt .dot.on{background:#2f9e5b}.prt .dot.off{background:#b4232a}
+.prt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.prt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a9a9a;margin-right:6px}.prt .dot.on{background:#2f9e5b}.prt .dot.off{background:#b4232a}.dot.warn{background:#e0a826}
+.pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prt .ph{position:static;background:none;color:inherit;padding:0}.prt .ph b{font-size:17px}
 .prt code{display:block;word-break:break-all;background:rgba(0,0,0,.05);padding:8px;border-radius:8px;font-size:12px}.prt .row{display:flex;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -1602,7 +1603,7 @@ async function loadAll(guard){
     q(sb.from('pos_tickets').select('*').is('done_at',null).order('created_at')),
     q(sb.from('pos_cash_sessions').select('*').is('closed_at',null).limit(1)),
     q(sb.from('pos_cash_sessions').select('id,report').not('closed_at','is',null).order('id',{ascending:false}).limit(30)),
-    rpc('pos_staff_list'),rpc('pos_printers_status').catch(()=>[]),sb.from('pos_map').select('v').eq('id',1).maybeSingle().then(r=>r.data?r.data.v:null,()=>null),
+    rpc('pos_staff_list'),rpc('pos_printers_estado').catch(()=>rpc('pos_printers_status')).catch(()=>[]),sb.from('pos_map').select('v').eq('id',1).maybeSingle().then(r=>r.data?r.data.v:null,()=>null),
     sb.from('pos_tickets').select('id',{count:'exact',head:true}).gte('done_at',day.toISOString()),stkLoad()]);
   /* segunda tanda en paralelo: lo que depende de los pedidos abiertos y de la caja abierta */
   const ids=ords.map(o=>o.id),s0=ses[0]||null;
@@ -1801,8 +1802,17 @@ async function pump(){
   printing=false;if(ui.view==='ajustes')softRender();
 }
 setInterval(()=>{if(LIVE&&ST.on)stationCatchUp()},20000);
-async function refreshPrinters(){if(!LIVE||!sb)return;try{S.printers=await rpc('pos_printers_status');if(ui.view==='ajustes')softRender()}catch(e){}}
-setInterval(refreshPrinters,60000);
+async function refreshPrinters(){if(!LIVE||!sb)return;try{const was=prBad().join();S.printers=await rpc('pos_printers_estado').catch(()=>rpc('pos_printers_status'));if(ui.view==='ajustes'||prBad().join()!==was)softRender()}catch(e){}}
+setInterval(refreshPrinters,20000);
+/* estado de cada impresora: funciona / atascada / sin señal / sale por caja */
+function prState(tg){const p=(S.printers||[]).find(x=>x.target===tg);if(!p)return['off','Sin datos'];
+  if(p.via_caja)return['warn','Sale por caja'];
+  if(!p.last_seen||Date.now()-Date.parse(p.last_seen)>=120000)return['off',p.last_seen?`Sin señal desde ${hm(Date.parse(p.last_seen))}`:'Sin señal'];
+  if(p.pendientes>0&&p.desde&&Date.now()-Date.parse(p.desde)>60000)return['off',`Atascada · ${p.pendientes} sin salir desde ${hm(Date.parse(p.desde))}`];
+  return['on','Funciona']}
+const prBad=()=>LIVE?['cocina','barra','caja'].filter(t=>prState(t)[0]==='off'&&(S.printers||[]).some(x=>x.target===t)):[];
+function prAlertHTML(){if(!LIVE||!isCaja()||ui.view==='ajustes')return'';const b=prBad();if(!b.length)return'';
+  return`<button class="pral" data-act="pral"><i class="dot off"></i><span><b>${b.map(t=>t[0].toUpperCase()+t.slice(1)).join(' y ')} no ${b.length>1?'imprimen':'imprime'}</b> · ${esc(prState(b[0])[1])}</span><u>Ver</u></button>`}
 
 const KLBL={comanda:'Comanda',precuenta:'Precuenta',factura:'Factura / nota',cierre:'Cierre de caja',prueba:'Prueba',cambio:'Cambio'};
 function jobHTML(j){
@@ -3393,6 +3403,7 @@ function openIvRep(c){ui.small='iv';const dv=c.lines.reduce((a,l)=>a+(+l.diff)*(
 function vAjustes(){
   const tg=[['cocina','Comandas de cocina'],['barra','Comandas de barra y precuentas'],['caja','Facturas y cierres de caja']];
   return`<div class="ph3"><div><h2>Ajustes</h2><span>Conexión, impresión y personal</span></div></div>
+  ${netPrintersHTML()}
   <div class="two aj">
    <section class="panel"><h3>Conexión</h3>
     <p class="netbig ${LIVE?(ui.net?'on':'off'):'demo'}">${LIVE?(ui.net?'Conectado a Supabase: todos los equipos ven lo mismo en tiempo real.':'Sin conexión con Supabase. Revisa el internet de este equipo.'):'Modo demostración: los datos se guardan solo en este equipo.'}</p>
@@ -3407,17 +3418,15 @@ function vAjustes(){
     <details class="hlp"><summary>Cómo imprimir sin que aparezca la ventana de impresión</summary><ol><li>Instala la Epson en la laptop, ponla como <b>impresora predeterminada</b> y elige papel de 80 mm.</li><li>Crea un acceso directo de Google Chrome. En "Destino" agrega al final, con un espacio: <code>--kiosk-printing</code></li><li>Abre el sistema con ese acceso directo, entra con un usuario de caja o de administrador y activa la estación aquí.</li><li>Deja esa ventana abierta. Cada comanda, precuenta o factura saldrá sola.</li></ol></details>
     ${ST.log.length?`<h4>Últimas impresiones de este equipo</h4><ul class="plog">${ST.log.map(l=>`<li><span>${hm(l.at)}</span><b>${KLBL[l.kind]||esc(l.kind)}</b><span>${l.payload&&l.payload.table?'Mesa '+esc(l.payload.table):esc(l.target||'')}</span>${LIVE&&Number.isInteger(l.id)?`<button class="lnk" data-act="st_re" data-id="${l.id}">Reimprimir</button>`:''}</li>`).join('')}</ul>`:''}
    </section></div>
-  ${netPrintersHTML()}
   ${isAdmin()?staffHTML():''}`;
 }
 const PTG=[['cocina','Cocina','Comandas de comida'],['barra','Barra','Comandas de bebidas y precuentas'],['caja','Caja','Notas de venta y cierres']];
 function netPrintersHTML(){
   if(!LIVE)return`<section class="panel aj2"><h3>Puente de impresión</h3><p class="sub2">Disponible cuando el sistema está conectado a Supabase.</p></section>`;
-  const st=tg=>{const p=(S.printers||[]).find(x=>x.target===tg);if(!p||!p.last_seen)return['off','Nadie está imprimiendo esta área'];const s=Math.round((Date.now()-Date.parse(p.last_seen))/1000);return s<120?['on',`Conectada · ${esc(p.last_name||'Puente')}`]:['off',`Sin señal desde ${hm(Date.parse(p.last_seen))} (${esc(p.last_name||'')})`]};
   const K=ui.pkeys;
-  return`<section class="panel aj2"><h3>Puente de impresión</h3>
-  <p class="sub2">La laptop que tiene las impresoras USB ejecuta el <b>puente</b> (programa en Node.js, carpeta <code>puente</code> del proyecto). Cuando un mesero envía una comanda, el puente la imprime sola en cocina o en barra. Aquí ves si cada área tiene quién imprima.</p>
-  <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=st(k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span><div class="row"><button class="btn sec" data-act="ptest" data-v="${k}">Imprimir prueba</button></div>${u?`<span class="sub2">Dirección para impresora de red (opcional):</span><code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
+  return`<section class="panel aj2"><h3>Impresoras</h3>
+  <p class="sub2">Si cocina o barra no imprimen, pásala a <b>Por caja</b>: sus comandas salen en caja. Cuando se arregle, vuelve a <b>Impresora</b>.</p>
+  <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=prState(k),p=(S.printers||[]).find(x=>x.target===k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span><div class="row">${k!=='caja'?`<div class="seg prsw"><button class="chip ${p&&p.via_caja?'':'on'}" data-act="pvia" data-v="${k}" data-on="0">Impresora</button><button class="chip ${p&&p.via_caja?'on':''}" data-act="pvia" data-v="${k}" data-on="1">Por caja</button></div>`:''}<button class="btn sec" data-act="ptest" data-v="${k}">Probar</button></div>${u?`<span class="sub2">Dirección para impresora de red (opcional):</span><code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
   <p class="sub2">Si el puente está conectado, una laptop con la "estación de impresión" del navegador no imprime esa área, así no sale doble.</p>
   <details class="hlp"><summary>Opcional: impresora de red Epson sin laptop</summary><p class="sub2">Si algún día compran una Epson con WiFi o cable de red y Server Direct Print (TM-m30II/III, TM-m50, TM-T88VI/VII, TM-L100), puede imprimir sin laptop.</p>${isAdmin()&&!K?`<button class="btn sec" data-act="pkeys">Ver direcciones para configurar</button>`:''}<ol>
    <li>Para saber la IP de la impresora: apágala, mantén presionado <b>FEED</b> y enciéndela.</li>
@@ -3478,7 +3487,7 @@ function render(){
   // conservar la posición de scroll al re-dibujar la misma vista (agregar productos, cambios en vivo)
   const keep=!changed&&lastView!==null,sc=[];let wy=0;
   if(keep){wy=window.scrollY;m.querySelectorAll('*').forEach((e,i)=>{if(e.scrollTop>0||e.scrollLeft>0)sc.push([e.id?'#'+e.id:null,e.className&&typeof e.className==='string'?e.className:null,[...m.querySelectorAll(e.tagName)].indexOf(e),e.tagName,e.scrollTop,e.scrollLeft])})}
-  m.innerHTML=v();
+  m.innerHTML=prAlertHTML()+v();
   const restore=()=>{if(!keep)return;sc.forEach(([id,cl,ix,tag,top,left])=>{const e=id?m.querySelector(id):[...m.querySelectorAll(tag)][ix];if(e&&(!cl||e.className===cl||id)){e.scrollTop=top;e.scrollLeft=left}});if(Math.abs(window.scrollY-wy)>1)window.scrollTo(0,wy)};
   restore();
   if(ui.view==='mesas')initMap();
@@ -4016,7 +4025,10 @@ document.addEventListener('click',e=>{
   if(a==='kf'){ui.kf=b.dataset.v;render();return}
   if(a==='pkeys'){loadPKeys();return}
   if(a==='pcopy'){const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Dirección copiada')).catch(()=>{prompt('Copia esta dirección:',u)});return}
-  if(a==='ptest'){rpc('pos_test_print',{p_target:b.dataset.v,p_by:uname()}).then(()=>toast('Prueba enviada a '+b.dataset.v)).catch(e=>toast(errMsg(e)));return}
+  if(a==='ptest'){rpc('pos_test_print',{p_target:b.dataset.v,p_by:uname()}).then(()=>{toast('Prueba enviada a '+b.dataset.v);setTimeout(refreshPrinters,8000)}).catch(e=>toast(errMsg(e)));return}
+  if(a==='pvia'){const k=b.dataset.v,on=b.dataset.on==='1',p=(S.printers||[]).find(x=>x.target===k);if(!p||!!p.via_caja===on)return;p.via_caja=on;render();
+    rpc('pos_printer_via_caja',{p_pin:ui.user.token,p_target:k,p_on:on}).then(n=>{toast(on?`${k[0].toUpperCase()+k.slice(1)} sale por caja${n?` · ${n} en espera salen ahora`:''}`:`${k[0].toUpperCase()+k.slice(1)} vuelve a su impresora`);refreshPrinters()}).catch(e=>{p.via_caja=!on;render();toast(errMsg(e))});return}
+  if(a==='pral'){location.hash='ajustes';return}
   if(a==='pnewkey'){if(confirm('¿Cambiar la clave de la impresora de '+b.dataset.v+'? Tendrás que volver a configurarla.'))rpc('pos_printer_set',{p_token:ui.user.token,p_target:b.dataset.v,p_enabled:true,p_new_key:true}).then(loadPKeys).catch(e=>onErr(e));return}
   if(a==='cat'){ui.cat=b.dataset.c;ui.q='';const q=$('#q');if(q)q.value='';menuBody(1);return}
   if(a==='add'&&t&&stkCan(b.dataset.m,t)<=0){toast(`${M[b.dataset.m]?.n||'Producto'} agotado`);return}

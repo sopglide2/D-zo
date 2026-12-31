@@ -74,7 +74,7 @@ async function sendToPrinter(p, bytes, docName) {
   if (p.tipo === 'red') {
     // impresora con cable de red o WiFi, puerto 9100
     await new Promise((resolve, reject) => {
-      const s = net.createConnection({ host: p.ip, port: p.puerto || 9100 });
+      const s = net.createConnection({ host: p.ip, port: p.puerto || 9100, ...(p.origen ? { localAddress: p.origen } : {}) });
       s.setTimeout(10000, () => { s.destroy(); reject(new Error('La impresora no responde en ' + p.ip)); });
       s.on('error', reject);
       s.on('connect', () => s.end(bytes));
@@ -160,7 +160,8 @@ async function main() {
   for (;;) {
     try {
       if (Date.now() - lastPing > 30000) { await db.rpc('pos_bridge_ping', { p_targets: targets, p_name: cfg.nombre }); lastPing = Date.now(); }
-      const jobs = await db.pending(targets);
+      // cada impresora pide sus propios pendientes: si cocina o barra se traban, caja sigue imprimiendo
+      const jobs = (await Promise.all(targets.map((t) => db.pending([t])))).flat();
       if (online !== true) { log('Conectado a Supabase.'); online = true; }
       for (const j of jobs || []) {
         if (busy.has(j.id)) continue;
