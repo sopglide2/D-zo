@@ -127,6 +127,8 @@ export function renderTicket(job, opts = {}) {
   W = opts.columnas || 48; ACC = opts.acentos !== false; const tz = opts.zona || 'America/La_Paz';
   const p = job.payload || {}, d = new Doc();
   const at = when(p.at || Date.parse(job.created_at) || Date.now(), tz);
+  // cocina o barra en "Por caja": la comanda sale en caja y dice para quién es
+  if (p.area && (job.kind === 'comanda' || job.kind === 'cambio')) { d.line('PARA ' + String(p.area).toUpperCase(), { align: 'center', em: true, dw: true, dh: true }); d.feed(1); }
 
   if (job.kind === 'comanda') {
     if (p.copia) d.line('*** COPIA ***', { align: 'center', em: true });
