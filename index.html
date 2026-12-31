@@ -177,7 +177,16 @@ html,body,button,a,input,select,label,textarea{touch-action:manipulation}
 .lthumb{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center}.lthumb svg{width:120%;height:120%}
 .lmid{min-width:0;display:grid;gap:2px}.lmeta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.lmeta .tag{margin:0}
 .lmeta .ppd{color:var(--ok);font-weight:600}
-.chip.promo{color:var(--ok);font-weight:700}.chip.promo.on{color:var(--ok)}.pcnt{color:var(--ok)}.pcnt.full{color:var(--mut)}
+.chip.promo{color:var(--ok);font-weight:700}
+.prm .prm-q{margin:18px 4px 6px;font-size:18px;font-weight:600;text-align:center}
+.prm .prm-n{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0 22px}.prm .prm-n .btn{width:64px;height:64px;font-size:28px;border-radius:50%}.prm .prm-n b{font-size:56px;min-width:80px;text-align:center}
+.prm .prm-sub{margin:10px 4px 4px;color:var(--mut);display:flex;align-items:center;gap:10px}.prm .prm-lk{min-height:36px;padding:0 12px;border-radius:99px;border:0;font:inherit;font-weight:600;color:var(--ink)}
+.prm .prm-l{list-style:none;margin:6px 0;padding:0;display:grid;gap:10px;max-height:calc(78vh - 250px);overflow:auto}
+.prm .prm-l li{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.prm .prm-l li.done{opacity:.6}.prm .prm-d{display:grid;gap:2px}.prm .prm-d b{font-size:17px}.prm .prm-d span{color:var(--ok);font-weight:700}
+.prm .prm-s{display:flex;align-items:center;gap:10px}.prm .prm-s button{width:48px;height:48px;border-radius:14px;border:0;font-size:22px;font-weight:700}.prm .prm-s b{font-size:22px;min-width:26px;text-align:center}
+.prm .prm-nt{grid-column:1/-1;min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:transparent;color:var(--ink)}
+.prm .prm-a{display:grid;margin-top:14px}.prm .prm-a .btn{min-height:54px;font-size:17px}.prm .prm-ok{text-align:center;color:var(--ok);font-weight:700;font-size:18px;margin:8px 0}
 .lright{display:grid;justify-items:end;gap:6px}
 .tkempty{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;color:var(--mut);padding:20px}.tkempty svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.6}
 .tkf{border-top:1px solid var(--line);padding:12px 16px 16px;background:var(--card);display:grid;gap:6px}
@@ -1593,7 +1602,7 @@ function reload(){clearTimeout(rlT);rlT=setTimeout(async()=>{if(rqn)return;try{a
 
 function setMenu(list){PRODS=list;MENU=list.filter(p=>p.on!==false);
   M=Object.fromEntries(PRODS.map(m=>[m.id,m]));
-  CATS=[...new Set(MENU.map(m=>m.c))].sort((a,b)=>/^promo/i.test(b)-/^promo/i.test(a));if(!CATS.includes(ui.cat))ui.cat=CATS[0]||'';
+  CATS=[...new Set(MENU.map(m=>m.c))].filter(c=>!/^promo/i.test(c));if(!CATS.includes(ui.cat))ui.cat=CATS[0]||'';
 }
 function applyMenu(prods){setMenu(prods.map(p=>({id:p.id,n:p.name,c:p.category,p:+p.price,st:p.station==='cocina'?'c':'b',on:p.active,iv:p.img_v||null})));FOTO=!prods.length||('img_v' in prods[0]);imgSync()}
 const prodDB={async save(o){if(LIVE){const id=await rpc('pos_product_save',{p_pin:ui.user.token,p_id:o.id||null,p_name:o.n,p_price:o.p,p_category:o.c,p_station:o.st==='c'?'cocina':'barra',p_active:o.on});await reload();return o.id||id}
@@ -1624,7 +1633,7 @@ async function loadAll(guard){
   S={live:true,staff:stf,printers:prn||[],
     tables:tbls.map(d=>{const o=byT[d.id];return{id:d.id,zone:d.zone,order:o?o.id:null,
       items:o?items.filter(i=>i.order_id===o.id&&!i.paid_sale).map(i=>({id:i.id,mid:i.product_id,q:i.qty,p:i.price!=null?+i.price:undefined,sent:!!i.sent_at,note:i.note||'',seat:i.seat??null})).filter(i=>M[i.mid]):[],
-      waiter:o?(o.waiter_name||''):'',plan:o?(o.pay_plan||{}):{},opened:o?Date.parse(o.opened_at):0,bill:o?o.bill_requested:false,pax:o?o.pax:2}}),
+      waiter:o?(o.waiter_name||''):'',plan:o?(o.pay_plan||{}):{},opened:o?Date.parse(o.opened_at):0,bill:o?o.bill_requested:false,pax:o?o.pax:2,promo:o?(o.promo_pax??null):null}}),
     kds:tks.map(k=>({id:k.id,table:k.table_id,st:k.station==='cocina'?'c':'b',t:Date.parse(k.created_at),done:false,items:k.items||[]})),
     kdsDone:dn.count||0,
     session:s0?{id:s0.id,opened:Date.parse(s0.opened_at),fondo:+s0.fondo,auto:s0.auto}:null,
@@ -1875,8 +1884,10 @@ const tTotal=t=>t.items.reduce((a,i)=>a+ip(i)*i.q,0);
    (servidor: pos_promo_close, migración 054), así no entra en la caja ni en la factura. */
 const isPromo=i=>!!i&&!!M[i.mid]&&/^promo/i.test(M[i.mid].c||'')&&ip(i)===0;
 const allPromo=t=>t.items.length>0&&t.items.every(isPromo);
-const promoFull=(t,mid)=>!!t&&!!M[mid]&&/^promo/i.test(M[mid].c||'')&&!M[mid].p&&t.items.filter(i=>i.mid===mid).reduce((a,i)=>a+i.q,0)>=t.pax;
-const promoMsg=(t,mid)=>toast(`Ya pidieron ${t.pax} de ${M[mid].n} (${t.pax} persona${t.pax===1?'':'s'}). Si son más, cambia Personas.`);
+const PROMO=()=>MENU.filter(m=>/^promo/i.test(m.c||'')&&!m.p);
+const pCount=(t,mid)=>t.items.filter(i=>i.mid===mid).reduce((a,i)=>a+i.q,0);
+const promoFull=(t,mid)=>!!t&&!!M[mid]&&/^promo/i.test(M[mid].c||'')&&!M[mid].p&&pCount(t,mid)>=(t.promo||t.pax);
+const promoMsg=(t,mid)=>toast(`Ya se pidieron los ${t.promo||t.pax} de ${M[mid].n}.`);
 const hasSeats=t=>t.items.some(i=>i.seat!=null);
 const seatItems=(t,s)=>s==null?t.items:t.items.filter(i=>s===0?i.seat==null:i.seat===s);
 function seatGroups(t){const g=new Map();t.items.forEach(i=>{const k=i.seat??0;g.set(k,(g.get(k)||0)+ip(i)*i.q)});return[...g].sort((a,b)=>(a[0]||999)-(b[0]||999))}
@@ -2223,10 +2234,10 @@ function planHTML(tb){
 let lastCat=null;
 function menuBody(anim){
   const q=ui.q.trim().toLowerCase();
-  const list=MENU.filter(m=>q?m.n.toLowerCase().includes(q):m.c===ui.cat);
-  $('#chips').innerHTML=CATS.map(c=>`<button class="chip ${!q&&c===ui.cat?'on':''}${/^promo/i.test(c)?' promo':''}" data-act="cat" data-c="${c}">${/^promo/i.test(c)?'★ ':''}${c}</button>`).join('');
+  const list=MENU.filter(m=>!/^promo/i.test(m.c||'')&&(q?m.n.toLowerCase().includes(q):m.c===ui.cat));
+  $('#chips').innerHTML=(PROMO().length&&ui.table&&ui.table!==SV?'<button class="chip promo" data-act="promo">★ Promo Año Nuevo</button>':'')+CATS.map(c=>`<button class="chip ${!q&&c===ui.cat?'on':''}" data-act="cat" data-c="${c}">${c}</button>`).join('');
   const t=ui.table&&T(ui.table),inT=id=>t?t.items.filter(i=>i.mid===id).reduce((a,i)=>a+i.q,0):0;
-  $('#items').innerHTML=list.length?list.map(m=>{const n=inT(m.id),cn=stkCan(m.id,T(ui.table));return`<div class="itw${n?' on':''}"><button class="it${cn<=0?' agot':''}" data-act="add" data-m="${m.id}" aria-label="Agregar ${esc(m.n)}"><div class="ph2" style="background:${catBg(m.c)}">${foodSVG(m)}${cn<=0?'<span class="agt">Agotado</span>':cn<=5?`<span class="qd">Quedan ${cn}</span>`:isFinite(cn)?`<span class="qd qn">${cn} disp.</span>`:''}</div><div class="itx"><span>${esc(m.n)}</span><div><b>${!m.p&&/^promo/i.test(m.c||'')?(t?`<span class="pcnt${n>=t.pax?' full':''}">${n} de ${t.pax}</span>`:'Ya pagado'):bs(m.p)}</b><i>${m.st==='c'?'Cocina':'Barra'}</i></div></div></button>${n?`<div class="stp"><button class="sm" data-act="sub" data-m="${m.id}" aria-label="Quitar uno de ${esc(m.n)}"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${n}</b><button class="sm sp" data-act="add" data-m="${m.id}" aria-label="Agregar uno de ${esc(m.n)}"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>`:''}</div>`}).join(''):'<p class="empty">Sin resultados</p>';
+  $('#items').innerHTML=list.length?list.map(m=>{const n=inT(m.id),cn=stkCan(m.id,T(ui.table));return`<div class="itw${n?' on':''}"><button class="it${cn<=0?' agot':''}" data-act="add" data-m="${m.id}" aria-label="Agregar ${esc(m.n)}"><div class="ph2" style="background:${catBg(m.c)}">${foodSVG(m)}${cn<=0?'<span class="agt">Agotado</span>':cn<=5?`<span class="qd">Quedan ${cn}</span>`:isFinite(cn)?`<span class="qd qn">${cn} disp.</span>`:''}</div><div class="itx"><span>${esc(m.n)}</span><div><b>${bs(m.p)}</b><i>${m.st==='c'?'Cocina':'Barra'}</i></div></div></button>${n?`<div class="stp"><button class="sm" data-act="sub" data-m="${m.id}" aria-label="Quitar uno de ${esc(m.n)}"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${n}</b><button class="sm sp" data-act="add" data-m="${m.id}" aria-label="Agregar uno de ${esc(m.n)}"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>`:''}</div>`}).join(''):'<p class="empty">Sin resultados</p>';
   if(anim!==null&&!RM){const d=lastCat===null?0:Math.sign(CATS.indexOf(ui.cat)-CATS.indexOf(lastCat))*30;if(anim===0||lastCat!==ui.cat||q)stagger('#items .itw',d,d?0:14,22)}
   lastCat=ui.cat;
 }
@@ -2300,12 +2311,33 @@ function sendOrder(t){
 }
 /* Cortesía de admin: la comanda sale a barra/cocina y esos productos desaparecen del pedido.
    No se cobra ni se registra; no toca el stock: las cortesías se escriben en Almacén (servidor: pos_gift_send, migración 049). */
+/* Panel de la promo: cuántas personas → qué falta → elegir lo de ahora y mandar la comanda.
+   Al completar el combo, si no hay nada más en la mesa, la mesa se cierra sola. */
+function promoOpen(t){const sent=Math.max(0,...PROMO().map(m=>pCount(t,m.id)));ui.small='prm';ui.prm={tid:t.id,n:t.promo||0,np:t.promo||Math.max(t.pax||2,sent,1),step:t.promo?2:1,q:{},note:{}};promoPaint(true)}
+function promoPaint(first){const p=ui.prm,t=p&&T(p.tid);if(!t){closeSmall();return}
+  const ds=PROMO();let body;
+  if(p.step===1)body=`<p class="prm-q">¿Cuántas personas tienen la promo?</p><div class="prm-n"><button class="btn" data-act="prmn" data-v="-1" aria-label="Menos">−</button><b class="tabular">${p.np}</b><button class="btn" data-act="prmn" data-v="1" aria-label="Más">+</button></div><div class="prm-a"><button class="btn pri" data-act="prmok">Seguir</button></div>`;
+  else{const left=ds.reduce((a,m)=>a+Math.max(p.n-pCount(t,m.id),0),0),tot=ds.reduce((a,m)=>a+(p.q[m.id]||0),0);
+    body=`<p class="prm-sub">${p.n} persona${p.n===1?'':'s'} <button class="prm-lk" data-act="prmpx">Cambiar</button></p><ul class="prm-l">${ds.map(m=>{const fal=Math.max(p.n-pCount(t,m.id),0),k=p.q[m.id]||0;
+      return`<li class="${fal?'':'done'}"><div class="prm-d"><b>${esc(m.n)}</b><span>${fal?`Falta ${fal}`:'Completo ✓'}</span></div>${fal?`<div class="prm-s"><button data-act="prmq" data-m="${m.id}" data-v="-1" aria-label="Menos" ${k?'':'disabled'}>−</button><b class="tabular">${k}</b><button data-act="prmq" data-m="${m.id}" data-v="1" aria-label="Más" ${k<fal?'':'disabled'}>+</button></div>`:''}${k?`<input class="prm-nt" data-m="${m.id}" placeholder="Nota (ej: sin mariscos)" value="${esc(p.note[m.id]||'')}">`:''}</li>`}).join('')}</ul>
+    <div class="prm-a">${left?`<button class="btn pri" data-act="prmgo" ${tot?'':'disabled'}>Enviar comanda${tot?` (${tot})`:''}</button>`:'<p class="prm-ok">Promo completa ✓</p>'}</div>`}
+  const html=`<header class="kmh"><div><h2>★ Promo Año Nuevo</h2><span>${esc(tName(t.id))}</span></div>${xBtn()}</header>${body}`;
+  if(first)smallOpen('prm',html);else $('#modal').innerHTML=html}
+function promoGo(){const p=ui.prm,t=p&&T(p.tid);if(!t)return;const ds=PROMO();let n=0;
+  ds.forEach(m=>{const k=Math.min(p.q[m.id]||0,Math.max(p.n-pCount(t,m.id),0));for(let j=0;j<k;j++){DB.add(t,m.id);n++}
+    const nt=(p.note[m.id]||'').trim();if(k&&nt){const ix=t.items.findIndex(i=>i.mid===m.id&&!i.sent&&!i.note);if(ix>=0)DB.noteN(t,ix,k,nt)}});
+  if(!n)return;
+  t.promo=p.n;if(LIVE)remote(()=>q(sb.from('pos_orders').update({promo_pax:p.n}).eq('table_id',t.id).eq('status','open')));
+  const g=cmxPend(t);DB.send(t);if(!LIVE)save();
+  const done=ds.every(m=>pCount(t,m.id)>=p.n);ui.prm=null;closeSmall();
+  if(done&&allPromo(t))promoClose(t,true);else render();
+  cmxShow(t,g)}
 /* Mesa solo con la promo ya pagada: se cierra sin cobro (no entra en caja ni factura). */
-function promoClose(t){const nm=tName(t.id);
+function promoClose(t,auto){const nm=tName(t.id);
   if(LIVE){const pin=ui.user.token;
     remote(async()=>{const o=t.order||(await q(sb.from('pos_orders').select('id').eq('table_id',t.id).eq('status','open').limit(1)))[0]?.id;if(!o)throw new Error('Sincronizando la cuenta, intenta otra vez');return rpc('pos_promo_close',{p_pin:pin,p_order:o})})}
   Object.assign(t,{items:[],bill:false,opened:0,pax:2});if(LIVE)t.order=null;else save();
-  ui.table=null;render();toast(`${nm} cerrada · promo ya pagada`)}
+  ui.table=null;render();toast(auto?`${nm}: promo completa, mesa cerrada`:`${nm} cerrada · promo ya pagada`)}
 function giftSend(t){
   const nw=t.items.filter(i=>!i.sent);if(!nw.length)return;
   const g=cmxPend(t),n=nw.reduce((a,i)=>a+i.q,0),nm=tName(t.id);
@@ -4094,6 +4126,12 @@ document.addEventListener('click',e=>{
   if(a==='plango'&&ui.plan&&t){const bad=Object.entries(ui.plan).find(([k,v])=>v.m==='mixto'&&Math.abs(r2(MIXK.reduce((a,x)=>a+(+(v.split||{})[x]||0),0))-ui.planTot[k])>.005&&Object.keys(v.split||{}).length);if(bad){toast(`${bad[0]==='all'?'Toda la mesa':bad[0]==='0'?'Sin asignar':'Persona '+bad[0]}: el mixto no suma el total`);return}const pl=ui.plan;ui.plan=null;closeSmall();DB.bill(t,pl);render();return}
   if(a==='pay'&&t&&isCaja()){ui.payFrom='order';openPay();return}
   if(a==='pclose'&&t&&isCaja()&&allPromo(t)){promoClose(t);return}
+  if(a==='promo'&&t){promoOpen(t);return}
+  if(a==='prmn'&&ui.prm){const p=ui.prm,t2=T(p.tid),min=Math.max(1,...PROMO().map(m=>pCount(t2,m.id)));p.np=Math.min(50,Math.max(min,p.np+ +b.dataset.v));promoPaint();return}
+  if(a==='prmok'&&ui.prm){ui.prm.n=ui.prm.np;ui.prm.step=2;ui.prm.q={};promoPaint();return}
+  if(a==='prmpx'&&ui.prm){ui.prm.step=1;ui.prm.np=ui.prm.n;promoPaint();return}
+  if(a==='prmq'&&ui.prm){const p=ui.prm,t2=T(p.tid),mid=b.dataset.m,fal=Math.max(p.n-pCount(t2,mid),0);p.q[mid]=Math.min(fal,Math.max(0,(p.q[mid]||0)+ +b.dataset.v));promoPaint();return}
+  if(a==='prmgo'&&ui.prm){promoGo();return}
   if(a==='pback'){closePay();return}
   if(a==='sheet'){setSheet(!ui.sheet);return}
   if(a==='kopen'){openKd(b.dataset.t,b.dataset.st);return}
@@ -4214,6 +4252,7 @@ if(a==='mvchip'){const m=$('#mmot');if(m){m.value=b.dataset.v;$$('.mv-chips butt
 });
 document.addEventListener('input',e=>{
   const id=e.target.id,t=ui.table&&T(ui.table);
+  if(e.target.classList.contains('prm-nt')&&ui.prm){ui.prm.note[e.target.dataset.m]=e.target.value;return}
   if(id==='q'){ui.q=e.target.value;menuBody(1)}
   else if(id==='chq'&&ui.chg){ui.chg.q=e.target.value;chBody()}
   else if(e.target.classList&&e.target.classList.contains('planin')&&ui.plan){const k=e.target.dataset.k,f=e.target.dataset.f,v=ui.plan[k];if(v){if(f==='recv')v.recv=e.target.value===''?undefined:+e.target.value;else{v.split=v.split||{};if(e.target.value==='')delete v.split[f];else v.split[f]=+e.target.value}planRefresh(k)}}

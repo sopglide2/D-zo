@@ -1,12 +1,16 @@
 -- 2026-12-31, pedido del dueño: promo de Año Nuevo (Bs 300 por persona, ya pagada en la reserva).
--- Los platos van en la categoría "Promo Año Nuevo" a Bs 0: la mesa los comanda por tiempos, como siempre.
--- Al cobrar (si pidieron algo más) o al tocar "Cerrar mesa" (si no), pos_promo_close los quita del pedido:
--- así no entran en la caja ni en la factura (el SIAT no acepta líneas de Bs 0) y la mesa se cierra.
+-- En la mesa: botón "★ Promo Año Nuevo" → cuántas personas → qué falta de cada plato → se manda lo de ahora.
+-- Los platos van en la categoría "Promo Año Nuevo" a Bs 0. Al completar el combo (o al cobrar los extras),
+-- pos_promo_close los quita del pedido: así no entran en la caja ni en la factura (el SIAT no acepta
+-- líneas de Bs 0) y, si no queda nada más, la mesa se cierra.
 insert into public.pos_products(id, name, category, price, station, active, sort) values
   ('pn1', 'Ceviche de autor', 'Promo Año Nuevo', 0, 'cocina', true, 1),
   ('pn2', 'Chaufa mar y tierra', 'Promo Año Nuevo', 0, 'cocina', true, 2),
   ('pn3', 'Cremoso de copoazú', 'Promo Año Nuevo', 0, 'cocina', true, 3)
 on conflict (id) do nothing;
+
+-- personas con promo en la mesa (lo pone el mesero al abrir la promo)
+alter table public.pos_orders add column if not exists promo_pax int;
 
 create or replace function public.pos_promo_close(p_pin text, p_order uuid)
 returns integer
@@ -16,7 +20,7 @@ set search_path to 'public', 'extensions'
 as $function$
 declare s public.pos_staff; o public.pos_orders; v_n int;
 begin
-  s := public.pos_staff_by_pin(p_pin, array['caja','admin']);
+  s := public.pos_staff_by_pin(p_pin);  -- mesero, caja o admin
   select * into o from public.pos_orders where id = p_order for update;
   if o.id is null or o.status <> 'open' then raise exception 'La cuenta no está abierta'; end if;
   -- quitar la promo del pedido sin mover el inventario
