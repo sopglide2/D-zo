@@ -1776,6 +1776,7 @@ function logout(){if(LIVE&&ui.user&&ui.user.token)rpc('pos_logout',{p_token:ui.u
 /* ===== estación de impresión (puente) ===== */
 let ST={on:false,targets:['cocina'],name:'Cocina',log:[]};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('pos_station')||'{}'))}catch(e){}
+ST.on=false; // 2026-12-31: estación del navegador quitada (dueño); imprime solo el puente
 const saveST=()=>{try{localStorage.setItem('pos_station',JSON.stringify(ST))}catch(e){}};
 let PQ=[],printing=false;
 const sdpOn=tg=>LIVE&&(S.printers||[]).some(p=>p.target===tg&&p.enabled&&p.last_seen&&Date.now()-Date.parse(p.last_seen)<120000);
@@ -3422,19 +3423,10 @@ function vAjustes(){
   const tg=[['cocina','Comandas de cocina'],['barra','Comandas de barra y precuentas'],['caja','Facturas y cierres de caja']];
   return`<div class="ph3"><div><h2>Ajustes</h2><span>Conexión, impresión y personal</span></div></div>
   ${netPrintersHTML()}
-  <div class="two aj">
+  <div class="aj">
    <section class="panel"><h3>Conexión</h3>
     <p class="netbig ${LIVE?(ui.net?'on':'off'):'demo'}">${LIVE?(ui.net?'Conectado a Supabase: todos los equipos ven lo mismo en tiempo real.':'Sin conexión con Supabase. Revisa el internet de este equipo.'):'Modo demostración: los datos se guardan solo en este equipo.'}</p>
     <p class="sub2">Usuario actual: <b>${esc(uname())}</b> · ${ROLE[ui.user?.role]||''}</p>
-   </section>
-   <section class="panel"><h3>Este equipo como estación de impresión</h3>
-    <p class="sub2">Alternativa al puente Node.js: imprime desde esta ventana del navegador. <b>Si ya usas el puente, déjalo apagado.</b></p>
-    <div class="swr"><button class="sw ${ST.on?'on':''}" data-act="st_on" role="switch" aria-checked="${ST.on}" aria-label="Estación de impresión"><i></i></button><b>${ST.on?'Estación activa':'Estación apagada'}</b></div>
-    <label class="fl">Nombre de este equipo<input id="stname" value="${esc(ST.name)}" maxlength="30" placeholder="Ej. Laptop cocina"></label>
-    <div class="tgs"><span class="sub2">Este equipo imprime:</span>${tg.map(([k,l])=>`<button class="tg ${ST.targets.includes(k)?'on':''}" data-act="st_t" data-v="${k}" aria-pressed="${ST.targets.includes(k)}"><i></i>${l}</button>`).join('')}</div>
-    <button class="btn sec" data-act="st_test">Imprimir página de prueba</button>
-    <details class="hlp"><summary>Cómo imprimir sin que aparezca la ventana de impresión</summary><ol><li>Instala la Epson en la laptop, ponla como <b>impresora predeterminada</b> y elige papel de 80 mm.</li><li>Crea un acceso directo de Google Chrome. En "Destino" agrega al final, con un espacio: <code>--kiosk-printing</code></li><li>Abre el sistema con ese acceso directo, entra con un usuario de caja o de administrador y activa la estación aquí.</li><li>Deja esa ventana abierta. Cada comanda, precuenta o factura saldrá sola.</li></ol></details>
-    ${ST.log.length?`<h4>Últimas impresiones de este equipo</h4><ul class="plog">${ST.log.map(l=>`<li><span>${hm(l.at)}</span><b>${KLBL[l.kind]||esc(l.kind)}</b><span>${l.payload&&l.payload.table?'Mesa '+esc(l.payload.table):esc(l.target||'')}</span>${LIVE&&Number.isInteger(l.id)?`<button class="lnk" data-act="st_re" data-id="${l.id}">Reimprimir</button>`:''}</li>`).join('')}</ul>`:''}
    </section></div>
   ${isAdmin()?staffHTML():''}`;
 }
@@ -3445,7 +3437,6 @@ function netPrintersHTML(){
   return`<section class="panel aj2"><h3>Impresoras</h3>
   <p class="sub2">Si cocina o barra no imprimen, pásala a <b>Por caja</b>: sus comandas salen en caja. Cuando se arregle, vuelve a <b>Impresora</b>.</p>
   <div class="prt">${PTG.map(([k,l,d])=>{const[c,txt]=prState(k),p=(S.printers||[]).find(x=>x.target===k),key=K&&K.find(x=>x.target===k),u=key?`${SUPA.url}/functions/v1/pos-print?t=${k}&k=${key.key}`:'';return`<div><div class="ph"><b>${l}</b><span><i class="dot ${c}"></i>${txt}</span></div><span class="sub2">${d}</span><div class="row">${k!=='caja'?`<div class="prsw ${p&&p.via_caja?'r':''}" data-v="${k}"><i class="prk" aria-hidden="true"></i><button class="chip ${p&&p.via_caja?'':'on'}" data-act="pvia" data-v="${k}" data-on="0">Impresora</button><button class="chip ${p&&p.via_caja?'on':''}" data-act="pvia" data-v="${k}" data-on="1">Por caja</button></div>`:''}<button class="btn sec" data-act="ptest" data-v="${k}">Probar</button></div>${u?`<span class="sub2">Dirección para impresora de red (opcional):</span><code>${esc(u)}</code><div class="row"><button class="btn sec" data-act="pcopy" data-u="${esc(u)}">Copiar dirección</button><button class="lnk" data-act="pnewkey" data-v="${k}">Cambiar clave</button></div>`:''}</div>`}).join('')}</div>
-  <p class="sub2">Si el puente está conectado, una laptop con la "estación de impresión" del navegador no imprime esa área, así no sale doble.</p>
   <details class="hlp"><summary>Opcional: impresora de red Epson sin laptop</summary><p class="sub2">Si algún día compran una Epson con WiFi o cable de red y Server Direct Print (TM-m30II/III, TM-m50, TM-T88VI/VII, TM-L100), puede imprimir sin laptop.</p>${isAdmin()&&!K?`<button class="btn sec" data-act="pkeys">Ver direcciones para configurar</button>`:''}<ol>
    <li>Para saber la IP de la impresora: apágala, mantén presionado <b>FEED</b> y enciéndela.</li>
    <li>Abre esa IP en el navegador, entra con el usuario <b>epson</b> (la contraseña está en la etiqueta).</li>
