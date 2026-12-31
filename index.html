@@ -578,6 +578,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .kd .btn.ok{font-size:16px;padding:12px}
 .prt{display:grid;gap:10px;margin:10px 0}.prt>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .prt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.prt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a9a9a;margin-right:6px}.prt .dot.on{background:#2f9e5b}.prt .dot.off{background:#b4232a}.dot.warn{background:#e0a826}
+.evb{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#e0a826 22%,var(--bg))}.evb .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#e0a826}.evsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.evsw .chip{min-height:44px}
 .pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .prk{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--card);box-shadow:4px 4px 10px var(--nu-d),-3px -3px 8px var(--nu-l);transition:transform .42s cubic-bezier(.34,1.45,.55,1);will-change:transform}
 .prsw.r .prk{transform:translateX(100%)}.prsw.drag .prk{transition:none}
@@ -1559,7 +1560,7 @@ let MENU=[
 let M=Object.fromEntries(MENU.map(m=>[m.id,m]));let PRODS=MENU;
 let WAITERS=['Ana','Luis','Carla'];
 /* Salón por ticket: la caja cobra al momento, sin factura, y sale un ticket para la barra */
-let SALON={ticket:true};const salonTk=t=>!!(t&&t.id==='SV'&&SALON.ticket);
+let SALON={ticket:true};let EVT={on:false};const evOn=()=>!!(EVT.on&&EVT.hasta&&Date.now()<Date.parse(EVT.hasta));const evHasta=()=>{try{return new Date(EVT.hasta).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return''}};const salonTk=t=>!!(t&&t.id==='SV'&&SALON.ticket);
 /* SV = venta directa del salón: la cajera elige productos y cobra sin escoger mesa (no aparece en el plano) */
 const SV='SV',vis=t=>t.id!==SV,tName=id=>id===SV?'Venta rápida':'Mesa '+id;
 const ZONES_DEF=[['Salón','S',8],['Terraza','T',8]];let ZONES=ZONES_DEF;
@@ -1620,7 +1621,7 @@ async function loadAll(guard){
   const [items,sales,moves]=await Promise.all([ids.length?q(sb.from('pos_order_items').select('*').in('order_id',ids).order('created_at')):[],
     s0?q(sb.from('pos_sales').select('*').eq('session_id',s0.id).order('id')):[],s0?q(sb.from('pos_cash_moves').select('*').eq('session_id',s0.id).order('id')):[]]);
   if(guard&&(rqn||g0!==opGen))throw STALE;
-  applyMenu(prods);MAP=mapv;sb.from('pos_config').select('v').eq('k','salon').maybeSingle().then(r=>{const v=r&&r.data&&r.data.v;const on=!v||v.ticket!==false;if(on!==SALON.ticket){SALON.ticket=on;render()}},()=>{});
+  applyMenu(prods);MAP=mapv;sb.from('pos_config').select('v').eq('k','evento').maybeSingle().then(r=>{const v=(r&&r.data&&r.data.v)||{on:false};const was=evOn();EVT=v;if(evOn()!==was)render()},()=>{});sb.from('pos_config').select('v').eq('k','salon').maybeSingle().then(r=>{const v=r&&r.data&&r.data.v;const on=!v||v.ticket!==false;if(on!==SALON.ticket){SALON.ticket=on;render()}},()=>{});
   ZONES=[...new Set(tbls.map(t=>t.zone))].map(z=>[z]);
   WAITERS=stf.filter(s=>s.active&&s.role==='mesero').map(s=>s.name);
   const byT=Object.fromEntries(ords.map(o=>[o.table_id,o]));
@@ -2268,7 +2269,7 @@ function cmxNoise(len,f0,f1,vol,type,r){if(!pyAC)return;if(!r){sndWake().then(()
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+len*.25);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(pyAC.destination);s.start(t);s.stop(t+len+.05)}catch(e){}}
 function cmxShow(t,groups){if(!groups.length)return;$('#cmx')?.remove();pyAudioUnlock();sndWake().catch(()=>{});sndSleep(6000);
   const tk=g=>{const max=5,its=g.items.slice(0,max),more=g.items.slice(max).reduce((a,i)=>a+i.q,0);
-    return`<div class="cmx-tk"><div class="xst">${g.st==='c'?'COCINA':'BARRA'}</div><div class="xms">MESA ${esc(t.id)}</div><div class="xmt">${new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})} · ${esc(t.waiter||'')}</div><div class="xhr"></div>${its.map(i=>`<div class="xit"><b>${i.q}×</b><span>${esc(i.n)}${i.note?`<em>» ${esc(i.note)}</em>`:''}</span></div>`).join('')}${more?`<div class="xmas">+${more} más</div>`:''}</div>`};
+    return`<div class="cmx-tk"><div class="xst">${g.st==='c'?'COCINA':'BARRA'}</div><div class="xms">MESA ${esc(t.id)}</div><div class="xmt">${new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})} · ${esc(t.waiter||'')}</div><div class="xhr"></div>${its.map(i=>`<div class="xit"><b>${i.q}×</b><span>${esc(i.n)}${i.note?`<em>» ${esc(i.note)}</em>`:''}</span></div>`).join('')}${more?`<div class="xmas">+${more} más</div>`:''}</div>`};
   const dest=groups.map(g=>g.st==='c'?'cocina':'barra').join(' y ');
   const el=document.createElement('div');el.id='cmx';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
   el.innerHTML=`<div class="cmx-in"><div class="cmx-h"><small>Mesa ${esc(t.id)}</small><b class="b1">Enviando…</b><b class="b2">Enviado a ${dest}</b></div>
@@ -2370,7 +2371,7 @@ function vCocina(){
 }
 /* --- caja: apertura, movimientos, cierre y cuadre --- */
 const DENOMS=[200,100,50,20,10,5,2,1,0.5,0.2,0.1];
-const hm=ts=>new Date(ts).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'});
+const hm=ts=>new Date(ts).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false});
 const dt=ts=>new Date(ts).toLocaleDateString('es-BO')+' '+hm(ts);
 function ensureSession(){if(!S.session){S.session={id:Date.now(),opened:Date.now(),fondo:0,auto:true}}}
 /* venta con factura anulada sin reemplazo ("Solo anular"): no cuenta en caja, cierre ni reportes */
@@ -3454,8 +3455,10 @@ function vAjustes(){
     <p class="netbig ${LIVE?(ui.net?'on':'off'):'demo'}">${LIVE?(ui.net?'Conectado a Supabase: todos los equipos ven lo mismo en tiempo real.':'Sin conexión con Supabase. Revisa el internet de este equipo.'):'Modo demostración: los datos se guardan solo en este equipo.'}</p>
     <p class="sub2">Usuario actual: <b>${esc(uname())}</b> · ${ROLE[ui.user?.role]||''}</p>
    </section></div>
+  ${isAdmin()?evPanelHTML():''}
   ${isAdmin()?staffHTML():''}`;
 }
+function evPanelHTML(){const on=evOn();return`<section class="panel aj2"><h3>Modo evento</h3><p class="sub2">${on?`Prendido hasta las ${esc(evHasta())}. Se cobra sin factura; si el cliente pide, se pone su NIT.`:'Para eventos privados: se cobra sin factura, salvo que el cliente la pida. Se apaga solo a las 06:00.'}</p><div class="evsw"><button class="chip ${on?'':'on'}" data-act="evset" data-on="0">Apagado</button><button class="chip ${on?'on':''}" data-act="evset" data-on="1">Prendido</button></div></section>`}
 const PTG=[['cocina','Cocina','Comandas de comida'],['barra','Barra','Comandas de bebidas'],['caja','Caja','Precuentas, facturas y cierres']];
 function netPrintersHTML(){
   if(!LIVE)return`<section class="panel aj2"><h3>Puente de impresión</h3><p class="sub2">Disponible cuando el sistema está conectado a Supabase.</p></section>`;
@@ -3610,7 +3613,7 @@ function pyMix(p,c){const v=mixVals(),sum=r2(MIXK.reduce((a,k)=>a+v[k],0)),left=
     <div class="pyx-lanes">${MIXK.map(k=>`<div class="pyx-lane ${p.kf===k?'on':''}" style="--c:${MIXC[k]}"><button class="pyx-lt" data-act="pkf" data-v="${k}"><span class="pyx-ic">${PICON[k]}</span><span>${METHODS[k]}</span><b id="mx-${k}">${v[k]?bs(v[k]):'—'}</b></button><button class="pyx-rest" data-act="mxrest" data-k="${k}">Resto</button></div>`).join('')}</div>
     ${v.tarjeta>0?`<div class="pyx-mcard"><span class="pyx-lbl">Voucher de tarjeta</span>${pyCardFace(p)}</div>`:''}
   </div><div class="pyx-r">${pyKeys(1)}</div></div>`}
-function pyFacSum(p){if(p.sn)return'Sin datos';const n=(p.nit||'').trim();return n?`${p.dt===5?'NIT':'CI'} ${esc(n)}${p.name?' · '+esc(p.name):''}`:'Falta '+(p.dt===5?'NIT':'CI')}
+function pyFacSum(p){if(p.nf)return'Sin factura';if(p.sn)return'Sin datos';const n=(p.nit||'').trim();return n?`${p.dt===5?'NIT':'CI'} ${esc(n)}${p.name?' · '+esc(p.name):''}`:'Falta '+(p.dt===5?'NIT':'CI')}
 function pyFoot(p,c){const fk=p.sn?'sn':String(p.dt||1);
   return`<footer class="pyx-foot"><div class="pyx-fac">${p.salon?`<span class="pyx-fs pyx-slf"><span>Ticket</span><b>Sin factura · va a la barra</b></span>`:`<button class="pyx-fs ${nitOk(p)?'':'need'}" data-act="pfgo"><span>Factura</span><b>${pyFacSum(p)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}</div>
     <p class="err" id="perr" aria-live="polite"></p>
@@ -3648,7 +3651,7 @@ function pyInvPaint(){const p=ui.pay,el=$('#pyinv');if(!p||!p.sale||!el)return;c
 // en demostración no hay Impuestos: se simula la espera para ver el movimiento
 function pyInvDemo(s){if(LIVE||s.invoice&&typeof s.invoice==='object')return;s.invoice={estado:'ENVIANDO'};const id=s.id;
   setTimeout(()=>{const p=ui.pay;if(!p||!p.sale||p.sale.id!==id)return;p.sale.invoice={numero:id,cuf:'DEMO',demo:true};pyInvPaint()},3400)}
-function pyDone(s){if(!s.salon)pyInvDemo(s);if(pyInvState(s)==='ok')pyDing(s,900);const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
+function pyDone(s){if(!s.salon&&!(s.cust&&s.cust.nofac))pyInvDemo(s);if(pyInvState(s)==='ok')pyDing(s,900);const chg=s.method==='efectivo'||s.method==='mixto'?+s.change||0:0;
   return`<div class="pyx-done"><div class="pyx-dc">
     <svg class="pyx-ck" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><path d="M36 62l16 16 33-36"/></svg>
     <span class="pyx-lbl">${esc(tName(s.table))}${s.seat!=null?' · '+seatLbl(s.seat):''} · ${s.method==='mixto'?'Mixto':METHODS[s.method]}</span>
@@ -3664,10 +3667,10 @@ function pyPaySum(p,c){const m=p.method;
   if(m==='mixto'){const v=mixVals();return`<span class="pyx-ps">${MIXK.filter(k=>v[k]>0).map(k=>`<i style="--c:${MIXC[k]}">${PICON[k]}</i><b>${bs(v[k])}</b>`).join('')}</span>`}
   if(m==='tarjeta')return`<span class="pyx-ps"><i style="--c:#6b2bff">${PICON.tarjeta}</i>Tarjeta <b>${esc(p.ca||'')} ···· ${esc(p.cb||'')}</b></span>`;
   return`<span class="pyx-ps"><i style="--c:#e0a826">${PICON.qr}</i>QR · cobra al ver el pago</span>`}
-function pyStageF(t,p,c){const fk=p.sn?'sn':String(p.dt||5),n=(p.nit||'').trim(),doc=p.dt===1?'Carnet (CI)':'NIT';
+function pyStageF(t,p,c){const fk=p.nf?'nf':p.sn?'sn':String(p.dt||5),n=(p.nit||'').trim(),doc=p.dt===1?'Carnet (CI)':'NIT';
   return`<div class="pyx-xw">${pyTipNote(p,c)}<div class="pyx-x pyx-f"><div class="pyx-l">
-    <div class="pyx-fseg" role="radiogroup" aria-label="Factura">${[['5','NIT'],['1','Carnet'],['sn','Sin datos']].map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div>
-    ${p.sn?`<div class="pyx-snc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 9h4"/></svg><div><b>Sin datos</b><span>La factura sale a nombre de S/N.</span></div></div>`:`
+    <div class="pyx-fseg" role="radiogroup" aria-label="Factura">${(evOn()||p.nf?[['nf','Sin factura'],['5','NIT'],['1','Carnet']]:[['5','NIT'],['1','Carnet'],['sn','Sin datos']]).map(([k,l])=>`<button role="radio" aria-checked="${fk===k}" class="${fk===k?'on':''}" data-act="pfac" data-v="${k}">${l}</button>`).join('')}</div>
+    ${p.sn?`<div class="pyx-snc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 9h4"/></svg><div>${p.nf?'<b>Sin factura</b><span>Si el cliente pide factura, toca NIT o Carnet.</span>':'<b>Sin datos</b><span>La factura sale a nombre de S/N.</span>'}</div></div>`:`
     <div class="pyx-nit"><span class="pyx-lbl">${doc}</span><b id="pnit" class="${n?'':'phd'}">${n?esc(n):'Escribe el número'}</b><i class="pyx-caret" aria-hidden="true"></i></div>
     <div class="cfound pyx-cf ${p.found?'cf-ok':''}" id="cfound" aria-live="polite">${custMsg(p)}</div>
     <div class="pyx-frow"><label class="pyx-fl">Nombre o razón social<input id="fname" autocomplete="off" autocapitalize="words" value="${esc(p.name)}" placeholder="Ej. Salinas"></label><label class="pyx-fl sm">Compl.<input id="fcomp" autocomplete="off" value="${esc(p.comp)}" placeholder="1A"></label></div>
@@ -3732,7 +3735,7 @@ function pyAskMsg(){const p=ui.pay;if(!p)return null;
   const c=payCalc(),st=p.stage||'m',tip=c.svc>0;
   if(st==='m'){if(tip&&!p.tipm)return[`${who}Total <b>${bs(c.tot)}</b>. Primero: ¿por dónde pagan la propina (<b>${bs(c.svc)}</b>)? Si alguien paga en efectivo, elige Efectivo.`,''];
     return[`${who}${tip?`Propina → <b>${M_(p.tipm)}</b> ✓ `:`Total <b>${bs(c.tot)}</b>. `}Ahora: ¿cómo pagan? Si pagan en partes, toca <b>Mixto</b>.`,'']}
-  if(st==='f'){const n=(p.nit||'').trim();if(p.sn)return['Factura sin datos. Toca <b>Cobrar</b>.',''];return n?['Revisa el nombre y toca <b>Cobrar</b>.','']:[`Factura: escribe el ${p.dt===1?'carnet':'NIT'} del cliente. Si no pide, toca <b>Sin datos</b>.`,'']}
+  if(st==='f'){const n=(p.nit||'').trim();if(p.nf)return['Sin factura. Toca <b>Cobrar</b>.',''];if(p.sn)return['Factura sin datos. Toca <b>Cobrar</b>.',''];return n?['Revisa el nombre y toca <b>Cobrar</b>.','']:[`Factura: escribe el ${p.dt===1?'carnet':'NIT'} del cliente. Si no pide, toca <b>Sin datos</b>.`,'']}
   const card=(p.card||'').length,cardMsg=card<8?(card>=4?'Faltan los <b>4 últimos</b> números del voucher.':'Copia los <b>4 primeros</b> y los <b>4 últimos</b> números del voucher.'):null;
   if(c.tipOut>0)return[`Cobra <b>${bs(c.due)}</b> por ${M_(p.method)} y la propina <b>${bs(c.svc)}</b> por ${M_(p.tipm)}, aparte.`,''];
   if(p.method==='efectivo'){const r=p.recv===''?NaN:+p.recv;if(isNaN(r)||p.fresh)return[`Escribe cuánto te dieron, o toca un billete. Son <b>${bs(c.due)}</b>.`,''];
@@ -3833,7 +3836,7 @@ function seatCards(t,p){const all=p.seat==null;
     ${pl.length?`<div class="pc-p">${pl.map(([a,b])=>`<span>${esc(a.trim())} <b>${esc(b)}</b></span>`).join('')}</div>`:''}</button>`}).join('');
   return`<h3>Cuenta dividida <span>${seatGroups(t).length} por cobrar</span></h3><div class="pcards">${cards}</div><button class="pall ${all?'on':''}" data-act="pseat" data-v="all">${all?'Cobrando toda la mesa junta':'Cobrar toda la mesa junta'} · ${bs(r2(tTotal(t)*(1+SVC)))}</button>`}
 function payPre(t,seat){const v=planOf(t,planKey(seat))||{};return{method:v.m||null,recv:v.m==='efectivo'&&v.recv!=null?String(v.recv):'',split:{efectivo:'',qr:'',tarjeta:'',...(v.m==='mixto'?Object.fromEntries(Object.entries(v.split||{}).map(([a,b])=>[a,String(b)])):{})}}}
-function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,stage:'m',intro:true,kf:null,ca:'',cb:'',disc:0,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:false,dt:5};if(salonTk(t0))Object.assign(ui.pay,{salon:true,nosvc:true,tipx:'',sn:true});const ov=$('#ov'),m=$('#modal');document.documentElement.classList.add('pyx-lock');ov.classList.add('full');ov.hidden=false;m.innerHTML='';renderPay();
+function openPay(){const t0=T(ui.table),s0=t0&&hasSeats(t0)?(seatGroups(t0)[0]||[null])[0]:null,pp=payPre(t0,s0);ui.pay={seat:s0,step:1,stage:'m',intro:true,kf:null,ca:'',cb:'',disc:0,method:pp.method,recv:pp.recv,split:pp.split,mrecv:'',nit:'',comp:'',name:'',email:'',card:'',sn:false,dt:5};if(salonTk(t0))Object.assign(ui.pay,{salon:true,nosvc:true,tipx:'',sn:true});else if(evOn())Object.assign(ui.pay,{nf:true,sn:true});const ov=$('#ov'),m=$('#modal');document.documentElement.classList.add('pyx-lock');ov.classList.add('full');ov.hidden=false;m.innerHTML='';renderPay();
   if(!RM)m.animate([{opacity:0,transform:'scale(1.02)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE})}
 function closePay(){
   const done=ui.pay&&ui.pay.step===3,fromList=ui.payFrom==='list';ui.pay=null;ui.payFrom=null;const ov=$('#ov'),m=$('#modal');
@@ -3879,14 +3882,14 @@ function confirmPay(){
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale={...mapSale(row),salon:true,invoice:null};const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`${tName(tableObj.id)} cobrada · ticket impreso`);reload()})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.innerHTML=payGoLabel(p,c)});return}
     const pDone=p.seat==null&&c.t.items.some(isPromo)&&promoDone(c.t);
-    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:c.svc}:{}),...(tipm?{p_tip_method:tipm}:{})})
+    rpc('pos_pay_order',{p_pin:ui.user.token,p_order:c.t.order,p_disc:c.d,p_method:meth,p_recv:split?cashIn:recv,p_customer:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),tipo:p.sn?1:(p.dt||1),...(card?{card}:{}),...(p.nf?{nofac:true}:{})},...(split?{p_split:split}:{}),...(p.seat!=null?{p_seat:p.seat}:{}),...(p.nosvc?{p_tip:c.svc}:{}),...(tipm?{p_tip_method:tipm}:{})})
       .then(async r=>{if(pDone)await rpc('pos_promo_close',{p_pin:ui.user.token,p_order:c.t.order}).catch(()=>{});return r})
       .then(r=>{const row=Array.isArray(r)?r[0]:r;const sale=mapSale(row);const tableObj={...c.t};p.sale={...sale,tableObj};p.step=3;renderPay(1);toast(`Mesa ${tableObj.id} cobrada · ${bs(sale.total)}`);reload();pollInv(sale.id)})
       .catch(e=>{onErr(e,err);btn.disabled=false;btn.innerHTML=payGoLabel(p,c)});
     return;
   }
   const pDone=p.seat==null&&promoDone(c.t);c.its=c.its.filter(i=>!isPromo(i));if(pDone)c.t.items=c.t.items.filter(i=>!isPromo(i));
-  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:meth,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q,...(i.note?{note:i.note}:{})})),sub:c.sub,disc:c.d,tip:c.svc,tipm,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim()},invoice:'pendiente'};
+  const sale={id:S.sseq++,table:c.t.id,t:Date.now(),method:meth,split,seat:p.seat??null,items:c.its.map(i=>[i.mid,i.q]),lines:c.its.map(i=>({n:M[i.mid].n,p:ip(i),q:i.q,...(i.note?{note:i.note}:{})})),sub:c.sub,disc:c.d,tip:c.svc,tipm,total:c.tot,recv,change:r2(recv-c.tot),waiter:c.t.waiter,cust:{nit,comp:p.sn?'':p.comp.trim(),name,email:p.email.trim(),...(p.nf?{nofac:true}:{})},invoice:p.nf?null:'pendiente'};
   ensureSession();sale.session=S.session.id;
   if(p.salon){sale.salon=true;sale.invoice=null;c.its.filter(i=>!i.sent).forEach(i=>{i.sent=true;stkLocal(i.mid,i.q)});S.sales.push(sale);localJob('caja','comanda',slTicket(sale))}
   else{S.sales.push(sale);localJob('caja','factura',{...sale,at:sale.t})}
@@ -3896,7 +3899,7 @@ function confirmPay(){
   save();p.sale={...sale,tableObj};p.step=3;renderPay(1);nav();toast(`${tName(tableObj.id)} cobrada · ${bs(sale.total)}`);
 }
 function receiptHTML(s){
-  const d=new Date(s.t),f=d.toLocaleDateString('es-BO')+' '+d.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'});
+  const d=new Date(s.t),f=d.toLocaleDateString('es-BO')+' '+d.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false});
   return `<div class="rcpt" id="rcpt"><div class="rh"><img class="rlogo" src="${LOGO}" alt="DŌZO"><span>Resto bar</span><span>Nota de venta N° ${s.id}</span><span>${f} · Mesa ${esc(s.table)}${s.seat!=null?' · '+seatLbl(s.seat):''} · ${esc(s.waiter)}</span></div>
   <div class="rc"><span>Cliente: ${esc(s.cust.name)}</span><span>NIT/CI: ${esc(s.cust.nit)}${s.cust.comp?'-'+esc(s.cust.comp):''}</span></div>
   <table><thead><tr><th>Cant.</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td>${l.q}</td><td>${esc(l.n)}</td><td class="n">${bs(l.p*l.q)}</td></tr>`).join('')}</tbody></table>
@@ -3940,7 +3943,7 @@ function vFact(){const f=fxF(),all=ui.fxRows&&ui.fxRows.filter(x=>!(x.cust&&x.cu
     <td class="num"><b>${bs(x.total)}</b></td><td class="fx-act">${act}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="nv-empty">${ui.fxBusy?'Cargando…':'No hay cuentas en esas fechas'}</p>`}`}
 const cardFmt=c=>{c=String(c||'').replace(/\D/g,'');return c.length===8?`${c.slice(0,4)} •••• •••• ${c.slice(4)}`:c?'•••• '+c.slice(-4):''};
 function fxViewHTML(x){const v=x.invoice||{},c=x.cust||{},d=new Date(Date.parse(v.fecha)||x.t),an=v.anuladas||[];
-  const when=d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'});
+  const when=d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false});
   const vig=!!v.cuf&&v.estado!=='ANULADA',doc=c.nit&&c.nit!=='0'?esc(c.nit)+(c.comp?'-'+esc(c.comp):''):'0';
   // la propina ya no se factura: queda aparte (las facturas viejas la tenían dentro)
   const tipOut=+x.tip>0&&!(vig&&Math.abs((+v.total||0)-x.total)<0.01);
@@ -4066,6 +4069,7 @@ document.addEventListener('click',e=>{
   if(a==='pkeys'){loadPKeys();return}
   if(a==='pcopy'){const u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Dirección copiada')).catch(()=>{prompt('Copia esta dirección:',u)});return}
   if(a==='ptest'){rpc('pos_test_print',{p_target:b.dataset.v,p_by:uname()}).then(()=>{toast('Prueba enviada a '+b.dataset.v);setTimeout(refreshPrinters,8000)}).catch(e=>toast(errMsg(e)));return}
+  if(a==='evset'){const on=b.dataset.on==='1';if(on===evOn())return;if(!LIVE){EVT=on?{on:true,hasta:new Date(Date.now()+6*3600e3).toISOString()}:{on:false};render();toast(on?'Modo evento prendido':'Modo evento apagado');return}b.disabled=true;rpc('pos_evento_set',{p_pin:ui.user.token,p_on:on}).then(v=>{EVT=v||{on:false};render();toast(on?'Modo evento prendido · sin factura':'Modo evento apagado · factura como siempre')}).catch(e=>{b.disabled=false;toast(errMsg(e))});return}
   if(a==='pvia'){if(prDragged){prDragged=false;return}prSet(b.dataset.v,b.dataset.on==='1');return}
   if(a==='pral'){location.hash='ajustes';return}
   if(a==='pnewkey'){if(confirm('¿Cambiar la clave de la impresora de '+b.dataset.v+'? Tendrás que volver a configurarla.'))rpc('pos_printer_set',{p_token:ui.user.token,p_target:b.dataset.v,p_enabled:true,p_new_key:true}).then(loadPKeys).catch(e=>onErr(e));return}
@@ -4208,7 +4212,7 @@ document.addEventListener('click',e=>{
   if(a==='pdone'){const t=T(ui.table);if(t&&t.items.length&&ui.pay&&ui.pay.sale&&ui.pay.sale.seat!=null){openPay();toast('Siguiente persona');return}closePay();return}
   if(a==='mxrest'&&ui.pay){const k=b.dataset.k,c=payCalc(),v=mixVals(),others=r2(MIXK.filter(x=>x!==k).reduce((a,x)=>a+v[x],0)),val=Math.max(r2(c.tot-others),0);ui.pay.split[k]=val?String(val):'';ui.pay.kf=k;$$('.pyx-lane').forEach(x=>x.classList.toggle('on',x.querySelector('[data-v]')?.dataset.v===k));updMix();bump($('#mx-'+k));mixToCard();$('#perr').textContent='';pyAuto('key');return}
   if(a==='quick'){ui.pay.recv=b.dataset.v==='exact'?String(payCalc().tot):b.dataset.v;$('#recv').value=ui.pay.recv;$$('.pyq button').forEach(x=>x.classList.toggle('on',x===b));updChange();$('#perr').textContent='';return}
-  if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.sn=v==='sn';if(v!=='sn')p.dt=+v;$('#perr')&&($('#perr').textContent='');if(p.stage==='f'){renderPay(0);const n=$('.pyx-l');if(n&&!RM)n.animate([{opacity:.4},{opacity:1}],{duration:220})}else{p.stage='f';renderPay(1)}return}
+  if(a==='pfac'&&ui.pay){const p=ui.pay,v=b.dataset.v;p.nf=v==='nf';p.sn=v==='sn'||v==='nf';if(v!=='sn'&&v!=='nf')p.dt=+v;$('#perr')&&($('#perr').textContent='');if(p.stage==='f'){renderPay(0);const n=$('.pyx-l');if(n&&!RM)n.animate([{opacity:.4},{opacity:1}],{duration:220})}else{p.stage='f';renderPay(1)}return}
   if(a==='pclose'){closePay();return}
   if(a==='pconfirm'&&ui.pay){pyAudioUnlock();sndWake().catch(()=>{});sndSleep(15000);const p=ui.pay,c=payCalc();clearTimeout(pyAutoT);const shake=el=>{if(el&&!RM)el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})};
     const v=p.method==='mixto'?mixVals():null;if((p.method==='tarjeta'||v&&r2(v.tarjeta-(p.tipm==='tarjeta'?c.svc:0))>0)&&(p.card||'').length!==8){p.kf=(p.ca||'').length<4?'card1':'card2';if(p.stage!=='x'){p.stage='x';renderPay(-1)}else updCard();$('#perr').textContent='Faltan números del voucher';shake($('.pyx-card'));return}
@@ -4288,7 +4292,7 @@ function lateCheck(){
   ui.lateSeen=ui.lateSeen||new Set();const nw=ls.filter(x=>!ui.lateSeen.has(x.id));
   if(nw.length){nw.forEach(x=>ui.lateSeen.add(x.id));try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}if(!RM)el.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.06)'},{transform:'translateX(-50%) scale(1)'}],{duration:500,iterations:2})}
 }
-const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'})};
+const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})};
 setInterval(()=>{tick();if(!ui.pay&&(ui.view==='mesas'||ui.view==='cocina'||ui.view==='pedido'&&!ui.table))softRender();lateCheck()},30000);
 window.addEventListener('hashchange',route);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&ui.small){closeSmall();if(ui.view==='cocina')render()}});
