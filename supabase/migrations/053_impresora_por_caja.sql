@@ -1,10 +1,10 @@
 -- Impresoras: botón "Por caja" (2026-12-31, pedido del dueño). Si cocina o barra fallan, la cajera la pasa a
 -- "Por caja": sus comandas y cambios salen en la impresora de caja (y lo que estaba esperando también).
 -- Al volver a "Impresora", lo nuevo vuelve a salir en cocina o barra. Reemplaza el desvío de emergencia del
--- 30/12 (todo a caja en pos_tg_precuenta_target). Cocina y barra quedan "Por caja" como estaban.
+-- 30/12 (todo a caja en pos_tg_precuenta_target). Cocina y barra arrancan en "Impresora" (dueño: siempre
+-- activadas; Por caja solo si fallan).
 
 alter table public.pos_printers add column if not exists via_caja boolean not null default false;
-update public.pos_printers set via_caja = true where target in ('cocina','barra');
 
 create or replace function public.pos_tg_precuenta_target()
  returns trigger
