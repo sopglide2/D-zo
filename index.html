@@ -3420,7 +3420,7 @@ function vAjustes(){
    </section></div>
   ${isAdmin()?staffHTML():''}`;
 }
-const PTG=[['cocina','Cocina','Comandas de comida'],['barra','Barra','Comandas de bebidas y precuentas'],['caja','Caja','Notas de venta y cierres']];
+const PTG=[['cocina','Cocina','Comandas de comida'],['barra','Barra','Comandas de bebidas'],['caja','Caja','Precuentas, facturas y cierres']];
 function netPrintersHTML(){
   if(!LIVE)return`<section class="panel aj2"><h3>Puente de impresión</h3><p class="sub2">Disponible cuando el sistema está conectado a Supabase.</p></section>`;
   const K=ui.pkeys;
