@@ -1883,7 +1883,7 @@ const PROMO=()=>MENU.filter(m=>/^promo/i.test(m.c||'')&&!m.p);
 const pCount=(t,mid)=>t.items.filter(i=>i.mid===mid).reduce((a,i)=>a+i.q,0);
 const promoDone=t=>PROMO().length>0&&PROMO().every(m=>pCount(t,m.id)>=t.pax);
 const promoFull=(t,mid)=>!!t&&!!M[mid]&&/^promo/i.test(M[mid].c||'')&&!M[mid].p&&pCount(t,mid)>=t.pax;
-const promoMsg=(t,mid)=>toast(`${M[mid].n}: ya está completo para ${t.pax} persona${t.pax===1?'':'s'}. Si llegó alguien más, sube Personas.`);
+const promoMsg=(t,mid)=>toast(`${M[mid].n}: completo`);
 const hasSeats=t=>t.items.some(i=>i.seat!=null);
 const seatItems=(t,s)=>s==null?t.items:t.items.filter(i=>s===0?i.seat==null:i.seat===s);
 function seatGroups(t){const g=new Map();t.items.forEach(i=>{const k=i.seat??0;g.set(k,(g.get(k)||0)+ip(i)*i.q)});return[...g].sort((a,b)=>(a[0]||999)-(b[0]||999))}
