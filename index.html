@@ -579,7 +579,7 @@ b.dok{color:var(--ok)}b.dbad{color:var(--alert)}b.dover{color:var(--mus)}
 .prt{display:grid;gap:10px;margin:10px 0}.prt>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .prt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.prt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9a9a9a;margin-right:6px}.prt .dot.on{background:#2f9e5b}.prt .dot.off{background:#b4232a}.dot.warn{background:#e0a826}
 .evb{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#e0a826 22%,var(--bg))}.evb .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#e0a826}.nfseg{display:flex;gap:8px;margin:6px 0 12px}.nfseg .chip{min-height:44px;flex:1}.nfb{margin-top:6px}.evsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.evsw .chip{min-height:44px}
-.pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pral{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:12px;background:color-mix(in srgb,#b4232a 12%,var(--bg));color:inherit;text-align:left;font:inherit}.pral span{flex:1;min-width:0}.pral-me{background:color-mix(in srgb,#e0a826 16%,var(--bg))}.pral.pral-me .dot{background:#e0a826}.pral u{font-weight:600}.pral .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#b4232a}.prsw{flex:1 1 auto}.prsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:99px;background:var(--bg);box-shadow:inset 3px 3px 7px var(--nu-d),inset -3px -3px 7px var(--nu-l);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .prk{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--card);box-shadow:4px 4px 10px var(--nu-d),-3px -3px 8px var(--nu-l);transition:transform .42s cubic-bezier(.34,1.45,.55,1);will-change:transform}
 .prsw.r .prk{transform:translateX(100%)}.prsw.drag .prk{transition:none}
 .prsw .chip{position:relative;z-index:1;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--mut)!important;transition:color .3s}
@@ -1614,7 +1614,7 @@ async function loadAll(guard){
     q(sb.from('pos_tickets').select('*').is('done_at',null).order('created_at')),
     q(sb.from('pos_cash_sessions').select('*').is('closed_at',null).limit(1)),
     q(sb.from('pos_cash_sessions').select('id,report').not('closed_at','is',null).order('id',{ascending:false}).limit(30)),
-    rpc('pos_staff_list'),rpc('pos_printers_estado').catch(()=>rpc('pos_printers_status')).catch(()=>[]),sb.from('pos_map').select('v').eq('id',1).maybeSingle().then(r=>r.data?r.data.v:null,()=>null),
+    rpc('pos_staff_list'),rpc('pos_printers_ver').catch(()=>rpc('pos_printers_estado')).catch(()=>[]),sb.from('pos_map').select('v').eq('id',1).maybeSingle().then(r=>r.data?r.data.v:null,()=>null),
     sb.from('pos_tickets').select('id',{count:'exact',head:true}).gte('done_at',day.toISOString()),stkLoad()]);
   /* segunda tanda en paralelo: lo que depende de los pedidos abiertos y de la caja abierta */
   const ids=ords.map(o=>o.id),s0=ses[0]||null;
@@ -1625,7 +1625,7 @@ async function loadAll(guard){
   ZONES=[...new Set(tbls.map(t=>t.zone))].map(z=>[z]);
   WAITERS=stf.filter(s=>s.active&&s.role==='mesero').map(s=>s.name);
   const byT=Object.fromEntries(ords.map(o=>[o.table_id,o]));
-  S={live:true,staff:stf,printers:prn||[],
+  S={live:true,staff:stf,printers:prn||[],prAt:Date.now(),prSkew:prn&&prn[0]&&prn[0].ahora?Date.parse(prn[0].ahora)-Date.now():0,
     tables:tbls.map(d=>{const o=byT[d.id];return{id:d.id,zone:d.zone,order:o?o.id:null,
       items:o?items.filter(i=>i.order_id===o.id&&!i.paid_sale).map(i=>({id:i.id,mid:i.product_id,q:i.qty,p:i.price!=null?+i.price:undefined,sent:!!i.sent_at,note:i.note||'',seat:i.seat??null})).filter(i=>M[i.mid]):[],
       waiter:o?(o.waiter_name||''):'',plan:o?(o.pay_plan||{}):{},opened:o?Date.parse(o.opened_at):0,bill:o?o.bill_requested:false,pax:o?o.pax:2}}),
@@ -1815,15 +1815,23 @@ async function pump(){
   printing=false;if(ui.view==='ajustes')softRender();
 }
 setInterval(()=>{if(LIVE&&ST.on)stationCatchUp()},20000);
-async function refreshPrinters(){if(!LIVE||!sb)return;try{const was=prBad().join();S.printers=await rpc('pos_printers_estado').catch(()=>rpc('pos_printers_status'));if(ui.view==='ajustes'||prBad().join()!==was)softRender()}catch(e){}}
+async function refreshPrinters(){if(!LIVE||!sb)return;const was=prKey();
+  try{const r=await rpc('pos_printers_ver').catch(()=>rpc('pos_printers_estado'));S.printers=r||[];S.prAt=Date.now();const a=r&&r[0]&&r[0].ahora;S.prSkew=a?Date.parse(a)-Date.now():0}catch(e){}
+  if(ui.view==='ajustes'||prKey()!==was)softRender()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPrinters()});window.addEventListener('online',refreshPrinters);
+/* este equipo sin internet o sin datos frescos: no se puede saber si las impresoras andan (no culpar a la impresora) */
+const prStale=()=>LIVE&&(ui.net===false||!S||!S.prAt||Date.now()-S.prAt>75000);
+const prNow=()=>Date.now()+((S&&S.prSkew)||0);
+const prKey=()=>prBad().join()+'|'+prStale();
 setInterval(refreshPrinters,20000);
 /* estado de cada impresora: funciona / atascada / sin señal / sale por caja */
 function prState(tg){const p=(S.printers||[]).find(x=>x.target===tg);if(!p)return['off','Sin datos'];
+  if(prStale())return['warn','Este equipo sin internet: no se puede ver'];
   if(p.via_caja)return['warn','Sale por caja'];
-  if(!p.last_seen||Date.now()-Date.parse(p.last_seen)>=120000)return['off',p.last_seen?`Sin señal desde ${hm(Date.parse(p.last_seen))}`:'Sin señal'];
-  if(p.pendientes>0&&p.desde&&Date.now()-Date.parse(p.desde)>60000)return['off',`Atascada · ${p.pendientes} sin salir desde ${hm(Date.parse(p.desde))}`];
+  if(!p.last_seen||prNow()-Date.parse(p.last_seen)>=120000)return['off',p.last_seen?`Sin señal desde ${hm(Date.parse(p.last_seen))}`:'Sin señal'];
+  if(p.pendientes>0&&p.desde&&prNow()-Date.parse(p.desde)>60000)return['off',`Atascada · ${p.pendientes} sin salir desde ${hm(Date.parse(p.desde))}`];
   return['on','Funciona']}
-const prBad=()=>LIVE?['cocina','barra','caja'].filter(t=>prState(t)[0]==='off'&&(S.printers||[]).some(x=>x.target===t)):[];
+const prBad=()=>LIVE&&!prStale()?['cocina','barra','caja'].filter(t=>prState(t)[0]==='off'&&(S.printers||[]).some(x=>x.target===t)):[];
 /* interruptor Impresora | Por caja: se toca o se arrastra con el dedo */
 let prDragged=false;const prRM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function prSet(k,on){const p=(S.printers||[]).find(x=>x.target===k);const w=document.querySelector(`.prsw[data-v="${k}"]`);if(!p||!!p.via_caja===on){if(w){w.classList.toggle('r',!!(p&&p.via_caja))}return}
@@ -1837,7 +1845,9 @@ function prApply(k,on){const p=(S.printers||[]).find(x=>x.target===k);if(!p||!!p
   document.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x0;if(!d.moved&&Math.abs(dx)<6)return;d.moved=true;d.w.classList.add('drag');const x=Math.max(0,Math.min(d.max,d.base+dx));d.k.style.transform=`translateX(${x}px)`;d.x=x});
   const end=()=>{if(!d)return;const{w,k,moved,x,max}=d;d=null;if(!moved)return;prDragged=true;setTimeout(()=>prDragged=false,350);w.classList.remove('drag');k.style.transform='';prSet(w.dataset.v,(x||0)>max/2)};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
-function prAlertHTML(){if(!LIVE||!isCaja()||ui.view==='ajustes')return'';const b=prBad();if(!b.length)return'';
+function prAlertHTML(){if(!LIVE||!isCaja()||ui.view==='ajustes')return'';
+  if(prStale())return`<button class="pral pral-me" data-act="pral"><i class="dot warn"></i><span><b>Este equipo está sin internet</b> · las impresoras pueden estar bien, revisa el WiFi o los datos</span></button>`;
+  const b=prBad();if(!b.length)return'';
   return`<button class="pral" data-act="pral"><i class="dot off"></i><span><b>${b.map(t=>t[0].toUpperCase()+t.slice(1)).join(' y ')} no ${b.length>1?'imprimen':'imprime'}</b> · ${esc(prState(b[0])[1])}</span><u>Ver</u></button>`}
 
 const KLBL={comanda:'Comanda',precuenta:'Precuenta',factura:'Factura / nota',cierre:'Cierre de caja',prueba:'Prueba',cambio:'Cambio'};
