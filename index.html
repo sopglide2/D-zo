@@ -1878,6 +1878,7 @@ const liOf=ix=>$$('.lines li').find(li=>(li.dataset.g||'').split(',').includes(S
 const tTotal=t=>t.items.reduce((a,i)=>a+ip(i)*i.q,0);
 /* Promo ya pagada (categoría "Promo…" a Bs 0): se comanda por tiempos; al cobrar o al cerrar la mesa se quita sola
    (servidor: pos_promo_close, migración 054), así no entra en la caja ni en la factura. */
+const PROMO_PX=300,promoOn=()=>Object.values(M).some(m=>/^promo/i.test(m.c||''));
 const isPromo=i=>!!i&&!!M[i.mid]&&/^promo/i.test(M[i.mid].c||'')&&ip(i)===0;
 const allPromo=t=>t.items.length>0&&t.items.every(isPromo);
 const PROMO=()=>MENU.filter(m=>/^promo/i.test(m.c||'')&&!m.p);
@@ -3964,16 +3965,18 @@ function nfOpen(id){const x=fxSale(id);if(!x)return;const c=x.cust||{},hasCard=x
   <div class="nfseg"><button class="chip on" data-act="nfdt" data-v="5">NIT</button><button class="chip" data-act="nfdt" data-v="1">Carnet</button></div>
   <label class="fl"><span id="nflbl">NIT</span><input id="nfnit" class="xl" inputmode="numeric" autocomplete="off" placeholder="Número"></label>
   <div class="nv-2"><label class="fl">Nombre o razón social<input id="nfname" autocomplete="off" autocapitalize="words" placeholder="Ej. Salinas"></label><label class="fl">Compl.<input id="nfcomp" autocomplete="off" placeholder="1A"></label></div>
+  ${promoOn()?`<label class="fl">Promo Año Nuevo · personas (Bs ${PROMO_PX} c/u)<input id="nfpx" class="xl" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="0"></label>`:''}
   ${ui.nf.card?`<label class="fl">Tarjeta: 4 primeros y 4 últimos<input id="nfcard" class="xl" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678"></label>`:''}
   <p class="err" id="nferr"></p><div class="nv-act"><span></span><button class="btn pri" data-act="nfgo">Emitir factura</button></div>`);setTimeout(()=>$('#nfnit')?.focus(),60)}
 async function nfGo(b){const f=ui.nf,x=fxSale(f.id),e=$('#nferr'),nit=($('#nfnit').value||'').replace(/\D/g,''),name=($('#nfname').value||'').trim(),card=f.card?($('#nfcard').value||'').replace(/\D/g,''):'';
   if(!/^\d{4,15}$/.test(nit)){e.textContent=`Escribe el ${f.dt===1?'carnet':'NIT'} (solo números).`;return}
   if(!name){e.textContent='Escribe el nombre.';return}
   if(f.card&&card.length!==8){e.textContent='Faltan los 8 dígitos de la tarjeta.';return}
-  const cust={nit,name,comp:($('#nfcomp').value||'').trim(),tipo:f.dt,...(card?{card}:{})};b.disabled=true;
+  const px=Math.min(99,+(($('#nfpx')?.value||'').replace(/\D/g,''))||0);
+  const cust={nit,name,comp:($('#nfcomp').value||'').trim(),tipo:f.dt,...(card?{card}:{}),...(px?{extra:[{id:'promo-ano-nuevo',n:'Promo Año Nuevo',p:PROMO_PX,q:px}]}:{})};b.disabled=true;
   try{if(LIVE)await rpc('pos_invoice_emit',{p_pin:ui.user.token,p_sale:f.id,p_customer:cust});
     if(x){const{nofac,...rest}=x.cust||{};x.cust={...rest,...cust};x.invoice=LIVE?{estado:'ENVIANDO'}:{numero:x.id,cuf:'DEMO',demo:true}}
-    closeSmall();softRender();toast('Emitiendo factura…');if(LIVE)pollInv(f.id).then(()=>{if(ui.view==='facturas')fxLoad();else softRender()})}
+    closeSmall();softRender();toast(px?`Emitiendo factura · incluye promo ${bs(px*PROMO_PX)}`:'Emitiendo factura…');if(LIVE)pollInv(f.id).then(()=>{if(ui.view==='facturas')fxLoad();else softRender()})}
   catch(er){b.disabled=false;e.textContent=errMsg(er)}}
 const fxSale=id=>S.sales.find(y=>y.id===id)||(ui.fxRows||[]).find(y=>y.id===id);
 function openInvFix(id){const x=fxSale(id);if(!x||!x.invoice||!x.invoice.cuf)return;const c=x.cust||{},cd=String(c.card||'');
